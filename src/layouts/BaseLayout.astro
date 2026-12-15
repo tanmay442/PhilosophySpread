@@ -58,6 +58,24 @@ const {
   authorUrl,
 } = Astro.props as Props;
 
+// The publishable key suffix base64-decodes to the Clerk frontend API
+// host (with a trailing `$`). Derive the preconnect from the resolved key
+// so development and preview builds do not point at the production host.
+const clerkFrontendApiHost = ((): string | undefined => {
+  const publishableKey = import.meta.env.PUBLIC_CLERK_PUBLISHABLE_KEY as
+    | string
+    | undefined;
+  const encodedHost = publishableKey?.replace(/^pk_(?:live|test)_/, '');
+  if (!encodedHost) return undefined;
+  try {
+    return Buffer.from(encodedHost, 'base64url')
+      .toString('utf-8')
+      .replace(/\$$/, '');
+  } catch {
+    return undefined;
+  }
+})();
+
 const siteUrl = getSiteUrl(Astro.site);
 const pagePath = withTrailingSlash(Astro.url.pathname);
 const canonicalUrl = canonical === null
@@ -227,7 +245,9 @@ const robotsContent = noindex
       <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
     ))}
     
-    <link rel="preconnect" href="https://clerk.philosophyspread.live" crossorigin />
+    {clerkFrontendApiHost && (
+      <link rel="preconnect" href={`https://${clerkFrontendApiHost}`} crossorigin />
+    )}
     <Font
       cssVariable="--font-newsreader"
       preload={[
