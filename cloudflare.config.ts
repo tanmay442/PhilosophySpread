@@ -5,7 +5,7 @@ import { bindings, defineConfig } from 'cf/config';
 const productionClerkPublishableKey =
   'pk_live_Y2xlcmsucGhpbG9zb3BoeXNwcmVhZC5saXZlJA';
 // Well-formed dummy test key (host: clerk.accounts.dev). Local development
-// must never resolve to the production Clerk instance.
+// and previews must never resolve to the production Clerk instance.
 const developmentClerkPublishableKey =
   'pk_test_Y2xlcmsuYWNjb3VudHMuZGV2JA';
 
@@ -19,27 +19,46 @@ function localClerkPublishableKey(): string | undefined {
   return undefined;
 }
 
-export default defineConfig(({ mode }) => ({
-  worker: {
-    name: 'philosophy-spread',
-    compatibilityDate: '2026-04-07',
-    compatibilityFlags: [
-      'global_fetch_strictly_public',
-      'nodejs_compat',
-    ],
-    entrypoint: '@astrojs/cloudflare/entrypoints/server',
-    observability: {
-      enabled: true,
+export default defineConfig(({ mode, isPreview }) => {
+  const isDevelopment = mode === 'development';
+  // Set on the non-production Workers Builds trigger (see CONTRIBUTING.md).
+  const previewClerkPublishableKey =
+    process.env.PREVIEW_CLERK_PUBLISHABLE_KEY;
+  const clerkPublishableKey =
+    isDevelopment
+      ? (process.env.PUBLIC_CLERK_PUBLISHABLE_KEY ??
+        localClerkPublishableKey() ??
+        developmentClerkPublishableKey)
+      : isPreview || previewClerkPublishableKey
+        ? (previewClerkPublishableKey ??
+          process.env.PUBLIC_CLERK_PUBLISHABLE_KEY ??
+          developmentClerkPublishableKey)
+        : productionClerkPublishableKey;
+  if (
+    !isDevelopment &&
+    !isPreview &&
+    !previewClerkPublishableKey &&
+    clerkPublishableKey.startsWith('pk_test_')
+  ) {
+    throw new Error('Production Clerk publishable key must not be a test key');
+  }
+
+  return {
+    worker: {
+      name: 'philosophy-spread',
+      compatibilityDate: '2026-04-07',
+      compatibilityFlags: [
+        'global_fetch_strictly_public',
+        'nodejs_compat',
+      ],
+      entrypoint: '@astrojs/cloudflare/entrypoints/server',
+      observability: {
+        enabled: true,
+      },
+      env: {
+        PUBLIC_CLERK_PUBLISHABLE_KEY: bindings.text(clerkPublishableKey),
+        ASSETS: bindings.assets(),
+      },
     },
-    env: {
-      PUBLIC_CLERK_PUBLISHABLE_KEY: bindings.text(
-        mode === 'development' || process.env.NODE_ENV === 'development'
-          ? (process.env.PUBLIC_CLERK_PUBLISHABLE_KEY ??
-            localClerkPublishableKey() ??
-            developmentClerkPublishableKey)
-          : productionClerkPublishableKey,
-      ),
-      ASSETS: bindings.assets(),
-    },
-  },
-}));
+  };
+});

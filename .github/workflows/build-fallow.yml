@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
   pull-requests: write
 
 concurrency:
@@ -91,6 +90,14 @@ jobs:
         if: steps.bypass.outputs.bypass != 'true'
         run: pnpm build
 
+      - name: Assert production Clerk key in build output
+        if: steps.bypass.outputs.bypass != 'true'
+        shell: bash
+        run: |
+          config='.cloudflare/output/v1/workers/default/worker.config.json'
+          grep -q 'pk_live_' "$config"
+          ! grep -q 'pk_test_' "$config"
+
       - name: Run fallow and analyze report (log-only, no artifact)
         if: steps.bypass.outputs.bypass != 'true'
         id: fallow
@@ -151,7 +158,7 @@ jobs:
           exit 0
 
       - name: Post single fallow report comment
-        if: always() && steps.bypass.outputs.bypass != 'true'
+        if: always() && steps.bypass.outputs.bypass != 'true' && steps.fallow.outputs.report_path != ''
         uses: actions/github-script@v9
         env:
           REPORT_PATH: ${{ steps.fallow.outputs.report_path }}

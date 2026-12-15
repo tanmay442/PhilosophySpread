@@ -68,9 +68,14 @@ const clerkFrontendApiHost = ((): string | undefined => {
   const encodedHost = publishableKey?.replace(/^pk_(?:live|test)_/, '');
   if (!encodedHost) return undefined;
   try {
-    return Buffer.from(encodedHost, 'base64url')
+    const host = Buffer.from(encodedHost, 'base64url')
       .toString('utf-8')
       .replace(/\$$/, '');
+    return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(
+      host,
+    )
+      ? host
+      : undefined;
   } catch {
     return undefined;
   }

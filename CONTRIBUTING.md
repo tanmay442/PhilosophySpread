@@ -63,6 +63,40 @@ For urgent production situations, there is a maintainer-only bypass flag.
 
 If anyone else uses this flag, it has no effect.
 
+## Deployment (Cloudflare Workers Builds)
+
+The deploy commands live in the Cloudflare Workers Builds trigger settings
+(dashboard), not in this repo. Keep them as follows:
+
+- **Production** (push to `master`): build `pnpm run build`, deploy
+  `npx cf deploy --prebuilt`. Serves `philosophyspread.live` at 100% traffic.
+- **Non-production branches**: build `pnpm run build`, deploy
+  `npx cf workers versions create --prebuilt`. Uploads a version only (no
+  traffic shift) and reports a version preview URL
+  (`<version-id>-philosophy-spread…workers.dev`, `x-robots-tag: noindex`).
+  This is the legacy version-upload model; the Worker Previews product is
+  deliberately not adopted (switching is irreversible).
+- The non-production trigger sets environment variable
+  `PREVIEW_CLERK_PUBLISHABLE_KEY` to a dummy test key
+  (`pk_test_…clerk.accounts.dev`). Set it to a real Clerk **test** instance
+  key to exercise auth in previews.
+
+Clerk key selection lives in `cloudflare.config.ts`: development and preview
+evaluations resolve test keys, everything else resolves the live key.
+Local development reads `.dev.vars` (see `.dev.vars.example`); unset means
+a dummy test key. CI asserts the built output carries the live key.
+
+Known limitations, recorded deliberately:
+
+- `SESSION`/`IMAGES` bindings are adapter-injected and not declared in
+  `cloudflare.config.ts`. No Astro session usage exists in `src/` today.
+  Verify KV isolation empirically before adding session storage.
+- `patches/astro@7.5.1.patch` backports the upstream image-service entry
+  guard (withastro/astro#18857). pnpm hard-errors on an unused patch, so
+  delete the patch on the first Astro bump that includes the fix.
+- Owner PRs rely on the `master` ruleset's always-bypass for `tanmay442`
+  (this repo's `.github/CODEOWNERS` requires owner review otherwise).
+
 ## Branch protection recommendation
 
 On `master`, require these checks:

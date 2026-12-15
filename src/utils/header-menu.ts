@@ -157,6 +157,8 @@ function applyActiveNavLinks(links: Iterable<HTMLAnchorElement>, pathname: strin
 }
 
 export function initHeaderNavigation(): void {
+  applyActiveNavLinks(document.querySelectorAll<HTMLAnchorElement>('.js-nav-link'), window.location.pathname);
+
   const elements = queryHeaderMenuElements();
   if (!elements) {
     return;
@@ -175,5 +177,4 @@ export function initHeaderNavigation(): void {
       setMenuOpen(false);
     }
   });
-  applyActiveNavLinks(document.querySelectorAll<HTMLAnchorElement>('.js-nav-link'), window.location.pathname);
 }
