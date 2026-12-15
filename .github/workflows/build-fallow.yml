@@ -26,6 +26,8 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          # Build steps execute PR code; keep the write token out of git config.
+          persist-credentials: false
 
       - name: Detect maintainer bypass flag
         id: bypass
