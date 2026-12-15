@@ -3,6 +3,7 @@ name: Mirror to Codeberg
 on:
   push:
     branches: [ "master" ] 
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,5 +25,14 @@ jobs:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
         run: |
           git remote add codeberg https://tanmay442:$CODEBERG_TOKEN@codeberg.org/tanmay442/PhilosophySpread.git
-          
-          git push codeberg master --force
+
+          # Codeberg intermittently 504s mid-push (gateway timeout while
+          # processing); the force-push is idempotent, so retry it.
+          for attempt in 1 2 3; do
+            if git -c http.version=HTTP/1.1 push codeberg master --force; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying in 20s..."
+            sleep 20
+          done
+          exit 1
