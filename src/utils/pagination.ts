@@ -1,4 +1,4 @@
-export type PaginationUrls = {
+type PaginationUrls = {
   prev: string | null;
   next: string | null;
 };

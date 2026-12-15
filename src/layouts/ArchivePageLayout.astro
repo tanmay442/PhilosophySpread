@@ -1,0 +1,71 @@
+---
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import PaginationNav from '../components/ui/PaginationNav.astro';
+import type { PaginationResult } from '../utils/pagination';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  description: string;
+  keywords: string[];
+  archivePath: string;
+  page: PaginationResult<unknown>;
+  accentClass?: string;
+  prevLabel: string;
+  nextLabel: string;
+  extraLinkClass?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  intro,
+  description,
+  keywords,
+  archivePath,
+  page,
+  accentClass = 'text-primary',
+  prevLabel,
+  nextLabel,
+  extraLinkClass = '',
+} = Astro.props as Props;
+
+const canonicalPath = page.currentPage === 1 ? archivePath : `${archivePath}page/${page.currentPage}/`;
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: heading, url: archivePath },
+  ...(page.currentPage > 1 ? [{ name: `Page ${page.currentPage}`, url: canonicalPath }] : []),
+];
+---
+
+<BaseLayout
+  title={`${heading} - Page ${page.currentPage} | Philosophy Spread`}
+  description={description}
+  keywords={keywords}
+  canonical={canonicalPath}
+  breadcrumbs={breadcrumbs}
+>
+  <Header />
+
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
+    <header class="max-w-7xl mx-auto mb-16">
+      <div class={`font-label text-xs ${accentClass} mb-4 tracking-[0.2em] uppercase`}>{eyebrow}</div>
+      <h1 class="text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary mb-6">{heading}</h1>
+      <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
+        {intro}
+      </p>
+      <br />
+      <div class={`font-label text-xs ${accentClass} mb-4 tracking-[0.2em] uppercase`}>Page {page.currentPage} of {page.lastPage}.</div>
+    </header>
+
+    <section class="max-w-7xl mx-auto">
+      <slot />
+      <PaginationNav page={page} prevLabel={prevLabel} nextLabel={nextLabel} extraLinkClass={extraLinkClass} />
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

@@ -39,7 +39,7 @@ File: `.github/workflows/build-fallow.yml`
 4. Runs `pnpm fallow --no-cache` with `.github/fallow.ci.json`
 5. Parses and classifies findings:
    - **blocking code findings** (blocking)
-   - **duplicate clone findings** (warning only after known intentional fingerprints are filtered)
+   - **duplicate clone findings** (warning only)
    - **maintainability findings** (warning only)
 
 **Fail/block rules:**

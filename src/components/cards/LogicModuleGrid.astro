@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import LogicCard from './LogicCard.astro';
+
+interface Props {
+  modules: CollectionEntry<'logicModules'>[];
+}
+
+const { modules } = Astro.props;
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+  {modules.map((module) => (
+    <a href={`/logic-modules/${module.id}/`} class="block group no-underline hover:no-underline focus:no-underline">
+      <LogicCard
+        moduleNumber={module.data.moduleNumber}
+        title={module.data.title}
+        description={module.data.description}
+      />
+    </a>
+  ))}
+</div>

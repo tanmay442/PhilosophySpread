@@ -107,36 +107,27 @@ jobs:
           fi
 
           BLOCKING_CODE_COUNT=$(jq '[
-            .check.summary.unused_files,
-            .check.summary.unused_exports,
-            .check.summary.unused_types,
-            .check.summary.unused_dependencies,
-            .check.summary.unused_dev_dependencies,
-            .check.summary.unused_optional_dependencies,
-            .check.summary.unused_enum_members,
-            .check.summary.unused_class_members,
-            .check.summary.unresolved_imports,
-            .check.summary.unlisted_dependencies,
-            .check.summary.duplicate_exports,
-            .check.summary.circular_dependencies,
-            .check.summary.re_export_cycles,
-            .check.summary.boundary_violations,
-            .check.summary.unresolved_catalog_references,
-            .check.summary.misconfigured_dependency_overrides,
-            .check.summary.route_collisions,
-            .check.summary.dynamic_segment_name_conflicts
-          ] | map(. // 0) | add' "$REPORT_PATH" 2>/dev/null || echo 0)
+            .check.unused_files,
+            .check.unused_exports,
+            .check.unused_types,
+            .check.unused_dependencies,
+            .check.unused_dev_dependencies,
+            .check.unused_optional_dependencies,
+            .check.unused_enum_members,
+            .check.unused_class_members,
+            .check.unresolved_imports,
+            .check.unlisted_dependencies,
+            .check.duplicate_exports,
+            .check.circular_dependencies,
+            .check.re_export_cycles,
+            .check.boundary_violations,
+            .check.unresolved_catalog_references,
+            .check.misconfigured_dependency_overrides,
+            .check.route_collisions,
+            .check.dynamic_segment_name_conflicts
+          ] | map((. // []) | length) | add' "$REPORT_PATH" 2>/dev/null || echo 0)
 
-          # Known-intentional clone groups (see source-level comments and rationale below).
-          # These are filtered by fingerprint so NEW duplication in the same files is still caught.
-          #   dup:d9ffbf4e  HeroBlock.astro  <a>/<div> wrapper conditional (3 lines of static markup)
-          #   dup:32f5b325  LogicModules.astro ↔ logic-modules/page/[page].astro  card grid mirror
-          #   dup:21dd34f0  bits/page/[page].astro ↔ logic-modules/page/[page].astro  archive shell
-          #   dup:9f003af2  bits/page/[page].astro ↔ essays/page/[page].astro ↔ logic-modules/page/[page].astro  archive shell
-          KNOWN_DUPLICATE_FINGERPRINTS='["dup:d9ffbf4e","dup:32f5b325","dup:21dd34f0","dup:9f003af2"]'
-          DUPLICATE_COUNT=$(jq --argjson known "$KNOWN_DUPLICATE_FINGERPRINTS" '
-            [(.dupes.clone_groups // [])[] | .fingerprint as $fp | select($known | index($fp) | not)] | length
-          ' "$REPORT_PATH" 2>/dev/null || echo 0)
+          DUPLICATE_COUNT=$(jq '(.dupes.clone_groups // []) | length' "$REPORT_PATH" 2>/dev/null || echo 0)
           HEALTH_FINDING_COUNT=$(jq '(.health.findings // []) | length' "$REPORT_PATH" 2>/dev/null || echo 0)
 
           echo "report_path=$REPORT_PATH" >> "$GITHUB_OUTPUT"
@@ -150,7 +141,7 @@ jobs:
           echo "exit_code=$FALLOW_EXIT"
           echo "report_valid=$REPORT_VALID"
           echo "blocking_code_count=$BLOCKING_CODE_COUNT"
-          echo "duplicate_count=$DUPLICATE_COUNT (after filtering known-intentional groups)"
+          echo "duplicate_count=$DUPLICATE_COUNT"
           echo "health_finding_count=$HEALTH_FINDING_COUNT (non-blocking maintainability findings)"
 
           # Never fail here; gating is done after notification/comment steps.
@@ -279,5 +270,4 @@ jobs:
         if: always() && steps.bypass.outputs.bypass != 'true' && steps.fallow.outputs.duplicate_count != '0'
         run: |
           echo "⚠️ Duplicate code warning: new clone_groups=${{ steps.fallow.outputs.duplicate_count }}"
-          echo "Known-intentional groups are filtered; see .github/workflows/build-fallow.yml for the list."
           echo "Please review duplication findings in the log and refactor if needed."

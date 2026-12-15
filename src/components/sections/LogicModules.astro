@@ -1,10 +1,6 @@
 ---
-// Fallow dup:32f5b325: the card grid below mirrors logic-modules/page/[page].astro by design.
-// The homepage section and the paginated index page render the same LogicCard markup but diverge
-// in surrounding layout (header/footer, pagination, section chrome). Extracting just the grid
-// would leave two thin wrappers. Listed in .github/workflows/build-fallow.yml as known-intentional.
 import type { CollectionEntry } from 'astro:content';
-import LogicCard from '../cards/LogicCard.astro';
+import LogicModuleGrid from '../cards/LogicModuleGrid.astro';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
@@ -27,17 +23,7 @@ const { logicModules } = Astro.props;
       </a>
     </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-      {logicModules.map((module) => (
-        <a href={`/logic-modules/${module.id}/`} class="block group no-underline hover:no-underline focus:no-underline">
-          <LogicCard 
-            moduleNumber={module.data.moduleNumber}
-            title={module.data.title} 
-            description={module.data.description} 
-          />
-        </a>
-      ))}
-    </div>
+    <LogicModuleGrid modules={logicModules} />
 
     <div class="mt-8 flex md:hidden justify-center">
       <a href="/logic-modules/" class="font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors flex items-center group no-underline hover:no-underline focus:no-underline">
