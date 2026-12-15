@@ -82,9 +82,10 @@ The deploy commands live in the Cloudflare Workers Builds trigger settings
   key to exercise auth in previews.
 
 Clerk key selection lives in `cloudflare.config.ts`: development and preview
-evaluations resolve test keys, everything else resolves the live key.
-Local development reads `.dev.vars` (see `.dev.vars.example`); unset means
-a dummy test key. CI asserts the built output carries the live key.
+evaluations resolve test keys (a live key there throws), everything else
+resolves the live key. Local development reads `.dev.vars`, then `.env`
+(see `.dev.vars.example`); unset means a dummy test key. CI asserts the
+built output carries the live key.
 
 Known limitations, recorded deliberately:
 

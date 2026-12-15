@@ -42,6 +42,13 @@ export default defineConfig(({ mode, isPreview }) => {
   ) {
     throw new Error('Production Clerk publishable key must not be a test key');
   }
+  if (
+    !isDevelopment &&
+    (isPreview || previewClerkPublishableKey) &&
+    clerkPublishableKey.startsWith('pk_live_')
+  ) {
+    throw new Error('Preview Clerk publishable key must not be a live key');
+  }
 
   return {
     worker: {
