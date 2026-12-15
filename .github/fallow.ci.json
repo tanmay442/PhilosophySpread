@@ -1,11 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "ignorePatterns": [
-    "worker-configuration.d.ts",
-    "dist/**",
     ".astro/**",
-    "node_modules/**",
-    ".wrangler/**"
+    ".cloudflare/**",
+    "dist/**",
+    "node_modules/**"
+  ],
+  "supportEntry": [
+    "cloudflare.config.ts"
   ],
   "rules": {
     "unused-files": "error",

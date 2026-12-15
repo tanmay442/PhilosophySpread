@@ -4,14 +4,20 @@ on:
   push:
     branches: [ "master" ] 
 
+permissions:
+  contents: read
+
 jobs:
   mirror:
+    # Only tanmay442's own pushes/merges may mirror to Codeberg.
+    if: github.actor == 'tanmay442'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v6
         with:
           fetch-depth: 0 # Fetches your entire commit history
+          persist-credentials: false
 
       - name: Push to Codeberg
         env:

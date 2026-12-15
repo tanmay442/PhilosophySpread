@@ -2,11 +2,8 @@
 export const prerender = true;
 
 import { getCollection, type CollectionEntry } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Header from '../../../components/layout/Header.astro';
-import Footer from '../../../components/layout/Footer.astro';
+import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import BitCard from '../../../components/cards/BitCard.astro';
-import PaginationNav from '../../../components/ui/PaginationNav.astro';
 import { buildPagePaths, resolvePage } from '../../../utils/pagination';
 import { BITS_PAGE_SIZE } from '../../../constants/pagination';
 
@@ -26,50 +23,27 @@ const page = resolvePage(sortedBits, Astro.params.page, BITS_PAGE_SIZE, '/bits')
 if (!page) {
   return Astro.rewrite('/404/');
 }
-
-const archivePath = '/bits/';
-const canonicalPath = page.currentPage === 1 ? archivePath : `/bits/page/${page.currentPage}/`;
 ---
 
-<BaseLayout
-  title={`Idea-Bits - Page ${page.currentPage} | Philosophy Spread`}
+<ArchivePageLayout
+  eyebrow="[ Raw Feed ]"
+  heading="Idea-Bits"
+  intro="Unfiltered philosophical fragments, paradoxes, and observations."
   description={`Browse page ${page.currentPage} of Idea-Bits: short philosophical reflections, paradoxes, and thought-provoking prompts.`}
   keywords={['philosophy bits', 'short philosophy', 'paradoxes', 'thought experiments']}
-  canonical={canonicalPath}
-  breadcrumbs={[
-    { name: 'Home', url: '/' },
-    { name: 'Idea-Bits', url: archivePath },
-    ...(page.currentPage > 1 ? [{ name: `Page ${page.currentPage}`, url: canonicalPath }] : []),
-  ]}
+  archivePath="/bits/"
+  page={page}
+  prevLabel="Newer"
+  nextLabel="Older"
 >
-  <Header />
-  
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
-    <header class="max-w-7xl mx-auto mb-16">
-      <div class="font-label text-xs text-primary mb-4 tracking-[0.2em] uppercase">[ Raw Feed ]</div>
-      <h1 class="text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary mb-6">Idea-Bits</h1>
-      <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
-        Unfiltered philosophical fragments, paradoxes, and observations.
-      </p>
-      <br/>
-      <div class="font-label text-xs text-primary mb-4 tracking-[0.2em] uppercase">Page {page.currentPage} of {page.lastPage}.</div>
-    </header>
-
-    <section class="max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {page.items.map((bit) => (
-          <BitCard 
-            tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
-            content={bit.data.content}
-            time={bit.data.timestamp.toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }) + ' UTC'}
-            href={`/bits/${bit.id}/`}
-          />
-        ))}
-      </div>
-      
-      <PaginationNav page={page} prevLabel="Newer" nextLabel="Older" />
-    </section>
-  </main>
-
-  <Footer />
-</BaseLayout>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    {page.items.map((bit) => (
+      <BitCard
+        tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
+        content={bit.data.content}
+        time={bit.data.timestamp.toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }) + ' UTC'}
+        href={`/bits/${bit.id}/`}
+      />
+    ))}
+  </div>
+</ArchivePageLayout>

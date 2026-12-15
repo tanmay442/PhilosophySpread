@@ -5,7 +5,7 @@ const moduleNumberCollator = new Intl.Collator(undefined, {
   sensitivity: 'base',
 });
 
-export type LatestContent = {
+type LatestContent = {
   latestLogic?: CollectionEntry<'logicModules'>;
   latestBit?: CollectionEntry<'bits'>;
   latestEssay?: CollectionEntry<'essays'>;

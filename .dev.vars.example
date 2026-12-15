@@ -1,0 +1,5 @@
+# Local development Clerk keys from a test instance. Copy to .dev.vars.
+# When unset, development builds fall back to a dummy test key, so local
+# development never uses the production Clerk instance.
+PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+CLERK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

@@ -1,0 +1,13 @@
+diff --git a/dist/core/build/image-service.js b/dist/core/build/image-service.js
+index 87c000222562223a60e201bb382f580bc063d08a..c70c136b45b15d5e1a220329783aaeb7e08eaaa5 100644
+--- a/dist/core/build/image-service.js
++++ b/dist/core/build/image-service.js
+@@ -52,7 +52,7 @@ export async function loadBuildImageService(builder, settings) {
+ 	let service;
+ 	try {
+ 		const output = await builder.build(builder.environments[IMAGE_SERVICE_ENVIRONMENT_NAME]);
+-		const entry = viteBuildReturnToRolldownOutputs(output).flatMap((o) => o.output).find((chunk) => chunk.type === "chunk" && chunk.isEntry);
++		const entry = viteBuildReturnToRolldownOutputs(output).flatMap((o) => o.output).find((chunk) => chunk.type === "chunk" && chunk.isEntry && chunk.facadeModuleId === RESOLVED_IMAGE_SERVICE_ENTRY_ID);
+ 		if (!entry) throw new Error("The image service build produced no entry chunk.");
+ 		const url = new URL(entry.fileName, getImageServiceOutputDirectory(settings));
+ 		service = (await import(url.href)).default;
