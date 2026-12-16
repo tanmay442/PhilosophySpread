@@ -1,8 +1,8 @@
 ---
+import type { Page } from 'astro';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import PaginationNav from '../components/ui/PaginationNav.astro';
-import type { PaginationResult } from '../utils/pagination';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   description: string;
   keywords: string[];
   archivePath: string;
-  page: PaginationResult<unknown>;
+  page: Page<unknown>;
   accentClass?: string;
   prevLabel: string;
   nextLabel: string;

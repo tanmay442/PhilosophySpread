@@ -10,7 +10,7 @@ const { trendingEssays } = Astro.props;
 ---
 
 <div class="border-l-0 md:border-l-2 border-secondary md:pl-12 flex-grow">
-  <h2 class="font-label text-xs text-secondary mb-8 uppercase tracking-[0.4em]">Trending Now</h2>
+  <h2 class="font-label text-xs text-secondary mb-8 uppercase tracking-[0.4em]">Latest Essays</h2>
   <div class="space-y-12 mb-16">
     {trendingEssays.map((essay, index) => (
       <a href={`/essays/${essay.id}/`} class="block group no-underline hover:no-underline focus:no-underline">

@@ -18,8 +18,13 @@ test('HTML routes continue through Clerk middleware', () => {
   assert.equal(shouldSkipClerkMiddleware('/logic-modules/module01-propositions/'), false);
 });
 
-test('numeric archive aliases redirect to paginated routes', () => {
-  assert.equal(getLegacyArchiveRedirectPath('/essays/1'), '/essays/page/1/');
+test('numeric archive aliases redirect page one to the archive root', () => {
+  assert.equal(getLegacyArchiveRedirectPath('/essays/1'), '/essays/');
+  assert.equal(getLegacyArchiveRedirectPath('/bits/1/'), '/bits/');
+  assert.equal(getLegacyArchiveRedirectPath('/logic-modules/1'), '/logic-modules/');
+});
+
+test('later archive aliases redirect to their paginated routes', () => {
   assert.equal(getLegacyArchiveRedirectPath('/bits/12/'), '/bits/page/12/');
   assert.equal(getLegacyArchiveRedirectPath('/logic-modules/3'), '/logic-modules/page/3/');
 });

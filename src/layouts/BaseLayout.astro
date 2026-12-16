@@ -280,25 +280,25 @@ const robotsContent = noindex
       }
 
       /* Headings - higher contrast */
-      h1, .h1 {
-        color: #1a1a1a !important;
+      :where(h1, .h1) {
+        color: #1a1a1a;
         font-weight: 700;
         letter-spacing: -0.02em;
       }
 
-      h2, .h2 {
-        color: #1a1a1a !important;
+      :where(h2, .h2) {
+        color: #1a1a1a;
         font-weight: 600;
       }
 
-      h3, .h3 {
-        color: #1a1a1a !important;
+      :where(h3, .h3) {
+        color: #1a1a1a;
         font-weight: 600;
       }
 
       /* Body text - higher contrast for readability */
-      p, article {
-        color: #1a1a1a !important;
+      :where(p, article) {
+        color: #1a1a1a;
       }
 
       /* Selection */
@@ -308,13 +308,13 @@ const robotsContent = noindex
       }
 
       /* Component backgrounds */
-      .card, .quiz-container, blockquote, pre, code {
-        background-color: #fffdf6 !important;
+      :where(.card, .quiz-container, blockquote, pre, code) {
+        background-color: #fffdf6;
       }
 
       /* Borders */
-      hr, .border {
-        border-color: #1a1a1a !important;
+      :where(hr, .border) {
+        border-color: #1a1a1a;
       }
     </style>
   </head>

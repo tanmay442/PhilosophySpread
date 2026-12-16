@@ -7,23 +7,17 @@ interface Props {
 const { variant = 'page', class: className = '' } = Astro.props as Props;
 
 const baseArticleClasses =
-  'prose prose-xl max-w-3xl mx-auto font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-2xl prose-h3:mt-10 prose-h3:mb-4 prose-p:mb-8 prose-p:text-xl prose-p:text-on-surface prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-ul:list-square prose-ul:pl-6 prose-li:mb-3 prose-li:text-xl prose-li:text-on-surface';
+  'prose prose-xl max-w-3xl mx-auto font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-2xl prose-h3:mt-10 prose-h3:mb-4 prose-p:mb-8 prose-p:text-xl prose-ul:list-square prose-ul:pl-6 prose-li:mb-3 prose-li:text-xl';
+
+const articleTextClasses =
+  'prose-p:text-on-surface prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-li:text-on-surface';
 
 const proseVariants = {
   page:
     'prose prose-xl max-w-none font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-p:mb-6 prose-p:text-lg prose-p:text-on-surface prose-a:text-primary prose-a:underline hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-ul:list-disc prose-ul:pl-6 prose-li:mb-2 prose-li:text-on-surface prose-li:pl-2 prose-ul ul:list-[circle] prose-ul ul:pl-6',
-  essay: `${baseArticleClasses} prose-blockquote:not-italic prose-blockquote:border-none prose-blockquote:pl-0`,
-  logicModule: `${baseArticleClasses} prose-code:text-on-surface prose-code:bg-surface-container prose-code:px-2 prose-code:py-0.5`,
-  // TODO: align heading scale with essay/logicModule. Drop prose-base
-  // for prose-xl AND add the same heading overrides essay/logicModule
-  // use via baseArticleClasses (prose-h2:text-4xl prose-h2:mt-16
-  // prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline
-  // prose-h2:pb-4). prose-xl alone only gives an h2 of 30px; the
-  // 36px essay-style h2 requires the explicit prose-h2:text-4xl.
-  // Removed `prose-slate dark:prose-invert` — BaseLayout hardcodes
-  // `<html class="light">` and dark mode is never toggled, so the
-  // dark classes were dead CSS.
-  bit: 'prose prose-base max-w-none font-body text-secondary leading-relaxed mb-16 prose-p:text-xl md:prose-p:text-2xl prose-p:leading-relaxed prose-p:text-secondary prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-secondary prose-strong:font-bold prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-xl',
+  essay: `${baseArticleClasses} ${articleTextClasses} prose-blockquote:not-italic prose-blockquote:border-none prose-blockquote:pl-0`,
+  logicModule: `${baseArticleClasses} ${articleTextClasses} prose-code:text-on-surface prose-code:bg-surface-container prose-code:px-2 prose-code:py-0.5`,
+  bit: `${baseArticleClasses} mb-16 md:prose-p:text-2xl prose-p:leading-relaxed prose-p:text-secondary prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-secondary prose-strong:font-bold prose-li:text-secondary prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-xl`,
 } as const;
 
 const classes = `${proseVariants[variant]} ${className}`.trim();

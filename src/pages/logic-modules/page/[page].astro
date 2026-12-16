@@ -1,23 +1,20 @@
 ---
 export const prerender = true;
 
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import LogicModuleGrid from '../../../components/cards/LogicModuleGrid.astro';
-import { buildPagePaths, resolvePage } from '../../../utils/pagination';
 import { MODULES_PAGE_SIZE } from '../../../constants/pagination';
+import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedLogicModules } from '../../../utils/latest';
 
-export async function getStaticPaths() {
-  const sortedModules = await getSortedLogicModules();
-  return buildPagePaths(sortedModules.length, MODULES_PAGE_SIZE);
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const modules = await getSortedLogicModules();
+  return paginateArchive(paginate, modules, MODULES_PAGE_SIZE, '/logic-modules');
 }
 
-const sortedModules = await getSortedLogicModules();
-
-const page = resolvePage(sortedModules, Astro.params.page, MODULES_PAGE_SIZE, '/logic-modules');
-if (!page) {
-  return Astro.rewrite('/404/');
-}
+const { page } = Astro.props as { page: Page<CollectionEntry<'logicModules'>> };
 ---
 
 <ArchivePageLayout
@@ -32,5 +29,5 @@ if (!page) {
   nextLabel="Next"
   extraLinkClass="no-underline hover:no-underline focus:no-underline"
 >
-  <LogicModuleGrid modules={page.items} />
+  <LogicModuleGrid modules={page.data} />
 </ArchivePageLayout>

@@ -1,5 +1,9 @@
 ---
 import Icon, { type IconName } from '../ui/Icon.astro';
+import { getSortedLogicModules } from '../../utils/latest';
+
+const currentYear = new Date().getFullYear();
+const footerModules = (await getSortedLogicModules()).slice(0, 3);
 
 type SocialLink = {
   href: string;
@@ -55,21 +59,13 @@ const socialLinks: SocialLink[] = [
         <div class="space-y-4">
           <h2 class="font-headline text-base md:text-lg uppercase tracking-wider text-primary">Classical Logic</h2>
           <ul class="flex flex-col space-y-3">
-            <li>
-              <a href="/logic-modules/module01-propositions/" class="font-body text-sm text-secondary/80 transition-all hover:text-primary">
-                Module 01: Propositions
-              </a>
-            </li>
-            <li>
-              <a href="/logic-modules/module02-validity/" class="font-body text-sm text-secondary/80 transition-all hover:text-primary">
-                Module 02: Validity
-              </a>
-            </li>
-            <li>
-              <a href="/logic-modules/module03-cogencyandanalogy/" class="font-body text-sm text-secondary/80 transition-all hover:text-primary">
-                Module 03: Cogency and Analogy
-              </a>
-            </li>
+            {footerModules.map((module) => (
+              <li>
+                <a href={`/logic-modules/${module.id}/`} class="font-body text-sm text-secondary/80 transition-all hover:text-primary">
+                  Module {module.data.moduleNumber}: {module.data.title}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -130,7 +126,7 @@ const socialLinks: SocialLink[] = [
 
       <!-- Copyright -->
       <p class="font-body text-xs text-on-surface-variant opacity-80">
-        © 2026 Philosophy Spread Ltd. Aiming to foster a thoughtful world.
+        © {currentYear} Philosophy Spread Ltd. Aiming to foster a thoughtful world.
       </p>
     </div>
   </div>
