@@ -11,15 +11,3 @@ export const shouldSkipClerkMiddleware = (pathname: string): boolean => {
   }
   return SKIP_EXTENSION.test(pathname);
 };
-
-const LEGACY_ARCHIVE_ALIAS = /^\/(essays|bits|logic-modules)\/([1-9]\d*)\/?$/;
-
-export const getLegacyArchiveRedirectPath = (pathname: string): string | undefined => {
-  const match = LEGACY_ARCHIVE_ALIAS.exec(pathname);
-  if (!match) {
-    return undefined;
-  }
-
-  const [, collection, page] = match;
-  return page === '1' ? `/${collection}/` : `/${collection}/page/${page}/`;
-};
