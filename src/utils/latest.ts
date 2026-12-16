@@ -12,27 +12,36 @@ export async function getLatestContent(
   bits: CollectionEntry<'bits'>[],
   essays: CollectionEntry<'essays'>[],
 ): Promise<LatestContent> {
-  const latestLogic = sortByNumericStringDesc(
+  const latestLogic = sortByNumericStringDesc<CollectionEntry<'logicModules'>>(
     logicModules,
     (module) => module.data.moduleNumber,
   )[0];
-  const latestBit = sortByDateDesc(bits, (bit) => bit.data.timestamp)[0];
-  const latestEssay = sortByDateDesc(essays, (essay) => essay.data.pubDate)[0];
+  const latestBit = sortByDateDesc<CollectionEntry<'bits'>>(
+    bits,
+    (bit) => bit.data.timestamp,
+  )[0];
+  const latestEssay = sortByDateDesc<CollectionEntry<'essays'>>(
+    essays,
+    (essay) => essay.data.pubDate,
+  )[0];
 
   return { latestLogic, latestBit, latestEssay };
 }
 
 export async function getSortedLogicModules() {
   const modules = await getCollection('logicModules');
-  return sortByNumericStringAsc(modules, (module) => module.data.moduleNumber);
+  return sortByNumericStringAsc<CollectionEntry<'logicModules'>>(
+    modules,
+    (module) => module.data.moduleNumber,
+  );
 }
 
 export async function getSortedBits() {
   const bits = await getCollection('bits');
-  return sortByDateDesc(bits, (bit) => bit.data.timestamp);
+  return sortByDateDesc<CollectionEntry<'bits'>>(bits, (bit) => bit.data.timestamp);
 }
 
 export async function getSortedEssays() {
   const essays = await getCollection('essays');
-  return sortByDateDesc(essays, (essay) => essay.data.pubDate);
+  return sortByDateDesc<CollectionEntry<'essays'>>(essays, (essay) => essay.data.pubDate);
 }
