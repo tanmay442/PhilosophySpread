@@ -43,3 +43,14 @@ test('sortByNumericStringDesc puts the highest numeric segment first', () => {
   assert.deepEqual(sorted.map((item) => item.id), ['L-10', 'L-02', 'L-01']);
   assert.deepEqual(items.map((item) => item.id), ['L-02', 'L-10', 'L-01']);
 });
+
+test('sortByNumericStringDesc preserves input order for equal values', () => {
+  const items = [
+    { id: 'first', value: 'L-01' },
+    { id: 'second', value: 'L-1' },
+  ];
+
+  const sorted = sortByNumericStringDesc(items, (item) => item.value);
+
+  assert.deepEqual(sorted.map((item) => item.id), ['first', 'second']);
+});

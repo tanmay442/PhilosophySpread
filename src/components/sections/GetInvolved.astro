@@ -7,10 +7,13 @@ import { buildClerkRedirectProps, currentReturnTo } from '../../utils/clerk-redi
 const signInRedirectProps = buildClerkRedirectProps(currentReturnTo(Astro.url.pathname, Astro.url.search));
 ---
 
-<section class="py-32 px-8 md:px-12 bg-primary text-on-primary">
+<!-- BaseLayout's typography rules are unlayered, so they outrank layered
+     Tailwind utilities regardless of specificity. Keep these important
+     utilities so the text stays readable on the primary background. -->
+<section class="py-32 px-8 md:px-12 bg-primary text-on-primary [&_h2]:!text-on-primary [&_p]:!text-on-primary">
   <div class="max-w-3xl mx-auto text-center">
-    <h2 class="font-headline text-6xl mb-8 text-on-primary">Get Involved With Us</h2>
-    <p class="font-body text-2xl opacity-90 mb-12 leading-relaxed text-on-primary">
+    <h2 class="font-headline text-6xl mb-8">Get Involved With Us</h2>
+    <p class="font-body text-2xl opacity-90 mb-12 leading-relaxed">
       Your support is vital to our mission of fostering a thoughtful world. Join our network of thinkers, writers, and students dedicated to the rigorous pursuit of wisdom.
     </p>
     <div class="flex flex-col sm:flex-row justify-center gap-6">

@@ -10,4 +10,4 @@ export const sortByNumericStringAsc = <T>(items: T[], getValue: (item: T) => str
   [...items].sort((a, b) => numericCollator.compare(getValue(a), getValue(b)));
 
 export const sortByNumericStringDesc = <T>(items: T[], getValue: (item: T) => string): T[] =>
-  sortByNumericStringAsc(items, getValue).reverse();
+  [...items].sort((a, b) => numericCollator.compare(getValue(b), getValue(a)));
