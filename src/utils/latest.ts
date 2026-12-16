@@ -1,9 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-
-const moduleNumberCollator = new Intl.Collator(undefined, {
-  numeric: true,
-  sensitivity: 'base',
-});
+import { sortByDateDesc, sortByNumericStringAsc, sortByNumericStringDesc } from './content-order';
 
 type LatestContent = {
   latestLogic?: CollectionEntry<'logicModules'>;
@@ -11,43 +7,41 @@ type LatestContent = {
   latestEssay?: CollectionEntry<'essays'>;
 };
 
-const pickLatest = <T,>(items: T[], compareFn: (a: T, b: T) => number): T | undefined => {
-  if (!items.length) {
-    return undefined;
-  }
-
-  return items.reduce((best, curr) => (compareFn(curr, best) < 0 ? curr : best));
-};
-
 export async function getLatestContent(
   logicModules: CollectionEntry<'logicModules'>[],
   bits: CollectionEntry<'bits'>[],
   essays: CollectionEntry<'essays'>[],
 ): Promise<LatestContent> {
-  const latestLogic = pickLatest(
+  const latestLogic = sortByNumericStringDesc<CollectionEntry<'logicModules'>>(
     logicModules,
-    (a: CollectionEntry<'logicModules'>, b: CollectionEntry<'logicModules'>) =>
-      moduleNumberCollator.compare(b.data.moduleNumber, a.data.moduleNumber),
-  );
-
-  const latestBit = pickLatest(
+    (module) => module.data.moduleNumber,
+  )[0];
+  const latestBit = sortByDateDesc<CollectionEntry<'bits'>>(
     bits,
-    (a: CollectionEntry<'bits'>, b: CollectionEntry<'bits'>) =>
-      b.data.timestamp.valueOf() - a.data.timestamp.valueOf(),
-  );
-
-  const latestEssay = pickLatest(
+    (bit) => bit.data.timestamp,
+  )[0];
+  const latestEssay = sortByDateDesc<CollectionEntry<'essays'>>(
     essays,
-    (a: CollectionEntry<'essays'>, b: CollectionEntry<'essays'>) =>
-      b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  );
+    (essay) => essay.data.pubDate,
+  )[0];
 
   return { latestLogic, latestBit, latestEssay };
 }
 
 export async function getSortedLogicModules() {
   const modules = await getCollection('logicModules');
-  return [...modules].sort((a, b) =>
-    moduleNumberCollator.compare(a.data.moduleNumber, b.data.moduleNumber),
+  return sortByNumericStringAsc<CollectionEntry<'logicModules'>>(
+    modules,
+    (module) => module.data.moduleNumber,
   );
+}
+
+export async function getSortedBits() {
+  const bits = await getCollection('bits');
+  return sortByDateDesc<CollectionEntry<'bits'>>(bits, (bit) => bit.data.timestamp);
+}
+
+export async function getSortedEssays() {
+  const essays = await getCollection('essays');
+  return sortByDateDesc<CollectionEntry<'essays'>>(essays, (essay) => essay.data.pubDate);
 }

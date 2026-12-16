@@ -3,7 +3,7 @@ interface Props {
   page: {
     currentPage: number;
     lastPage: number;
-    url: { prev: string | null; next: string | null };
+    url: { prev?: string; next?: string };
   };
   prevLabel?: string;
   nextLabel?: string;
