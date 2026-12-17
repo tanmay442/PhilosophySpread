@@ -4,6 +4,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Icon from '../components/ui/Icon.astro';
 import Prose from '../components/ui/Prose.astro';
+import { formatDate } from '../utils/date';
 
 interface Props {
   title: string;
@@ -13,12 +14,7 @@ interface Props {
 }
 
 const { title, description, keywords, lastUpdated } = Astro.props as Props;
-const formattedLastUpdated = lastUpdated.toLocaleDateString('en-US', {
-  timeZone: 'UTC',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const formattedLastUpdated = formatDate(lastUpdated, 'long');
 ---
 
 <BaseLayout

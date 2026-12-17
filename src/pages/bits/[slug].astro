@@ -9,8 +9,9 @@ import Footer from '../../components/layout/Footer.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Prose from '../../components/ui/Prose.astro';
-import { truncateText } from '../../utils/text';
-import { absoluteSiteUrl, SITE_NAME } from '../../utils/seo';
+import TagList from '../../components/ui/TagList.astro';
+import { formatDate } from '../../utils/date';
+import { absoluteSiteUrl, buildArticleStructuredData, getAuthorUrl } from '../../utils/seo';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -24,39 +25,25 @@ export async function getStaticPaths() {
 const { bit: currentBit } = Astro.props as { bit: CollectionEntry<'bits'> };
 
 const { Content } = await render(currentBit);
-const metaDescription = truncateText(currentBit.data.description, 158);
 const siteUrl = getSiteUrl(Astro.site);
 const bitUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
-const authorUrl = currentBit.data.author === 'Tanmay Goel'
-  ? 'https://x.com/TanmayGoel442'
-  : undefined;
-const bitStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  '@id': `${bitUrl}#article`,
-  headline: currentBit.data.title,
+const authorUrl = getAuthorUrl(currentBit.data.author);
+const bitStructuredData = buildArticleStructuredData({
+  siteUrl,
+  url: bitUrl,
+  title: currentBit.data.title,
   description: currentBit.data.description,
-  datePublished: currentBit.data.pubDate.toISOString(),
-  articleSection: currentBit.data.category,
-  keywords: currentBit.data.tags,
-  inLanguage: 'en-US',
-  author: {
-    '@type': 'Person',
-    name: currentBit.data.author,
-    ...(authorUrl ? { url: authorUrl } : {}),
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: siteUrl.toString(),
-  },
-  mainEntityOfPage: { '@id': `${bitUrl}#webpage` },
-};
+  pubDate: currentBit.data.pubDate,
+  category: currentBit.data.category,
+  tags: currentBit.data.tags,
+  author: currentBit.data.author,
+  authorUrl,
+});
 ---
 
 <BaseLayout
   title={`${currentBit.data.title} | Philosophy Spread`}
-  description={metaDescription}
+  description={currentBit.data.description}
   keywords={['philosophy bit', 'Idea-Bits', currentBit.data.category, ...currentBit.data.tags]}
   type="article"
   publishedTime={currentBit.data.pubDate.toISOString()}
@@ -91,12 +78,7 @@ const bitStructuredData = {
         </p>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <time datetime={currentBit.data.pubDate.toISOString()} class="font-label text-sm text-on-surface-variant opacity-80 uppercase tracking-widest">
-            {currentBit.data.pubDate.toLocaleDateString('en-US', {
-              timeZone: 'UTC',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
+            {formatDate(currentBit.data.pubDate, 'long')}
           </time>
           <div class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
             By {currentBit.data.author}
@@ -108,17 +90,9 @@ const bitStructuredData = {
         <Content components={{ Callout }} />
       </Prose>
 
-      {currentBit.data.tags.length > 0 && (
-        <div class="mt-16 pt-8 border-t-2 border-secondary flex flex-wrap gap-2">
-          {currentBit.data.tags.map((tag: string) => (
-            <span class="font-label text-[10px] uppercase tracking-widest border border-secondary px-3 py-1 text-secondary">
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
+      <TagList tags={currentBit.data.tags} />
       
-      <div class="flex justify-center border-t-2 border-secondary pt-12">
+      <div class="mt-12 flex justify-center border-t-2 border-secondary pt-12">
         <a href="/bits/" class="font-label text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors flex items-center group">
           <Icon name="arrow_back" class="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
           Back to Feed

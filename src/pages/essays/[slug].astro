@@ -8,10 +8,16 @@ import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import Blockquote from '../../components/mdx/Blockquote.astro';
 import { getSiteUrl } from '../../utils/site';
-import { truncateText } from '../../utils/text';
+import { formatDate } from '../../utils/date';
 import Prose from '../../components/ui/Prose.astro';
 import EditorialImage from '../../components/ui/EditorialImage.astro';
-import { absoluteSiteUrl, getImageDimensions, SITE_NAME } from '../../utils/seo';
+import TagList from '../../components/ui/TagList.astro';
+import {
+  absoluteSiteUrl,
+  buildArticleStructuredData,
+  getAuthorUrl,
+  getImageDimensions,
+} from '../../utils/seo';
 import socialBoredom from '../../assets/social/boredom.jpg';
 import socialChoice from '../../assets/social/choice.jpg';
 import socialConsciousness from '../../assets/social/consciousness.jpg';
@@ -47,45 +53,23 @@ const socialImageUrl = socialImagePath.startsWith('http://') || socialImagePath.
   ? socialImagePath
   : new URL(socialImagePath, siteUrl).toString();
 const socialImageDimensions = socialImage ?? getImageDimensions(sourceImagePath);
-const authorUrl = essay.data.author === 'Tanmay Goel'
-  ? 'https://x.com/TanmayGoel442'
-  : undefined;
+const authorUrl = getAuthorUrl(essay.data.author);
 
-// Truncate the meta description to fit SERP snippets (~158 chars) while
-// the full description is still rendered in the article <header> body.
-const metaDescription = truncateText(essay.data.description, 158);
-
-const articleStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  '@id': `${essayUrl}#article`,
-  headline: essay.data.title,
+const articleStructuredData = buildArticleStructuredData({
+  siteUrl,
+  url: essayUrl,
+  title: essay.data.title,
   description: essay.data.description,
-  datePublished: essay.data.pubDate.toISOString(),
-  articleSection: essay.data.category,
-  keywords: essay.data.tags,
-  inLanguage: 'en-US',
-  author: {
-    '@type': 'Person',
-    name: essay.data.author,
-    ...(authorUrl ? { url: authorUrl } : {}),
-  },
+  pubDate: essay.data.pubDate,
+  category: essay.data.category,
+  tags: essay.data.tags,
+  author: essay.data.author,
+  authorUrl,
   image: {
-    '@type': 'ImageObject',
     url: socialImageUrl,
-    ...(socialImageDimensions ?? {}),
+    ...socialImageDimensions,
   },
-  mainEntityOfPage: { '@id': `${essayUrl}#webpage` },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: siteUrl.toString(),
-    logo: {
-      '@type': 'ImageObject',
-      url: new URL('/favicon.svg', siteUrl).toString(),
-    },
-  },
-};
+});
 
 const components = {
   Blockquote,
@@ -94,7 +78,7 @@ const components = {
 
 <BaseLayout
   title={`${essay.data.title} | Philosophy Spread`}
-  description={metaDescription}
+  description={essay.data.description}
   image={socialImagePath}
   imageAlt={essay.data.imageAlt}
   imageWidth={socialImageDimensions?.width}
@@ -130,12 +114,7 @@ const components = {
           <span>By {essay.data.author}</span>
           <span>&bull;</span>
           <time datetime={essay.data.pubDate.toISOString()}>
-            {essay.data.pubDate.toLocaleDateString('en-US', {
-              timeZone: 'UTC',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
+            {formatDate(essay.data.pubDate, 'long')}
           </time>
         </div>
       </header>
@@ -157,15 +136,7 @@ const components = {
         <Content components={components} />
       </Prose>
       
-      {essay.data.tags.length > 0 && (
-        <div class="mt-16 pt-8 border-t-2 border-secondary flex flex-wrap gap-2">
-          {essay.data.tags.map((tag: string) => (
-            <span class="font-label text-[10px] uppercase tracking-widest border border-secondary px-3 py-1 text-secondary">
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
+      <TagList tags={essay.data.tags} />
 
       <div class="mt-12 pt-8 border-t border-outline-variant text-center">
         <a href="/essays/" class="font-label text-xs text-primary uppercase tracking-widest hover:text-secondary transition-colors">

@@ -1,11 +1,12 @@
 ---
 import EditorialImage from '../ui/EditorialImage.astro';
+import { formatDate } from '../../utils/date';
 
 interface Props {
   tag: string;
   title: string;
   description: string;
-  date: string | Date;
+  date: Date;
   imageSrc: string;
   imageAlt: string;
   href?: string;
@@ -21,15 +22,7 @@ const {
   href = '#',
 } = Astro.props as Props;
 
-const dateLabel =
-  date instanceof Date
-    ? date.toLocaleDateString('en-US', {
-        timeZone: 'UTC',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : date;
+const dateLabel = formatDate(date);
 ---
 
 <a href={href} class="block group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">

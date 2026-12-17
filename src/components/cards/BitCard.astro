@@ -1,5 +1,6 @@
 ---
 import Icon, { type IconName } from '../ui/Icon.astro';
+import { formatDate } from '../../utils/date';
 
 interface Props {
   tag: string;
@@ -24,13 +25,7 @@ const {
 } = Astro.props;
 
 const Heading = headingLevel;
-
-const dateLabel = date.toLocaleDateString('en-US', {
-  timeZone: 'UTC',
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-});
+const dateLabel = formatDate(date);
 ---
 
 <a

@@ -1,19 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
-
-const CONTENT_TAGS = [
-  "Logic",
-  "Neuroscience",
-  "Metaphysics",
-  "Ethics",
-  "Existentialism",
-  "Psychology",
-  "Evolutionary Biology",
-  "Paradox",
-  "Science",
-  "Thought Experiments",
-] as const;
+import { CONTENT_TAGS } from './constants/content-tags';
 
 const tagsSchema = z
   .array(z.enum(CONTENT_TAGS))
@@ -32,7 +20,6 @@ const baseContentSchema = z.object({
 const essays = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/essays" }),
   schema: baseContentSchema.extend({
-    contentType: z.literal("essay").default("essay"),
     imageSrc: z.string().min(1),
     imageAlt: z.string().min(1),
     featured: z.boolean().default(false),
@@ -54,7 +41,6 @@ const logicModules = defineCollection({
 const bits = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/bits" }),
   schema: baseContentSchema.extend({
-    contentType: z.literal("bit").default("bit"),
     bitNumber: z.string().regex(/^\d+$/, 'must be digits, e.g. "01"'),
   }),
 });
