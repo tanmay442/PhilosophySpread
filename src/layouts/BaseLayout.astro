@@ -108,10 +108,8 @@ const imageType = imagePathname.endsWith('.png')
 const keywordsContent = keywords.filter(Boolean).join(', ');
 const metaDescription = truncateMetadata(description, 160);
 const metaTitle = truncateMetadata(title, 70);
-// Keep one stable WebSite/Organization entity available to every indexable
-// page. Page descriptions belong on WebPage/Article; the site entity keeps a
-// single site-level description so structured-data consumers do not see a
-// different WebSite definition on every route.
+// Keep one stable site-level WebSite/Organization entity so page descriptions
+// belong on WebPage/Article rather than the site entity.
 const shouldIncludeSiteSchema = includeSiteSchema ?? true;
 const organizationId = `${siteUrl.toString()}#organization`;
 const websiteId = `${siteUrl.toString()}#website`;
@@ -271,7 +269,6 @@ const robotsContent = noindex
         box-shadow: 8px 8px 0px 0px #1A1A1A;
       }
 
-      /* Base Typography */
       body {
         font-family: var(--font-newsreader), serif;
         background-color: #fdfcf0;
@@ -279,7 +276,6 @@ const robotsContent = noindex
         line-height: 1.7;
       }
 
-      /* Headings - higher contrast */
       :where(h1, .h1) {
         color: #1a1a1a;
         font-weight: 700;
@@ -296,23 +292,19 @@ const robotsContent = noindex
         font-weight: 600;
       }
 
-      /* Body text - higher contrast for readability */
       :where(p, article) {
         color: #1a1a1a;
       }
 
-      /* Selection */
       ::selection {
         background-color: #e6d0ff;
         color: #1a1a1a;
       }
 
-      /* Component backgrounds */
       :where(.card, .quiz-container, blockquote, pre, code) {
         background-color: #fffdf6;
       }
 
-      /* Borders */
       :where(hr, .border) {
         border-color: #1a1a1a;
       }

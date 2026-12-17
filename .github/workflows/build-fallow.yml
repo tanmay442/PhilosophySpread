@@ -253,7 +253,6 @@ jobs:
                 await github.rest.issues.createComment({ owner, repo, issue_number, body: reportBody });
               }
 
-              // Remove comments created by older workflow versions.
               for (const comment of comments.filter((c) =>
                 c.body && staleMarkers.some((marker) => c.body.includes(marker)))) {
                 await github.rest.issues.deleteComment({ owner, repo, comment_id: comment.id });

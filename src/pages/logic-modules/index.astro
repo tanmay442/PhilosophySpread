@@ -1,7 +1,6 @@
 ---
 export const prerender = true;
 
-// Render the first archive page at the canonical collection root instead of
-// emitting a prerendered meta-refresh redirect.
+// Serve page one at the canonical archive root without redirecting.
 return Astro.rewrite('/logic-modules/page/1/');
 ---

@@ -22,11 +22,8 @@ const { latestLogic, latestBit, latestEssay } = await getLatestContent(logicModu
 const logicModuleCards = logicModules.slice(0, 4);
 const dailyBitCards = bits.slice(0, 6);
 
-// Essays are already newest-first, so the first featured entry is the latest.
 const featuredEssay = essays.find((essay) => essay.data.featured) ?? essays[0];
 
-// Guard against an empty essays collection: without this, accessing
-// featuredEssay.id below would throw and 500 the homepage.
 const trendingEssays = featuredEssay
   ? essays.filter((essay) => essay.id !== featuredEssay.id).slice(0, 3)
   : [];

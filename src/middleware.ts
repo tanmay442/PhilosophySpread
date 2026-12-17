@@ -46,11 +46,8 @@ const redirectHttpToHttps = (context: Parameters<MiddlewareHandler>[0]): Respons
   return Response.redirect(location, 308);
 };
 
-// Astro middleware does not expose a Next.js-style `config.matcher` export,
-// so we wrap clerkMiddleware with an inline skip for non-HTML/static routes.
-// This keeps Clerk's auth checks off the hot path for the sitemap, robots,
-// favicon, hashed `_astro/*` assets, Astro's `/_image/*` transform endpoint,
-// and any directly-requested image/font.
+// Astro has no middleware matcher export, so static/non-HTML routes skip
+// Clerk inline.
 const clerk = clerkMiddleware();
 
 export const onRequest: MiddlewareHandler = async (context, next) => {
@@ -69,9 +66,8 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     return addSecurityHeaders(await runNext());
   }
 
-  // Clerk may either return the response from its handler or invoke `next`
-  // and return void. Cache the latter response so route rendering cannot run
-  // twice, which is especially important for request-scoped side effects.
+  // Clerk may invoke next() instead of returning a response; cache it so
+  // rendering runs once.
   const result = await clerk(context, runNext);
   if (result instanceof Response) {
     return addSecurityHeaders(result);

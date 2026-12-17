@@ -36,26 +36,19 @@ const socialLinks: SocialLink[] = [
 
 <footer class="relative bg-surface-container-low px-6 py-14 md:px-12">
   <div class="mx-auto max-w-[1400px]">
-    
-    <!-- Top Section: Logo & Columns Layout -->
     <div class="flex flex-col gap-12 lg:flex-row lg:justify-between lg:gap-6">
-      
-      <!-- Logo Column -->
       <div class="flex-shrink-0 lg:w-1/4 flex justify-center lg:justify-start">
-        <img 
-          src="/favicon.svg" 
-          alt="Philosophy Spread logo" 
-          class="h-28 w-28 md:h-32 md:w-32 object-contain" 
-          loading="lazy" 
+        <img
+          src="/favicon.svg"
+          alt="Philosophy Spread logo"
+          class="h-28 w-28 md:h-32 md:w-32 object-contain"
+          loading="lazy"
           width="128"
           height="128"
         />
       </div>
 
-      <!-- Links Grid (Now 3 columns since About Us is removed) -->
       <div class="grid w-full grid-cols-1 gap-8 sm:grid-cols-3 lg:w-3/4 text-center sm:text-left">
-        
-        <!-- CLASSICAL LOGIC -->
         <div class="space-y-4">
           <h2 class="font-headline text-base md:text-lg uppercase tracking-wider text-primary">Classical Logic</h2>
           <ul class="flex flex-col space-y-3">
@@ -69,7 +62,6 @@ const socialLinks: SocialLink[] = [
           </ul>
         </div>
 
-        <!-- IDEA BITS & BLOGS -->
         <div class="space-y-4">
           <h2 class="font-headline text-base md:text-lg uppercase tracking-wider text-primary">Philosophical Reads</h2>
           <ul class="flex flex-col space-y-3">
@@ -86,16 +78,15 @@ const socialLinks: SocialLink[] = [
           </ul>
         </div>
 
-        <!-- FOLLOW US -->
         <div class="space-y-4">
           <h2 class="font-headline text-base md:text-lg uppercase tracking-wider text-primary">Social Channels</h2>
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 font-body text-sm text-secondary/80">
             {socialLinks.map((link, index) => (
               <div class="flex items-center gap-2">
-                <a 
-                  href={link.href} 
-                  target={link.target} 
-                    rel={link.target === '_blank' ? "noopener noreferrer" : undefined}
+                <a
+                  href={link.href}
+                  target={link.target}
+                  rel={link.target === '_blank' ? "noopener noreferrer" : undefined}
                   class="flex items-center gap-1.5 transition-all hover:text-primary"
                 >
                   <Icon name={link.icon} class="h-4 w-4" />
@@ -109,29 +100,23 @@ const socialLinks: SocialLink[] = [
       </div>
     </div>
 
-    <!-- Bottom Section: Centered details -->
     <div class="mt-16 flex flex-col items-center space-y-4 text-center">
-      
-      <!-- Description Paragraph -->
       <p class="max-w-3xl font-body text-xs leading-relaxed text-on-surface-variant opacity-90 md:text-sm">
         Philosophy Spread is aiming to spread wisdom and inspire change. This journey begins with a simple effort to make philosophical insights more accessible, fostering a more thoughtful and critical community.
       </p>
 
-      <!-- Sub-links (Combined Privacy & Terms, alongside Contribute) -->
       <div class="font-body text-xs text-secondary/80 space-x-2">
         <a href="/terms/" class="hover:text-primary hover:underline">Terms & Privacy Policy</a>
         <span class="text-secondary/50">|</span>
         <a href="/contribute/" class="hover:text-primary hover:underline">How to Contribute</a>
       </div>
 
-      <!-- Copyright -->
       <p class="font-body text-xs text-on-surface-variant opacity-80">
         © {currentYear} Philosophy Spread Ltd. Aiming to foster a thoughtful world.
       </p>
     </div>
   </div>
 
-  <!-- Scroll to Top -->
   <a
     href="#"
     class="absolute bottom-6 right-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 border-secondary bg-primary text-on-primary transition-colors hover:bg-tertiary hover:text-on-tertiary"
