@@ -1,11 +1,23 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { sortByDateDesc, sortByNumericStringAsc, sortByNumericStringDesc } from './content-order';
+import {
+  sortByDateDesc,
+  sortByDateDescThenNumericDesc,
+  sortByNumericStringAsc,
+  sortByNumericStringDesc,
+} from './content-order';
 
 type LatestContent = {
   latestLogic?: CollectionEntry<'logicModules'>;
   latestBit?: CollectionEntry<'bits'>;
   latestEssay?: CollectionEntry<'essays'>;
 };
+
+const sortBits = (bits: CollectionEntry<'bits'>[]) =>
+  sortByDateDescThenNumericDesc(
+    bits,
+    (bit) => bit.data.pubDate,
+    (bit) => bit.data.bitNumber,
+  );
 
 export async function getLatestContent(
   logicModules: CollectionEntry<'logicModules'>[],
@@ -16,10 +28,7 @@ export async function getLatestContent(
     logicModules,
     (module) => module.data.moduleNumber,
   )[0];
-  const latestBit = sortByDateDesc<CollectionEntry<'bits'>>(
-    bits,
-    (bit) => bit.data.timestamp,
-  )[0];
+  const latestBit = sortBits(bits)[0];
   const latestEssay = sortByDateDesc<CollectionEntry<'essays'>>(
     essays,
     (essay) => essay.data.pubDate,
@@ -38,7 +47,7 @@ export async function getSortedLogicModules() {
 
 export async function getSortedBits() {
   const bits = await getCollection('bits');
-  return sortByDateDesc<CollectionEntry<'bits'>>(bits, (bit) => bit.data.timestamp);
+  return sortBits(bits);
 }
 
 export async function getSortedEssays() {

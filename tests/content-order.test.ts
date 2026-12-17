@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   sortByDateDesc,
+  sortByDateDescThenNumericDesc,
   sortByNumericStringAsc,
   sortByNumericStringDesc,
 } from '../src/utils/content-order.ts';
@@ -53,4 +54,38 @@ test('sortByNumericStringDesc preserves input order for equal values', () => {
   const sorted = sortByNumericStringDesc(items, (item) => item.value);
 
   assert.deepEqual(sorted.map((item) => item.id), ['first', 'second']);
+});
+
+test('sortByDateDescThenNumericDesc breaks same-date ties by higher number first', () => {
+  const date = new Date('2026-04-06');
+  const items = [
+    { id: 'bit-02', date, number: '02' },
+    { id: 'bit-08', date, number: '08' },
+    { id: 'bit-01', date, number: '01' },
+  ];
+
+  const sorted = sortByDateDescThenNumericDesc(
+    items,
+    (item) => item.date,
+    (item) => item.number,
+  );
+
+  assert.deepEqual(sorted.map((item) => item.id), ['bit-08', 'bit-02', 'bit-01']);
+  assert.deepEqual(items.map((item) => item.id), ['bit-02', 'bit-08', 'bit-01']);
+});
+
+test('sortByDateDescThenNumericDesc is deterministic when numbers are numerically equal', () => {
+  const date = new Date('2026-04-06');
+  const forward = [
+    { id: 'padded', date, number: '01' },
+    { id: 'plain', date, number: '1' },
+  ];
+  const reversed = [...forward].reverse();
+
+  const sort = (items: typeof forward) =>
+    sortByDateDescThenNumericDesc(items, (item) => item.date, (item) => item.number)
+      .map((item) => item.id);
+
+  assert.deepEqual(sort(forward), ['plain', 'padded']);
+  assert.deepEqual(sort(reversed), ['plain', 'padded']);
 });

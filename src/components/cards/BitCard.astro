@@ -3,35 +3,47 @@ import Icon, { type IconName } from '../ui/Icon.astro';
 
 interface Props {
   tag: string;
-  time?: string;
-  content: string;
+  date: Date;
+  title: string;
+  description: string;
+  headingLevel?: 'h2' | 'h3';
   href?: string;
   bgClass?: string;
-  contentClass?: string;
   icon?: IconName;
 }
 
 const {
   tag,
-  time = '12:00 UTC',
-  content,
+  date,
+  title,
+  description,
+  headingLevel = 'h2',
   href = '#',
   bgClass = 'bg-surface-container-lowest',
-  contentClass = 'font-headline text-2xl leading-tight text-secondary font-semibold origin-left transition-transform duration-200 group-hover:[transform:skewX(-6deg)]',
   icon,
 } = Astro.props;
+
+const Heading = headingLevel;
+
+const dateLabel = date.toLocaleDateString('en-US', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
 ---
 
 <a
   href={href}
-  aria-label={`Read bit ${tag}`}
+  aria-label={`Read ${title}`}
   class={`block break-inside-avoid border-2 border-secondary p-8 no-underline hover:no-underline focus:no-underline transition-[transform,box-shadow,background-color] duration-200 hard-offset-teal hover:bg-tertiary-fixed group mb-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${bgClass}`}
 >
   <div class="flex justify-between items-start border-b border-outline-variant pb-4 mb-4">
     <span class="font-label text-[10px] font-bold text-primary">{tag}</span>
-    <span class="font-label text-[10px] text-on-surface-variant">{time}</span>
+    <time datetime={date.toISOString()} class="font-label text-[10px] text-on-surface-variant">{dateLabel}</time>
   </div>
-  <p class={contentClass}>{content}</p>
+  <Heading class="font-headline text-2xl md:text-3xl font-bold leading-tight text-secondary mb-3">{title}</Heading>
+  <p class="font-body text-base leading-relaxed text-on-surface-variant">{description}</p>
   {icon && (
     <div class="mt-6 flex justify-end">
       <Icon name={icon} class="h-5 w-5 text-secondary" />

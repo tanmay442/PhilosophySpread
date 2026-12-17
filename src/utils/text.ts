@@ -14,9 +14,8 @@ export const truncateWords = (value: string, maxWords: number): string => {
  * Strip common inline Markdown emphasis/quote markers from a string.
  *
  * Used for meta descriptions / SERP snippets where literal `*`, `_`, or
- * backtick characters would otherwise show up (e.g. a bit whose
- * `content` begins with `*…*`). Block markers (`#`, `>`, `-`, list
- * digits) are only stripped when leading a line, so inline text is
+ * backtick characters would otherwise show up. Block markers (`#`, `>`, `-`,
+ * list digits) are only stripped when leading a line, so inline text is
  * preserved.
  */
 export const stripMarkdown = (value: string): string =>

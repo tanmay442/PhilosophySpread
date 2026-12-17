@@ -21,7 +21,7 @@ const {
   href = '#',
 } = Astro.props as Props;
 
-const timestampLabel =
+const dateLabel =
   date instanceof Date
     ? date.toLocaleDateString('en-US', {
         timeZone: 'UTC',
@@ -48,7 +48,7 @@ const timestampLabel =
       <h2 class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</h2>
       <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
       <div class="flex items-center justify-between border-t pt-6 border-outline-variant">
-        <span class="font-label text-[10px] uppercase text-outline">{timestampLabel}</span>
+        <span class="font-label text-[10px] uppercase text-outline">{dateLabel}</span>
         <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary hover:text-primary">Read Fragment</span>
       </div>
     </div>

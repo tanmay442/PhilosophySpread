@@ -27,8 +27,8 @@ const { latestLogic, latestBit, latestEssay } = Astro.props;
   {latestBit && (
     <HeroBlock 
       tag={`BIT ${latestBit.data.bitNumber}`}
-      title={latestBit.data.category}
-      description={truncateText(latestBit.data.content, 100)}
+      title={latestBit.data.title}
+      description={truncateText(latestBit.data.description, 100)}
       bgClass="bg-surface-container-lowest"
       hoverBgClass="hover:bg-primary/10 hover:-translate-y-1"
       href={`/bits/${latestBit.id}/`}

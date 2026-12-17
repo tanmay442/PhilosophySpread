@@ -85,7 +85,7 @@ export async function GET({ site }: APIContext) {
     .filter((date: string | undefined): date is string => Boolean(date));
 
   const bitDates = bits
-    .map((entry: BitEntry) => parseDate(entry.data.timestamp))
+    .map((entry: BitEntry) => parseDate(entry.data.pubDate))
     .filter((date: string | undefined): date is string => Boolean(date));
 
   const entries: SitemapEntry[] = [
@@ -113,7 +113,7 @@ export async function GET({ site }: APIContext) {
     })),
     ...bits.map((entry: BitEntry) => ({
       loc: toAbsolute(`/bits/${entry.id}`, siteUrl),
-      lastmod: parseDate(entry.data.timestamp),
+      lastmod: parseDate(entry.data.pubDate),
     })),
     ...modules.map((entry: LogicModuleEntry) => ({
       loc: toAbsolute(`/logic-modules/${entry.id}`, siteUrl),
