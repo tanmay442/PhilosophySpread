@@ -1,18 +1,27 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { CONTENT_TAGS } from './constants/content-tags';
+
+const tagsSchema = z
+  .array(z.enum(CONTENT_TAGS))
+  .min(1)
+  .refine((tags) => new Set(tags).size === tags.length, "tags must be unique");
+
+const baseContentSchema = z.object({
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  author: z.string().trim().min(1).default("Anonymous"),
+  category: z.string().trim().min(1),
+  tags: tagsSchema,
+  pubDate: z.coerce.date(),
+});
 
 const essays = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/essays" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    author: z.string().default("Anonymous"),
-    category: z.string(),
-    tags: z.array(z.string()).default([]),
-    imageSrc: z.string(),
-    imageAlt: z.string(),
-    pubDate: z.coerce.date(),
+  schema: baseContentSchema.extend({
+    imageSrc: z.string().min(1),
+    imageAlt: z.string().min(1),
     featured: z.boolean().default(false),
   }),
 });
@@ -31,12 +40,8 @@ const logicModules = defineCollection({
 
 const bits = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/bits" }),
-  schema: z.object({
-    bitNumber: z.string(),
-    category: z.string(),
-    content: z.string(),
-    author: z.string(),
-    timestamp: z.coerce.date(),
+  schema: baseContentSchema.extend({
+    bitNumber: z.string().regex(/^\d+$/, 'must be digits, e.g. "01"'),
   }),
 });
 

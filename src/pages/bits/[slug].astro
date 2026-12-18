@@ -9,8 +9,9 @@ import Footer from '../../components/layout/Footer.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Prose from '../../components/ui/Prose.astro';
-import { truncateText, stripMarkdown } from '../../utils/text';
-import { absoluteSiteUrl, SITE_NAME } from '../../utils/seo';
+import TagList from '../../components/ui/TagList.astro';
+import { formatDate } from '../../utils/date';
+import { absoluteSiteUrl, buildArticleStructuredData, getAuthorUrl } from '../../utils/seo';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -24,49 +25,34 @@ export async function getStaticPaths() {
 const { bit: currentBit } = Astro.props as { bit: CollectionEntry<'bits'> };
 
 const { Content } = await render(currentBit);
-// Strip markdown emphasis/quote markers before truncating so literal
-// `*`/`_` characters don't leak into the meta description / SERP snippet.
-const bitDescription = truncateText(stripMarkdown(currentBit.data.content), 157);
 const siteUrl = getSiteUrl(Astro.site);
 const bitUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
-const authorUrl = currentBit.data.author === 'Tanmay Goel'
-  ? 'https://x.com/TanmayGoel442'
-  : undefined;
-const bitStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  '@id': `${bitUrl}#article`,
-  headline: `Idea Bit ${currentBit.data.bitNumber}`,
-  description: bitDescription,
-  datePublished: currentBit.data.timestamp.toISOString(),
-  articleSection: currentBit.data.category,
-  inLanguage: 'en-US',
-  author: {
-    '@type': 'Person',
-    name: currentBit.data.author,
-    ...(authorUrl ? { url: authorUrl } : {}),
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: siteUrl.toString(),
-  },
-  mainEntityOfPage: { '@id': `${bitUrl}#webpage` },
-};
+const authorUrl = getAuthorUrl(currentBit.data.author);
+const bitStructuredData = buildArticleStructuredData({
+  siteUrl,
+  url: bitUrl,
+  title: currentBit.data.title,
+  description: currentBit.data.description,
+  pubDate: currentBit.data.pubDate,
+  category: currentBit.data.category,
+  tags: currentBit.data.tags,
+  author: currentBit.data.author,
+  authorUrl,
+});
 ---
 
 <BaseLayout
-  title={`Bit ${currentBit.data.bitNumber} | Philosophy Spread`}
-  description={bitDescription}
-  keywords={['philosophy bit', 'Idea-Bits', currentBit.data.category, 'thought experiment']}
+  title={`${currentBit.data.title} | Philosophy Spread`}
+  description={currentBit.data.description}
+  keywords={['philosophy bit', 'Idea-Bits', currentBit.data.category, ...currentBit.data.tags]}
   type="article"
-  publishedTime={currentBit.data.timestamp.toISOString()}
+  publishedTime={currentBit.data.pubDate.toISOString()}
   author={currentBit.data.author}
   authorUrl={authorUrl}
   breadcrumbs={[
     { name: 'Home', url: '/' },
     { name: 'Idea-Bits', url: '/bits/' },
-    { name: `Bit ${currentBit.data.bitNumber}`, url: bitUrl },
+    { name: currentBit.data.title, url: bitUrl },
   ]}
   structuredData={bitStructuredData}
 >
@@ -84,19 +70,29 @@ const bitStructuredData = {
             {currentBit.data.category}
           </span>
         </div>
-        <time datetime={currentBit.data.timestamp.toISOString()} class="font-label text-sm text-on-surface-variant opacity-80 uppercase tracking-widest">
-          {currentBit.data.timestamp.toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'long', timeStyle: 'short' })} UTC
-        </time>
-        <div class="mt-3 font-label text-xs text-on-surface-variant uppercase tracking-widest">
-          By {currentBit.data.author}
+        <h1 class="font-headline text-4xl md:text-5xl font-bold tracking-tight text-secondary mb-4">
+          {currentBit.data.title}
+        </h1>
+        <p class="font-body text-lg text-on-surface-variant leading-relaxed mb-6">
+          {currentBit.data.description}
+        </p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <time datetime={currentBit.data.pubDate.toISOString()} class="font-label text-sm text-on-surface-variant opacity-80 uppercase tracking-widest">
+            {formatDate(currentBit.data.pubDate, 'long')}
+          </time>
+          <div class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
+            By {currentBit.data.author}
+          </div>
         </div>
       </header>
       
       <Prose variant="bit">
         <Content components={{ Callout }} />
       </Prose>
+
+      <TagList tags={currentBit.data.tags} />
       
-      <div class="flex justify-center border-t-2 border-secondary pt-12">
+      <div class="mt-12 flex justify-center">
         <a href="/bits/" class="font-label text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors flex items-center group">
           <Icon name="arrow_back" class="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
           Back to Feed

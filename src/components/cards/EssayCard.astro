@@ -1,11 +1,12 @@
 ---
 import EditorialImage from '../ui/EditorialImage.astro';
+import { formatDate } from '../../utils/date';
 
 interface Props {
   tag: string;
   title: string;
   description: string;
-  date: string | Date;
+  date: Date;
   imageSrc: string;
   imageAlt: string;
   href?: string;
@@ -21,15 +22,7 @@ const {
   href = '#',
 } = Astro.props as Props;
 
-const timestampLabel =
-  date instanceof Date
-    ? date.toLocaleDateString('en-US', {
-        timeZone: 'UTC',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : date;
+const dateLabel = formatDate(date);
 ---
 
 <a href={href} class="block group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -48,7 +41,7 @@ const timestampLabel =
       <h2 class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</h2>
       <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
       <div class="flex items-center justify-between border-t pt-6 border-outline-variant">
-        <span class="font-label text-[10px] uppercase text-outline">{timestampLabel}</span>
+        <span class="font-label text-[10px] uppercase text-outline">{dateLabel}</span>
         <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary hover:text-primary">Read Fragment</span>
       </div>
     </div>

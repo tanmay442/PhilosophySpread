@@ -1,8 +1,6 @@
 ---
 export const prerender = true;
 
-// Render the first archive page at the canonical collection root. Rewriting
-// keeps the original `/essays/` URL in the address bar and avoids the old
-// prerendered meta-refresh page.
+// Serve page one at the canonical archive root without redirecting.
 return Astro.rewrite('/essays/page/1/');
 ---

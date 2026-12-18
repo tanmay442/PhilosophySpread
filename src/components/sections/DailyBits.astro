@@ -23,8 +23,10 @@ const { bits } = Astro.props;
       {bits.map((bit: CollectionEntry<'bits'>) => (
         <BitCard
           tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
-          time={bit.data.timestamp.toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }) + ' UTC'}
-          content={bit.data.content}
+          date={bit.data.pubDate}
+          title={bit.data.title}
+          description={bit.data.description}
+          headingLevel="h3"
           href={`/bits/${bit.id}/`}
         />
       ))}

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   absoluteSiteUrl,
+  buildArticleStructuredData,
+  getAuthorUrl,
   getImageDimensions,
   serializeJsonLd,
   truncateMetadata,
@@ -38,5 +40,77 @@ test('serializeJsonLd escapes script-breaking characters without changing data s
 test('truncateMetadata normalizes whitespace and reserves room for an ellipsis', () => {
   assert.equal(truncateMetadata('  a\n  b  ', 20), 'a b');
   assert.equal(truncateMetadata('abcdefghij', 6), 'abcde…');
+});
+
+test('getAuthorUrl maps known authors and ignores unknown or inherited keys', () => {
+  assert.equal(getAuthorUrl('Tanmay Goel'), 'https://x.com/TanmayGoel442');
+  assert.equal(getAuthorUrl('Guest Writer'), undefined);
+  assert.equal(getAuthorUrl('toString'), undefined);
+});
+
+test('buildArticleStructuredData builds shared article schema with optional image', () => {
+  const siteUrl = new URL('https://philosophyspread.live');
+  const baseInput = {
+    siteUrl,
+    url: 'https://philosophyspread.live/bits/trolley-problem/',
+    title: 'The Trolley Problem',
+    description: 'A thought experiment.',
+    pubDate: new Date('2026-04-06T00:00:00.000Z'),
+    category: 'Trolley Problem',
+    tags: ['Ethics', 'Thought Experiments'],
+    author: 'Tanmay Goel',
+    authorUrl: 'https://x.com/TanmayGoel442',
+  };
+
+  assert.deepEqual(buildArticleStructuredData(baseInput), {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${baseInput.url}#article`,
+    headline: baseInput.title,
+    description: baseInput.description,
+    datePublished: '2026-04-06T00:00:00.000Z',
+    articleSection: baseInput.category,
+    keywords: baseInput.tags,
+    inLanguage: 'en-US',
+    author: {
+      '@type': 'Person',
+      name: baseInput.author,
+      url: baseInput.authorUrl,
+    },
+    mainEntityOfPage: { '@id': `${baseInput.url}#webpage` },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Philosophy Spread',
+      url: siteUrl.toString(),
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://philosophyspread.live/favicon.svg',
+      },
+    },
+  });
+
+  const withImage = buildArticleStructuredData({
+    ...baseInput,
+    authorUrl: undefined,
+    image: { url: 'https://philosophyspread.live/img.png', width: 1200, height: 630 },
+  });
+
+  assert.deepEqual(withImage.image, {
+    '@type': 'ImageObject',
+    url: 'https://philosophyspread.live/img.png',
+    width: 1200,
+    height: 630,
+  });
+  assert.deepEqual(withImage.author, { '@type': 'Person', name: baseInput.author });
+
+  const withUrlOnlyImage = buildArticleStructuredData({
+    ...baseInput,
+    image: { url: 'https://philosophyspread.live/img.png' },
+  });
+
+  assert.deepEqual(withUrlOnlyImage.image, {
+    '@type': 'ImageObject',
+    url: 'https://philosophyspread.live/img.png',
+  });
 });
 

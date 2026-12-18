@@ -11,3 +11,15 @@ export const sortByNumericStringAsc = <T>(items: T[], getValue: (item: T) => str
 
 export const sortByNumericStringDesc = <T>(items: T[], getValue: (item: T) => string): T[] =>
   [...items].sort((a, b) => numericCollator.compare(getValue(b), getValue(a)));
+
+export const sortByDateDescThenNumericDesc = <T>(
+  items: T[],
+  getDate: (item: T) => Date,
+  getValue: (item: T) => string,
+): T[] =>
+  [...items].sort(
+    (a, b) =>
+      getDate(b).valueOf() - getDate(a).valueOf() ||
+      numericCollator.compare(getValue(b), getValue(a)) ||
+      getValue(b).localeCompare(getValue(a), 'en'),
+  );

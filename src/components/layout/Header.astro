@@ -5,11 +5,7 @@ import logoRemoveBg from '../../assets/logo-removebg.avif';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 
-// Active-nav state is resolved in a small client <script> below so that
-// pages rendering this Header can be prerendered (output: 'static' or
-// `export const prerender = true` under hybrid output). Previously
-// `currentPath` was computed here from `Astro.url.pathname`, which forced
-// every page to render on demand.
+// Resolve active-nav state client-side so pages using this header can be prerendered.
 const navigationLinks = [
   { href: '/logic-modules/', label: 'Logic and Reasoning', segment: 'logic-modules' },
   { href: '/bits/', label: 'Idea-Bits', segment: 'bits' },

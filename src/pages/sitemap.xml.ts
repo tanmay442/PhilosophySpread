@@ -22,17 +22,6 @@ const escapeXml = (value: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
-const toAbsolute = (pathname: string, siteUrl: URL) => absoluteSiteUrl(pathname, siteUrl);
-
-const parseDate = (value: unknown): string | undefined => {
-  if (!value) {
-    return undefined;
-  }
-
-  const parsedDate = value instanceof Date ? value : new Date(String(value));
-  return Number.isNaN(parsedDate.valueOf()) ? undefined : parsedDate.toISOString();
-};
-
 const buildUrlTag = ({ loc, lastmod }: SitemapEntry) => {
   const lines = ['  <url>', `    <loc>${escapeXml(loc)}</loc>`];
   if (lastmod) {
@@ -66,7 +55,7 @@ const buildPaginationEntries = (
   // remains available for old links but is canonicalized to that root, so it
   // should not create a second sitemap entry for the same document.
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
-    loc: toAbsolute(`${basePath}/page/${index + 2}`, siteUrl),
+    loc: absoluteSiteUrl(`${basePath}/page/${index + 2}`, siteUrl),
     lastmod,
   }));
 };
@@ -80,43 +69,38 @@ export async function GET({ site }: APIContext) {
     getCollection('pages'),
   ]);
 
-  const essayDates = essays
-    .map((entry: EssayEntry) => parseDate(entry.data.pubDate))
-    .filter((date: string | undefined): date is string => Boolean(date));
-
-  const bitDates = bits
-    .map((entry: BitEntry) => parseDate(entry.data.timestamp))
-    .filter((date: string | undefined): date is string => Boolean(date));
+  const essayDates = essays.map((entry: EssayEntry) => entry.data.pubDate.toISOString());
+  const bitDates = bits.map((entry: BitEntry) => entry.data.pubDate.toISOString());
 
   const entries: SitemapEntry[] = [
     // 1. The Home Page
-    { loc: toAbsolute('/', siteUrl) },
+    { loc: absoluteSiteUrl('/', siteUrl) },
     
     // 2. All Static Pages (Dynamic mapping instead of hardcoding terms/authors/etc)
     ...pages.map((entry: PageEntry) => ({
-      loc: toAbsolute(`/${entry.id}`, siteUrl),
-      lastmod: parseDate(entry.data.lastUpdated),
+      loc: absoluteSiteUrl(`/${entry.id}`, siteUrl),
+      lastmod: entry.data.lastUpdated.toISOString(),
     })),
 
     // 3. Archive roots (page one) and subsequent pagination routes
-    { loc: toAbsolute('/essays', siteUrl), lastmod: latestDate(essayDates) },
-    { loc: toAbsolute('/bits', siteUrl), lastmod: latestDate(bitDates) },
-    { loc: toAbsolute('/logic-modules', siteUrl) },
+    { loc: absoluteSiteUrl('/essays', siteUrl), lastmod: latestDate(essayDates) },
+    { loc: absoluteSiteUrl('/bits', siteUrl), lastmod: latestDate(bitDates) },
+    { loc: absoluteSiteUrl('/logic-modules', siteUrl) },
     ...buildPaginationEntries('/essays', essays.length, ESSAYS_PAGE_SIZE, siteUrl, latestDate(essayDates)),
     ...buildPaginationEntries('/bits', bits.length, BITS_PAGE_SIZE, siteUrl, latestDate(bitDates)),
     ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl),
     
     // 4. Individual Content Entries
     ...essays.map((entry: EssayEntry) => ({
-      loc: toAbsolute(`/essays/${entry.id}`, siteUrl),
-      lastmod: parseDate(entry.data.pubDate),
+      loc: absoluteSiteUrl(`/essays/${entry.id}`, siteUrl),
+      lastmod: entry.data.pubDate.toISOString(),
     })),
     ...bits.map((entry: BitEntry) => ({
-      loc: toAbsolute(`/bits/${entry.id}`, siteUrl),
-      lastmod: parseDate(entry.data.timestamp),
+      loc: absoluteSiteUrl(`/bits/${entry.id}`, siteUrl),
+      lastmod: entry.data.pubDate.toISOString(),
     })),
     ...modules.map((entry: LogicModuleEntry) => ({
-      loc: toAbsolute(`/logic-modules/${entry.id}`, siteUrl),
+      loc: absoluteSiteUrl(`/logic-modules/${entry.id}`, siteUrl),
     })),
   ];
 
