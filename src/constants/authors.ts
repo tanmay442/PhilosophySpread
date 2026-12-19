@@ -45,7 +45,7 @@ export const AUTHORS = [
   {
     id: 'tanmay-goel',
     name: 'Tanmay Goel',
-    links: [{ label: 'X', url: 'https://x.com/TanmayGoel442' }],
+    links: [{ label: 'X', url: 'https://x.com/gtanmay442' }],
   },
 ] as const satisfies readonly Author[];
 

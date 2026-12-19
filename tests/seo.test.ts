@@ -63,13 +63,13 @@ test('buildPersonStructuredData includes url and sameAs only when present', () =
     buildPersonStructuredData({
       name: 'Tanmay Goel',
       url: 'https://philosophyspread.live/authors/tanmay-goel/',
-      sameAs: ['https://x.com/TanmayGoel442'],
+      sameAs: ['https://x.com/gtanmay442'],
     }),
     {
       '@type': 'Person',
       name: 'Tanmay Goel',
       url: 'https://philosophyspread.live/authors/tanmay-goel/',
-      sameAs: ['https://x.com/TanmayGoel442'],
+      sameAs: ['https://x.com/gtanmay442'],
     },
   );
 });
@@ -86,7 +86,7 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     tags: ['Ethics', 'Thought Experiments'],
     author: 'Tanmay Goel',
     authorUrl: 'https://philosophyspread.live/authors/tanmay-goel/',
-    authorSameAs: ['https://x.com/TanmayGoel442'],
+    authorSameAs: ['https://x.com/gtanmay442'],
   };
 
   assert.deepEqual(buildArticleStructuredData(baseInput), {
