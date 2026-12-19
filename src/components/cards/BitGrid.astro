@@ -6,16 +6,17 @@ interface Props {
   bits: readonly CollectionEntry<'bits'>[];
   headingLevel?: 'h2' | 'h3';
   layout?: 'grid' | 'columns';
+  id?: string;
 }
 
-const { bits, headingLevel = 'h2', layout = 'grid' } = Astro.props as Props;
+const { bits, headingLevel = 'h2', layout = 'grid', id } = Astro.props as Props;
 
 const layoutClass = layout === 'columns'
   ? 'columns-1 md:columns-2 lg:columns-3 gap-8'
   : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
 ---
 
-<div class={layoutClass}>
+<div id={id} class={layoutClass}>
   {bits.map((bit) => (
     <BitCard
       tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}

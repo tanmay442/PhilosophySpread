@@ -7,6 +7,8 @@ import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import EssayGrid from '../../components/cards/EssayGrid.astro';
 import BitGrid from '../../components/cards/BitGrid.astro';
+import AuthorContentSection from '../../components/authors/AuthorContentSection.astro';
+import { ESSAYS_PAGE_SIZE, BITS_PAGE_SIZE } from '../../constants/pagination';
 import AuthorLinks from '../../components/ui/AuthorLinks.astro';
 import { AUTHORS, type Author } from '../../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
@@ -88,17 +90,27 @@ const profileStructuredData = {
     )}
 
     {essays.length > 0 && (
-      <section class="mb-16">
-        <h2 class="font-headline text-3xl md:text-4xl font-bold text-secondary mb-8">Essays</h2>
-        <EssayGrid essays={essays} headingLevel="h3" />
-      </section>
+      <AuthorContentSection
+        title="Essays"
+        count={essays.length}
+        gridId="author-essays-grid"
+        initialCount={ESSAYS_PAGE_SIZE}
+        open={true}
+      >
+        <EssayGrid id="author-essays-grid" essays={essays} headingLevel="h3" />
+      </AuthorContentSection>
     )}
 
     {bits.length > 0 && (
-      <section>
-        <h2 class="font-headline text-3xl md:text-4xl font-bold text-secondary mb-8">Idea-Bits</h2>
-        <BitGrid bits={bits} headingLevel="h3" />
-      </section>
+      <AuthorContentSection
+        title="Idea-Bits"
+        count={bits.length}
+        gridId="author-bits-grid"
+        initialCount={BITS_PAGE_SIZE}
+        open={essays.length === 0}
+      >
+        <BitGrid id="author-bits-grid" bits={bits} headingLevel="h3" />
+      </AuthorContentSection>
     )}
   </main>
 

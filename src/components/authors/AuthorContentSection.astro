@@ -1,0 +1,66 @@
+---
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  title: string;
+  count: number;
+  gridId: string;
+  initialCount: number;
+  open?: boolean;
+}
+
+const { title, count, gridId, initialCount, open = false } = Astro.props as Props;
+---
+
+<details class="author-content-section mb-16" {...(open ? { open: true } : {})}>
+  <summary
+    class="flex cursor-pointer items-center justify-between gap-4 border-b-2 border-secondary pb-4 list-none [&::-webkit-details-marker]:hidden hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+  >
+    <h2 class="font-headline text-3xl md:text-4xl font-bold text-secondary">
+      {title} <span class="text-primary">({count})</span>
+    </h2>
+    <Icon name="arrow_forward" class="section-chevron h-7 w-7 shrink-0 text-secondary" />
+  </summary>
+
+  <div class="mt-8">
+    <slot />
+  </div>
+
+  {count > initialCount && (
+    <div data-show-more-controls class="hidden mt-10 flex flex-wrap items-center gap-4">
+      <button
+        type="button"
+        data-show-more={gridId}
+        data-initial-count={initialCount}
+        aria-expanded="false"
+        aria-controls={gridId}
+        class="inline-flex items-center border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-sm uppercase tracking-widest text-primary hover:bg-surface-container-low hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default"
+      >
+        Show more {title}
+      </button>
+      <p data-show-more-status class="font-label text-xs uppercase tracking-widest text-on-surface-variant"></p>
+    </div>
+  )}
+</details>
+
+<script>
+  import { initContentDisclosure } from '../../utils/content-disclosure';
+
+  initContentDisclosure();
+</script>
+
+<style>
+  .section-chevron {
+    transition: transform 200ms ease;
+  }
+
+  .author-content-section[open] .section-chevron {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-chevron {
+      transition: none;
+    }
+  }
+</style>
