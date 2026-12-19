@@ -23,3 +23,18 @@ export const sortByDateDescThenNumericDesc = <T>(
       numericCollator.compare(getValue(b), getValue(a)) ||
       getValue(b).localeCompare(getValue(a), 'en'),
   );
+
+export const sortEssaysByPubDateDesc = <T extends { data: { pubDate: Date } }>(
+  essays: readonly T[],
+): T[] => sortByDateDesc([...essays], (essay) => essay.data.pubDate);
+
+export const sortBitsByPubDateDesc = <
+  T extends { data: { pubDate: Date; bitNumber: string } },
+>(
+  bits: readonly T[],
+): T[] =>
+  sortByDateDescThenNumericDesc(
+    [...bits],
+    (bit) => bit.data.pubDate,
+    (bit) => bit.data.bitNumber,
+  );

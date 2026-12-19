@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   absoluteSiteUrl,
   buildArticleStructuredData,
-  getAuthorUrl,
+  buildPersonStructuredData,
   getImageDimensions,
   serializeJsonLd,
   truncateMetadata,
@@ -42,10 +42,36 @@ test('truncateMetadata normalizes whitespace and reserves room for an ellipsis',
   assert.equal(truncateMetadata('abcdefghij', 6), 'abcde…');
 });
 
-test('getAuthorUrl maps known authors and ignores unknown or inherited keys', () => {
-  assert.equal(getAuthorUrl('Tanmay Goel'), 'https://x.com/TanmayGoel442');
-  assert.equal(getAuthorUrl('Guest Writer'), undefined);
-  assert.equal(getAuthorUrl('toString'), undefined);
+test('buildPersonStructuredData includes url and sameAs only when present', () => {
+  assert.deepEqual(buildPersonStructuredData({ name: 'Tanmay Goel' }), {
+    '@type': 'Person',
+    name: 'Tanmay Goel',
+  });
+  assert.deepEqual(
+    buildPersonStructuredData({
+      name: 'Tanmay Goel',
+      url: 'https://philosophyspread.live/authors/tanmay-goel/',
+      sameAs: [],
+    }),
+    {
+      '@type': 'Person',
+      name: 'Tanmay Goel',
+      url: 'https://philosophyspread.live/authors/tanmay-goel/',
+    },
+  );
+  assert.deepEqual(
+    buildPersonStructuredData({
+      name: 'Tanmay Goel',
+      url: 'https://philosophyspread.live/authors/tanmay-goel/',
+      sameAs: ['https://x.com/TanmayGoel442'],
+    }),
+    {
+      '@type': 'Person',
+      name: 'Tanmay Goel',
+      url: 'https://philosophyspread.live/authors/tanmay-goel/',
+      sameAs: ['https://x.com/TanmayGoel442'],
+    },
+  );
 });
 
 test('buildArticleStructuredData builds shared article schema with optional image', () => {
@@ -59,7 +85,8 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     category: 'Trolley Problem',
     tags: ['Ethics', 'Thought Experiments'],
     author: 'Tanmay Goel',
-    authorUrl: 'https://x.com/TanmayGoel442',
+    authorUrl: 'https://philosophyspread.live/authors/tanmay-goel/',
+    authorSameAs: ['https://x.com/TanmayGoel442'],
   };
 
   assert.deepEqual(buildArticleStructuredData(baseInput), {
@@ -76,6 +103,7 @@ test('buildArticleStructuredData builds shared article schema with optional imag
       '@type': 'Person',
       name: baseInput.author,
       url: baseInput.authorUrl,
+      sameAs: baseInput.authorSameAs,
     },
     mainEntityOfPage: { '@id': `${baseInput.url}#webpage` },
     publisher: {
@@ -101,7 +129,11 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     width: 1200,
     height: 630,
   });
-  assert.deepEqual(withImage.author, { '@type': 'Person', name: baseInput.author });
+  assert.deepEqual(withImage.author, {
+    '@type': 'Person',
+    name: baseInput.author,
+    sameAs: baseInput.authorSameAs,
+  });
 
   const withUrlOnlyImage = buildArticleStructuredData({
     ...baseInput,

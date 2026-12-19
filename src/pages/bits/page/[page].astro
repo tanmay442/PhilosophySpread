@@ -4,7 +4,7 @@ export const prerender = true;
 import type { GetStaticPathsOptions, Page } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
-import BitCard from '../../../components/cards/BitCard.astro';
+import BitGrid from '../../../components/cards/BitGrid.astro';
 import { BITS_PAGE_SIZE } from '../../../constants/pagination';
 import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedBits } from '../../../utils/latest';
@@ -28,16 +28,5 @@ const { page } = Astro.props as { page: Page<CollectionEntry<'bits'>> };
   prevLabel="Newer"
   nextLabel="Older"
 >
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    {page.data.map((bit) => (
-      <BitCard
-        tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
-        date={bit.data.pubDate}
-        title={bit.data.title}
-        description={bit.data.description}
-        headingLevel="h2"
-        href={`/bits/${bit.id}/`}
-      />
-    ))}
-  </div>
+  <BitGrid bits={page.data} />
 </ArchivePageLayout>

@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BitCard from './BitCard.astro';
+
+interface Props {
+  bits: readonly CollectionEntry<'bits'>[];
+  headingLevel?: 'h2' | 'h3';
+  layout?: 'grid' | 'columns';
+}
+
+const { bits, headingLevel = 'h2', layout = 'grid' } = Astro.props as Props;
+
+const layoutClass = layout === 'columns'
+  ? 'columns-1 md:columns-2 lg:columns-3 gap-8'
+  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
+---
+
+<div class={layoutClass}>
+  {bits.map((bit) => (
+    <BitCard
+      tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
+      date={bit.data.pubDate}
+      title={bit.data.title}
+      description={bit.data.description}
+      headingLevel={headingLevel}
+      href={`/bits/${bit.id}/`}
+    />
+  ))}
+</div>

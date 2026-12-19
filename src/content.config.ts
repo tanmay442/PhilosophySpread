@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { CONTENT_TAGS } from './constants/content-tags';
+import { AUTHOR_IDS } from './constants/authors';
 
 const tagsSchema = z
   .array(z.enum(CONTENT_TAGS))
@@ -11,7 +12,7 @@ const tagsSchema = z
 const baseContentSchema = z.object({
   title: z.string().trim().min(1),
   description: z.string().trim().min(1),
-  author: z.string().trim().min(1).default("Anonymous"),
+  author: z.enum(AUTHOR_IDS),
   category: z.string().trim().min(1),
   tags: tagsSchema,
   pubDate: z.coerce.date(),

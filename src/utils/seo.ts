@@ -20,12 +20,23 @@ export function getImageDimensions(pathname: string): { width: number; height: n
   }
 }
 
-const AUTHOR_URLS: Readonly<Record<string, string>> = {
-  'Tanmay Goel': 'https://x.com/TanmayGoel442',
-};
+interface PersonStructuredDataInput {
+  name: string;
+  url?: string;
+  sameAs?: readonly string[];
+}
 
-export function getAuthorUrl(author: string): string | undefined {
-  return Object.hasOwn(AUTHOR_URLS, author) ? AUTHOR_URLS[author] : undefined;
+export function buildPersonStructuredData({
+  name,
+  url,
+  sameAs,
+}: PersonStructuredDataInput): Record<string, unknown> {
+  return {
+    '@type': 'Person',
+    name,
+    ...(url ? { url } : {}),
+    ...(sameAs && sameAs.length > 0 ? { sameAs: [...sameAs] } : {}),
+  };
 }
 
 interface ArticleImage {
@@ -44,6 +55,7 @@ interface ArticleStructuredDataInput {
   tags: readonly string[];
   author: string;
   authorUrl?: string;
+  authorSameAs?: readonly string[];
   image?: ArticleImage;
 }
 
@@ -57,6 +69,7 @@ export function buildArticleStructuredData({
   tags,
   author,
   authorUrl,
+  authorSameAs,
   image,
 }: ArticleStructuredDataInput): Record<string, unknown> {
   return {
@@ -69,11 +82,7 @@ export function buildArticleStructuredData({
     articleSection: category,
     keywords: tags,
     inLanguage: 'en-US',
-    author: {
-      '@type': 'Person',
-      name: author,
-      ...(authorUrl ? { url: authorUrl } : {}),
-    },
+    author: buildPersonStructuredData({ name: author, url: authorUrl, sameAs: authorSameAs }),
     ...(image
       ? {
           image: {

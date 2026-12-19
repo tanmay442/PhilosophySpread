@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import EssayCard from './EssayCard.astro';
+
+interface Props {
+  essays: readonly CollectionEntry<'essays'>[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { essays, headingLevel = 'h2' } = Astro.props as Props;
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+  {essays.map((essay) => (
+    <EssayCard
+      tag={`[ ${essay.data.category} ]`}
+      title={essay.data.title}
+      description={essay.data.description}
+      date={essay.data.pubDate}
+      imageSrc={essay.data.imageSrc}
+      imageAlt={essay.data.imageAlt}
+      href={`/essays/${essay.id}/`}
+      headingLevel={headingLevel}
+    />
+  ))}
+</div>
