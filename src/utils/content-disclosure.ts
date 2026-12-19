@@ -34,7 +34,7 @@ export function initContentDisclosure(): void {
       }
       button.setAttribute('aria-expanded', String(shownCount > batchSize));
       if (shownCount >= cards.length) {
-        button.disabled = true;
+        button.setAttribute('aria-disabled', 'true');
         button.textContent = 'All shown';
         button.classList.add('opacity-60');
       }
@@ -44,6 +44,9 @@ export function initContentDisclosure(): void {
     applyShownCount();
 
     button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') === 'true') {
+        return;
+      }
       shownCount = Math.min(shownCount + batchSize, cards.length);
       applyShownCount();
     });

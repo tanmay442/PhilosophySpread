@@ -38,7 +38,7 @@ const { title, count, gridId, initialCount, open = false } = Astro.props as Prop
       >
         Show more {title}
       </button>
-      <p data-show-more-status class="font-label text-xs uppercase tracking-widest text-on-surface-variant"></p>
+      <p data-show-more-status aria-live="polite" class="font-label text-xs uppercase tracking-widest text-on-surface-variant"></p>
     </div>
   )}
 </details>
@@ -50,16 +50,16 @@ const { title, count, gridId, initialCount, open = false } = Astro.props as Prop
 </script>
 
 <style>
-  .section-chevron {
+  .author-content-section :global(.section-chevron) {
     transition: transform 200ms ease;
   }
 
-  .author-content-section[open] .section-chevron {
+  .author-content-section[open] :global(.section-chevron) {
     transform: rotate(90deg);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .section-chevron {
+    .author-content-section :global(.section-chevron) {
       transition: none;
     }
   }
