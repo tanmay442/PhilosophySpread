@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  links: readonly { label: string; url: string }[];
+}
+
+const { links } = Astro.props as Props;
+---
+
+{
+  links.length > 0 && (
+    <ul class="flex flex-wrap gap-3">
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-sm uppercase tracking-widest text-primary hover:bg-surface-container-low hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {link.label}
+            <Icon name="open_in_new" class="h-4 w-4" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

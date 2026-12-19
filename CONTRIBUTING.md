@@ -17,6 +17,12 @@ You can contribute in three ways:
 3. **Issue reports / improvements**
    - Open a clear issue with repro steps and expected behavior
 
+## Adding an author
+
+1. Add one record to `AUTHORS` in `src/constants/authors.ts`: a slug `id` (for example `jane-doe`), the display `name`, and up to two `links` (`{ label, url }`, http/https only).
+2. Use the slug as the `author:` value in essay and Idea-Bit frontmatter.
+3. The authors index, author profile pages, bylines, and sitemap update automatically at build time. An unknown slug fails the build.
+
 ## CI workflows (detailed)
 
 This repository uses a single combined GitHub Actions workflow:

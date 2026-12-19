@@ -10,6 +10,7 @@ interface Props {
   imageSrc: string;
   imageAlt: string;
   href?: string;
+  headingLevel?: 'h2' | 'h3';
 }
 
 const {
@@ -20,7 +21,10 @@ const {
   imageSrc,
   imageAlt,
   href = '#',
+  headingLevel = 'h2',
 } = Astro.props as Props;
+
+const Heading = headingLevel;
 
 const dateLabel = formatDate(date);
 ---
@@ -38,7 +42,7 @@ const dateLabel = formatDate(date);
     </div>
     <div class="p-8 flex-grow flex flex-col">
       <span class="font-label text-[10px] uppercase tracking-widest mb-4 block text-primary">{tag}</span>
-      <h2 class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</h2>
+      <Heading class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</Heading>
       <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
       <div class="flex items-center justify-between border-t pt-6 border-outline-variant">
         <span class="font-label text-[10px] uppercase text-outline">{dateLabel}</span>

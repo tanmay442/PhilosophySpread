@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import BitCard from '../cards/BitCard.astro';
+import BitGrid from '../cards/BitGrid.astro';
 
 interface Props {
   bits: CollectionEntry<'bits'>[];
@@ -19,18 +19,7 @@ const { bits } = Astro.props;
       <a href="/bits/" class="hidden md:inline-block font-label text-xs bg-primary text-on-primary px-3 py-1 hover:bg-tertiary hover:text-on-tertiary transition-colors">LIVE FEED</a>
     </div>
     
-    <div class="columns-1 md:columns-2 lg:columns-3 gap-8">
-      {bits.map((bit: CollectionEntry<'bits'>) => (
-        <BitCard
-          tag={`#${bit.data.bitNumber} / ${bit.data.category.toUpperCase()}`}
-          date={bit.data.pubDate}
-          title={bit.data.title}
-          description={bit.data.description}
-          headingLevel="h3"
-          href={`/bits/${bit.id}/`}
-        />
-      ))}
-    </div>
+    <BitGrid bits={bits} headingLevel="h3" layout="columns" />
 
     <div class="mt-8 flex md:hidden justify-center">
       <a href="/bits/" class="font-label text-xs bg-primary text-on-primary px-4 py-2 hover:bg-tertiary hover:text-on-tertiary transition-colors">LIVE FEED</a>

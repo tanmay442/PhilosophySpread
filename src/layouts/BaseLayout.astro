@@ -4,6 +4,7 @@ import defaultSocialImage from '../assets/og-default.jpg';
 import { getSiteUrl } from '../utils/site';
 import {
   absoluteSiteUrl,
+  buildPersonStructuredData,
   SITE_DESCRIPTION,
   SITE_LOCALE,
   SITE_NAME,
@@ -36,6 +37,7 @@ interface Props {
   modifiedTime?: string;
   author?: string;
   authorUrl?: string;
+  authorSameAs?: readonly string[];
 }
 
 const {
@@ -56,6 +58,7 @@ const {
   modifiedTime,
   author,
   authorUrl,
+  authorSameAs,
 } = Astro.props as Props;
 
 // The publishable key suffix base64-decodes to the Clerk frontend API
@@ -141,7 +144,7 @@ if (!noindex && shouldIncludeSiteSchema) {
       sameAs: [
         'https://www.linkedin.com/in/goeltanmay442/',
         'https://www.instagram.com/gtanmay442',
-        'https://x.com/TanmayGoel442',
+        'https://x.com/gtanmay442',
       ],
     },
   );
@@ -171,11 +174,11 @@ if (!noindex && canonicalUrl) {
     ...(modifiedTime ? { dateModified: modifiedTime } : {}),
     ...(author
       ? {
-          author: {
-            '@type': 'Person',
+          author: buildPersonStructuredData({
             name: author,
-            ...(authorUrl ? { url: authorUrl } : {}),
-          },
+            url: authorUrl,
+            sameAs: authorSameAs,
+          }),
         }
       : {}),
   });

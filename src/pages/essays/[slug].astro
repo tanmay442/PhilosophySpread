@@ -15,9 +15,9 @@ import TagList from '../../components/ui/TagList.astro';
 import {
   absoluteSiteUrl,
   buildArticleStructuredData,
-  getAuthorUrl,
   getImageDimensions,
 } from '../../utils/seo';
+import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
 import socialBoredom from '../../assets/social/boredom.jpg';
 import socialChoice from '../../assets/social/choice.jpg';
 import socialConsciousness from '../../assets/social/consciousness.jpg';
@@ -53,7 +53,9 @@ const socialImageUrl = socialImagePath.startsWith('http://') || socialImagePath.
   ? socialImagePath
   : new URL(socialImagePath, siteUrl).toString();
 const socialImageDimensions = socialImage ?? getImageDimensions(sourceImagePath);
-const authorUrl = getAuthorUrl(essay.data.author);
+const author = getAuthorById(essay.data.author);
+const authorProfilePath = getAuthorProfilePath(author.id);
+const authorProps = getAuthorSeoProps(author, siteUrl);
 
 const articleStructuredData = buildArticleStructuredData({
   siteUrl,
@@ -63,8 +65,7 @@ const articleStructuredData = buildArticleStructuredData({
   pubDate: essay.data.pubDate,
   category: essay.data.category,
   tags: essay.data.tags,
-  author: essay.data.author,
-  authorUrl,
+  ...authorProps,
   image: {
     url: socialImageUrl,
     ...socialImageDimensions,
@@ -86,8 +87,7 @@ const components = {
   keywords={['philosophy essay', 'critical thinking', essay.data.category, ...essay.data.tags]}
   type="article"
   publishedTime={essay.data.pubDate.toISOString()}
-  author={essay.data.author}
-  authorUrl={authorUrl}
+  {...authorProps}
   breadcrumbs={[
     { name: 'Home', url: '/' },
     { name: 'Essays', url: '/essays/' },
@@ -111,7 +111,9 @@ const components = {
           {essay.data.description}
         </p>
         <div class="flex items-center justify-center space-x-4 font-label text-xs uppercase tracking-widest text-secondary">
-          <span>By {essay.data.author}</span>
+          <span>
+            By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
+          </span>
           <span>&bull;</span>
           <time datetime={essay.data.pubDate.toISOString()}>
             {formatDate(essay.data.pubDate, 'long')}

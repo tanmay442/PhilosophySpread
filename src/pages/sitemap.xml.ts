@@ -3,6 +3,8 @@ import type { APIContext } from 'astro';
 import { BITS_PAGE_SIZE, ESSAYS_PAGE_SIZE, MODULES_PAGE_SIZE } from '../constants/pagination';
 import { getSiteUrl } from '../utils/site';
 import { absoluteSiteUrl } from '../utils/seo';
+import { AUTHORS } from '../constants/authors';
+import { getAuthorProfilePath, groupContentByAuthor } from '../utils/authors';
 
 type SitemapEntry = {
   loc: string;
@@ -71,6 +73,7 @@ export async function GET({ site }: APIContext) {
 
   const essayDates = essays.map((entry: EssayEntry) => entry.data.pubDate.toISOString());
   const bitDates = bits.map((entry: BitEntry) => entry.data.pubDate.toISOString());
+  const groupedByAuthor = groupContentByAuthor(essays, bits);
 
   const entries: SitemapEntry[] = [
     // 1. The Home Page
@@ -90,6 +93,19 @@ export async function GET({ site }: APIContext) {
     ...buildPaginationEntries('/bits', bits.length, BITS_PAGE_SIZE, siteUrl, latestDate(bitDates)),
     ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl),
     
+    { loc: absoluteSiteUrl('/authors', siteUrl), lastmod: latestDate([...essayDates, ...bitDates]) },
+    ...AUTHORS.map((author) => {
+      const authored = groupedByAuthor.get(author.id);
+      const authorDates = [
+        ...(authored?.essays.map((entry) => entry.data.pubDate.toISOString()) ?? []),
+        ...(authored?.bits.map((entry) => entry.data.pubDate.toISOString()) ?? []),
+      ];
+      return {
+        loc: absoluteSiteUrl(getAuthorProfilePath(author.id), siteUrl),
+        lastmod: latestDate(authorDates),
+      };
+    }),
+
     // 4. Individual Content Entries
     ...essays.map((entry: EssayEntry) => ({
       loc: absoluteSiteUrl(`/essays/${entry.id}`, siteUrl),

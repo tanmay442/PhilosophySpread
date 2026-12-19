@@ -1,0 +1,118 @@
+---
+export const prerender = true;
+
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import EssayGrid from '../../components/cards/EssayGrid.astro';
+import BitGrid from '../../components/cards/BitGrid.astro';
+import AuthorContentSection from '../../components/authors/AuthorContentSection.astro';
+import { ESSAYS_PAGE_SIZE, BITS_PAGE_SIZE } from '../../constants/pagination';
+import AuthorLinks from '../../components/ui/AuthorLinks.astro';
+import { AUTHORS, type Author } from '../../constants/authors';
+import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
+import { sortBitsByPubDateDesc, sortEssaysByPubDateDesc } from '../../utils/content-order';
+import { absoluteSiteUrl, buildPersonStructuredData } from '../../utils/seo';
+import { getSiteUrl } from '../../utils/site';
+
+interface AuthorPageProps {
+  author: Author;
+  essays: CollectionEntry<'essays'>[];
+  bits: CollectionEntry<'bits'>[];
+}
+
+export async function getStaticPaths() {
+  const [essays, bits] = await Promise.all([getCollection('essays'), getCollection('bits')]);
+  const groupedByAuthor = groupContentByAuthor(
+    sortEssaysByPubDateDesc(essays),
+    sortBitsByPubDateDesc(bits),
+  );
+
+  return AUTHORS.map((author) => {
+    const authored = groupedByAuthor.get(author.id);
+    return {
+      params: { slug: author.id },
+      props: {
+        author,
+        essays: authored?.essays ?? [],
+        bits: authored?.bits ?? [],
+      },
+    };
+  });
+}
+
+const { author, essays, bits } = Astro.props as AuthorPageProps;
+
+const siteUrl = getSiteUrl(Astro.site);
+const profilePath = getAuthorProfilePath(author.id);
+const profileUrl = absoluteSiteUrl(profilePath, siteUrl);
+const authorSameAs = author.links.map((link) => link.url);
+
+const profileStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${profileUrl}#profilepage`,
+  url: profileUrl,
+  mainEntity: buildPersonStructuredData({
+    name: author.name,
+    url: profileUrl,
+    sameAs: authorSameAs,
+  }),
+};
+---
+
+<BaseLayout
+  title={`${author.name} | Philosophy Spread`}
+  description={`Essays and Idea-Bits by ${author.name} at Philosophy Spread.`}
+  keywords={['author', author.name, 'philosophy spread', 'contributors']}
+  author={author.name}
+  authorUrl={profileUrl}
+  authorSameAs={authorSameAs}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Authors', url: '/authors/' },
+    { name: author.name, url: profilePath },
+  ]}
+  structuredData={profileStructuredData}
+>
+  <Header />
+
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-6xl mx-auto">
+    <header class="mb-12">
+      <div class="font-label text-xs text-secondary mb-4 tracking-[0.2em] uppercase">[ Author ]</div>
+      <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">{author.name}</h1>
+      <AuthorLinks links={author.links} />
+    </header>
+
+    {essays.length === 0 && bits.length === 0 && (
+      <p class="font-body text-on-surface-variant">No published essays or Idea-Bits yet.</p>
+    )}
+
+    {essays.length > 0 && (
+      <AuthorContentSection
+        title="Essays"
+        count={essays.length}
+        gridId="author-essays-grid"
+        initialCount={ESSAYS_PAGE_SIZE}
+        open={true}
+      >
+        <EssayGrid id="author-essays-grid" essays={essays} headingLevel="h3" />
+      </AuthorContentSection>
+    )}
+
+    {bits.length > 0 && (
+      <AuthorContentSection
+        title="Idea-Bits"
+        count={bits.length}
+        gridId="author-bits-grid"
+        initialCount={BITS_PAGE_SIZE}
+        open={essays.length === 0}
+      >
+        <BitGrid id="author-bits-grid" bits={bits} headingLevel="h3" />
+      </AuthorContentSection>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>

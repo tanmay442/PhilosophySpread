@@ -11,7 +11,8 @@ import Icon from '../../components/ui/Icon.astro';
 import Prose from '../../components/ui/Prose.astro';
 import TagList from '../../components/ui/TagList.astro';
 import { formatDate } from '../../utils/date';
-import { absoluteSiteUrl, buildArticleStructuredData, getAuthorUrl } from '../../utils/seo';
+import { absoluteSiteUrl, buildArticleStructuredData } from '../../utils/seo';
+import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -27,7 +28,9 @@ const { bit: currentBit } = Astro.props as { bit: CollectionEntry<'bits'> };
 const { Content } = await render(currentBit);
 const siteUrl = getSiteUrl(Astro.site);
 const bitUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
-const authorUrl = getAuthorUrl(currentBit.data.author);
+const author = getAuthorById(currentBit.data.author);
+const authorProfilePath = getAuthorProfilePath(author.id);
+const authorProps = getAuthorSeoProps(author, siteUrl);
 const bitStructuredData = buildArticleStructuredData({
   siteUrl,
   url: bitUrl,
@@ -36,8 +39,7 @@ const bitStructuredData = buildArticleStructuredData({
   pubDate: currentBit.data.pubDate,
   category: currentBit.data.category,
   tags: currentBit.data.tags,
-  author: currentBit.data.author,
-  authorUrl,
+  ...authorProps,
 });
 ---
 
@@ -47,8 +49,7 @@ const bitStructuredData = buildArticleStructuredData({
   keywords={['philosophy bit', 'Idea-Bits', currentBit.data.category, ...currentBit.data.tags]}
   type="article"
   publishedTime={currentBit.data.pubDate.toISOString()}
-  author={currentBit.data.author}
-  authorUrl={authorUrl}
+  {...authorProps}
   breadcrumbs={[
     { name: 'Home', url: '/' },
     { name: 'Idea-Bits', url: '/bits/' },
@@ -81,7 +82,7 @@ const bitStructuredData = buildArticleStructuredData({
             {formatDate(currentBit.data.pubDate, 'long')}
           </time>
           <div class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
-            By {currentBit.data.author}
+            By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
           </div>
         </div>
       </header>

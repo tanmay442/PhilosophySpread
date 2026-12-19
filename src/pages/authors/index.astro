@@ -1,0 +1,68 @@
+---
+export const prerender = true;
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import AuthorLinks from '../../components/ui/AuthorLinks.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { AUTHORS } from '../../constants/authors';
+import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
+import { sortBitsByPubDateDesc, sortEssaysByPubDateDesc } from '../../utils/content-order';
+
+const [essays, bits] = await Promise.all([getCollection('essays'), getCollection('bits')]);
+const groupedByAuthor = groupContentByAuthor(
+  sortEssaysByPubDateDesc(essays),
+  sortBitsByPubDateDesc(bits),
+);
+---
+
+<BaseLayout
+  title="Authors | Philosophy Spread"
+  description="Browse the authors at Philosophy Spread and access their provided profile links."
+  keywords={['authors', 'philosophy spread', 'contributors']}
+  breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Authors', url: '/authors/' }]}
+>
+  <Header />
+
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-4xl mx-auto">
+    <header class="mb-12">
+      <div class="font-label text-xs text-secondary mb-4 tracking-[0.2em] uppercase">[ Contributors ]</div>
+      <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">Authors</h1>
+      <p class="text-on-surface-variant leading-relaxed font-body max-w-2xl">
+        Meet the voices behind Philosophy Spread. Select an author to see their essays and Idea-Bits, or follow their provided links.
+      </p>
+      <p class="text-on-surface-variant leading-relaxed font-body max-w-2xl mt-4">
+        If you would like to contribute your own writing, please visit our <a href="/contribute/" class="text-primary hover:text-secondary underline underline-offset-4">Contribute page</a>.
+      </p>
+    </header>
+
+    <ul class="border-t-2 border-secondary">
+      {AUTHORS.map((author) => {
+        const authored = groupedByAuthor.get(author.id);
+        const essayCount = authored?.essays.length ?? 0;
+        const bitCount = authored?.bits.length ?? 0;
+        return (
+          <li class="border-b-2 border-secondary py-8">
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2 mb-3">
+              <a
+                href={getAuthorProfilePath(author.id)}
+                class="group inline-flex items-center gap-3 font-headline text-2xl md:text-3xl font-bold text-secondary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {author.name}
+                <Icon name="arrow_forward" class="h-6 w-6 transition-transform group-hover:translate-x-1" />
+              </a>
+              <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">
+                {essayCount} {essayCount === 1 ? 'Essay' : 'Essays'} · {bitCount} Idea-{bitCount === 1 ? 'Bit' : 'Bits'}
+              </span>
+            </div>
+            <AuthorLinks links={author.links} />
+          </li>
+        );
+      })}
+    </ul>
+  </main>
+
+  <Footer />
+</BaseLayout>
