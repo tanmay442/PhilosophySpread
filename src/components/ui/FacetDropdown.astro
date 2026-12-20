@@ -87,11 +87,13 @@ const itemClass = (active: boolean) =>
 
   <noscript>
     <style>
-      [data-facet-panel] {
-        display: block !important;
-        position: static !important;
-        margin-top: 0.75rem;
-        max-width: none;
+      @layer base {
+        [data-facet-panel][hidden] {
+          display: block !important;
+          position: static !important;
+          margin-top: 0.75rem;
+          max-width: none;
+        }
       }
     </style>
   </noscript>
