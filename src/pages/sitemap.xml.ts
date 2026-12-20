@@ -4,9 +4,7 @@ import { BITS_PAGE_SIZE, ESSAYS_PAGE_SIZE, MODULES_PAGE_SIZE } from '../constant
 import { getSiteUrl } from '../utils/site';
 import { absoluteSiteUrl } from '../utils/seo';
 import { AUTHORS } from '../constants/authors';
-import { LOGIC_SECTIONS } from '../constants/logic-modules';
 import { getAuthorProfilePath, groupContentByAuthor } from '../utils/authors';
-import { groupByFacet } from '../utils/facets';
 
 type SitemapEntry = {
   loc: string;
@@ -76,10 +74,6 @@ export async function GET({ site }: APIContext) {
   const essayDates = essays.map((entry: EssayEntry) => entry.data.pubDate.toISOString());
   const bitDates = bits.map((entry: BitEntry) => entry.data.pubDate.toISOString());
   const groupedByAuthor = groupContentByAuthor(essays, bits);
-  const modulesBySection = groupByFacet<LogicModuleEntry, LogicModuleEntry['data']['section']>(
-    modules,
-    (module) => module.data.section,
-  );
 
   const entries: SitemapEntry[] = [
     // 1. The Home Page
@@ -98,11 +92,7 @@ export async function GET({ site }: APIContext) {
     ...buildPaginationEntries('/essays', essays.length, ESSAYS_PAGE_SIZE, siteUrl, latestDate(essayDates)),
     ...buildPaginationEntries('/bits', bits.length, BITS_PAGE_SIZE, siteUrl, latestDate(bitDates)),
     ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl),
-    ...LOGIC_SECTIONS.filter(
-      (section) => (modulesBySection.get(section.id)?.length ?? 0) >= 2,
-    ).map((section) => ({
-      loc: absoluteSiteUrl(`/logic-modules/section/${section.id}`, siteUrl),
-    })),
+    // Tag/section facet archives are intentionally excluded from the sitemap.
     
     { loc: absoluteSiteUrl('/authors', siteUrl), lastmod: latestDate([...essayDates, ...bitDates]) },
     ...AUTHORS.map((author) => {
