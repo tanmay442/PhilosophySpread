@@ -7,12 +7,9 @@ interface Props {
   gridId: string;
   initialCount: number;
   open?: boolean;
-  browseHref?: string;
-  browseLabel?: string;
 }
 
-const { title, count, gridId, initialCount, open = false, browseHref, browseLabel } =
-  Astro.props as Props;
+const { title, count, gridId, initialCount, open = false } = Astro.props as Props;
 ---
 
 <details class="author-content-section mb-16" {...(open ? { open: true } : {})}>
@@ -29,32 +26,19 @@ const { title, count, gridId, initialCount, open = false, browseHref, browseLabe
     <slot />
   </div>
 
-  {(count > initialCount || browseHref) && (
-    <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
-      {count > initialCount && (
-        <div data-show-more-controls class="hidden flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            data-show-more={gridId}
-            data-initial-count={initialCount}
-            aria-expanded="false"
-            aria-controls={gridId}
-            class="inline-flex items-center border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-sm uppercase tracking-widest text-primary hover:bg-surface-container-low hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default"
-          >
-            Show more {title}
-          </button>
-          <p data-show-more-status aria-live="polite" class="font-label text-xs uppercase tracking-widest text-on-surface-variant"></p>
-        </div>
-      )}
-      {browseHref && (
-        <a
-          href={browseHref}
-          class="group ml-auto inline-flex items-center gap-2 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline focus:no-underline hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          Browse all {browseLabel} by tag
-          <Icon name="arrow_forward" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-        </a>
-      )}
+  {count > initialCount && (
+    <div data-show-more-controls class="hidden mt-10 flex flex-wrap items-center gap-4">
+      <button
+        type="button"
+        data-show-more={gridId}
+        data-initial-count={initialCount}
+        aria-expanded="false"
+        aria-controls={gridId}
+        class="inline-flex items-center border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-sm uppercase tracking-widest text-primary hover:bg-surface-container-low hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default"
+      >
+        Show more {title}
+      </button>
+      <p data-show-more-status aria-live="polite" class="font-label text-xs uppercase tracking-widest text-on-surface-variant"></p>
     </div>
   )}
 </details>

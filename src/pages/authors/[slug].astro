@@ -96,8 +96,6 @@ const profileStructuredData = {
         gridId="author-essays-grid"
         initialCount={ESSAYS_PAGE_SIZE}
         open={true}
-        browseHref="/essays/"
-        browseLabel="essays"
       >
         <EssayGrid id="author-essays-grid" essays={essays} headingLevel="h3" />
       </AuthorContentSection>
@@ -110,8 +108,6 @@ const profileStructuredData = {
         gridId="author-bits-grid"
         initialCount={BITS_PAGE_SIZE}
         open={essays.length === 0}
-        browseHref="/bits/"
-        browseLabel="Idea-Bits"
       >
         <BitGrid id="author-bits-grid" bits={bits} headingLevel="h3" />
       </AuthorContentSection>
