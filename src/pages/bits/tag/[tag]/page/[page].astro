@@ -1,0 +1,59 @@
+---
+export const prerender = true;
+
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ArchivePageLayout from '../../../../../layouts/ArchivePageLayout.astro';
+import BitGrid from '../../../../../components/cards/BitGrid.astro';
+import FacetDropdown from '../../../../../components/ui/FacetDropdown.astro';
+import { BITS_PAGE_SIZE } from '../../../../../constants/pagination';
+import { CONTENT_TAGS } from '../../../../../constants/content-tags';
+import { paginateArchive } from '../../../../../utils/archive-pagination';
+import { getBitsByTag, getSortedBits } from '../../../../../utils/latest';
+import { getTagCounts, slugifyTag } from '../../../../../utils/facets';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const bitsByTag = await getBitsByTag();
+  return [...bitsByTag.entries()].flatMap(([tag, bits]) => {
+    const slug = slugifyTag(tag);
+    return paginateArchive(paginate, bits, BITS_PAGE_SIZE, `/bits/tag/${slug}`, { tag: slug });
+  });
+}
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'bits'>> };
+const { tag: tagSlug } = Astro.params as unknown as { tag: string };
+const tagLabel = CONTENT_TAGS.find((tag) => slugifyTag(tag) === tagSlug) ?? tagSlug;
+const allBits = await getSortedBits();
+const tagCounts = getTagCounts(allBits);
+---
+
+<ArchivePageLayout
+  eyebrow="[ Idea-Bits by Tag ]"
+  heading={tagLabel}
+  intro={`Unfiltered philosophical fragments tagged ${tagLabel.toLowerCase()}.`}
+  description={`Philosophy Spread Idea-Bits tagged ${tagLabel.toLowerCase()}: short philosophical reflections, paradoxes, and thought-provoking prompts.`}
+  keywords={['philosophy bits', tagLabel.toLowerCase(), 'Idea-Bits', 'thought experiments']}
+  archivePath={`/bits/tag/${tagSlug}/`}
+  page={page}
+  parentBreadcrumb={{ name: 'Idea-Bits', url: '/bits/' }}
+  title={`${tagLabel} Idea-Bits`}
+  prevLabel="Newer"
+  nextLabel="Older"
+>
+  <Fragment slot="filters">
+    <FacetDropdown
+      panelId="bits-tag-panel"
+      ariaLabel="Filter Idea-Bits by tag"
+      allHref="/bits/"
+      allCount={allBits.length}
+      activeLabel={tagLabel}
+      items={tagCounts.map(({ tag, slug, count }) => ({
+        label: tag,
+        href: `/bits/tag/${slug}/`,
+        count,
+        active: slug === tagSlug,
+      }))}
+    />
+  </Fragment>
+  <BitGrid bits={page.data} />
+</ArchivePageLayout>

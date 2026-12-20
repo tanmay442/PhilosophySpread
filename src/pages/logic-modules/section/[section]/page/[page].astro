@@ -1,0 +1,47 @@
+---
+export const prerender = true;
+
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ArchivePageLayout from '../../../../../layouts/ArchivePageLayout.astro';
+import LogicModuleGrid from '../../../../../components/cards/LogicModuleGrid.astro';
+import LogicFacetChips from '../../../../../components/ui/LogicFacetChips.astro';
+import { MODULES_PAGE_SIZE } from '../../../../../constants/pagination';
+import { getLogicSectionLabel, type LogicSectionId } from '../../../../../constants/logic-modules';
+import { paginateArchive } from '../../../../../utils/archive-pagination';
+import { getLogicModulesBySection, getSortedLogicModules } from '../../../../../utils/latest';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const modulesBySection = await getLogicModulesBySection();
+  return [...modulesBySection.entries()].flatMap(([section, modules]) =>
+    paginateArchive(paginate, modules, MODULES_PAGE_SIZE, `/logic-modules/section/${section}`, {
+      section,
+    }),
+  );
+}
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'logicModules'>> };
+const { section: sectionId } = Astro.params as unknown as { section: LogicSectionId };
+const sectionLabel = getLogicSectionLabel(sectionId);
+const allModules = await getSortedLogicModules();
+---
+
+<ArchivePageLayout
+  eyebrow="[ Logic Modules by Section ]"
+  heading={sectionLabel}
+  intro="Modules in curriculum sequence within this section of the logic curriculum."
+  description={`Philosophy Spread logic modules in ${sectionLabel.toLowerCase()}: argument structure, reasoning, and formal logic fundamentals.`}
+  keywords={['logic modules', sectionLabel.toLowerCase(), 'formal logic', 'reasoning skills']}
+  archivePath={`/logic-modules/section/${sectionId}/`}
+  page={page}
+  parentBreadcrumb={{ name: 'Logic Modules', url: '/logic-modules/' }}
+  title={`${sectionLabel} Logic Modules`}
+  prevLabel="Previous"
+  nextLabel="Next"
+  extraLinkClass="no-underline hover:no-underline focus:no-underline"
+>
+  <Fragment slot="filters">
+    <LogicFacetChips modules={allModules} activeSection={sectionId} activeLabel={sectionLabel} />
+  </Fragment>
+  <LogicModuleGrid modules={page.data} />
+</ArchivePageLayout>

@@ -92,6 +92,7 @@ export async function GET({ site }: APIContext) {
     ...buildPaginationEntries('/essays', essays.length, ESSAYS_PAGE_SIZE, siteUrl, latestDate(essayDates)),
     ...buildPaginationEntries('/bits', bits.length, BITS_PAGE_SIZE, siteUrl, latestDate(bitDates)),
     ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl),
+    // Tag/section facet archives are intentionally excluded from the sitemap.
     
     { loc: absoluteSiteUrl('/authors', siteUrl), lastmod: latestDate([...essayDates, ...bitDates]) },
     ...AUTHORS.map((author) => {

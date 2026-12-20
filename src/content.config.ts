@@ -3,6 +3,7 @@ import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { CONTENT_TAGS } from './constants/content-tags';
 import { AUTHOR_IDS } from './constants/authors';
+import { LOGIC_SECTION_IDS } from './constants/logic-modules';
 
 const tagsSchema = z
   .array(z.enum(CONTENT_TAGS))
@@ -33,7 +34,7 @@ const logicModules = defineCollection({
     moduleNumber: z.string(),
     title: z.string(),
     description: z.string(),
-    category: z.string(),
+    section: z.enum(LOGIC_SECTION_IDS),
     difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]),
     prerequisites: z.array(z.string()).default([]),
   }),

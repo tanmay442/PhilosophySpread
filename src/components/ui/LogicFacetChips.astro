@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FacetDropdown from './FacetDropdown.astro';
+import { LOGIC_SECTIONS, type LogicSectionId } from '../../constants/logic-modules';
+import { groupByFacet } from '../../utils/facets';
+
+interface Props {
+  modules: readonly CollectionEntry<'logicModules'>[];
+  activeSection?: LogicSectionId;
+  activeLabel?: string;
+  allActive?: boolean;
+}
+
+const { modules, activeSection, activeLabel, allActive = false } = Astro.props as Props;
+
+const modulesBySection = groupByFacet(modules, (module) => module.data.section);
+---
+
+<FacetDropdown
+  panelId="logic-section-panel"
+  ariaLabel="Filter logic modules by section"
+  allHref="/logic-modules/"
+  allCount={modules.length}
+  allActive={allActive}
+  activeLabel={activeLabel}
+  items={LOGIC_SECTIONS.filter((section) => modulesBySection.has(section.id)).map((section) => ({
+    label: section.label,
+    href: `/logic-modules/section/${section.id}/`,
+    count: modulesBySection.get(section.id)?.length ?? 0,
+    active: section.id === activeSection,
+  }))}
+/>

@@ -5,6 +5,8 @@ import {
   sortByNumericStringAsc,
   sortByNumericStringDesc,
 } from './content-order';
+import { groupByFacet, groupEntriesByTag } from './facets';
+import type { LogicSectionId } from '../constants/logic-modules';
 
 type LatestContent = {
   latestLogic?: CollectionEntry<'logicModules'>;
@@ -27,7 +29,7 @@ export async function getLatestContent(
   return { latestLogic, latestBit, latestEssay };
 }
 
-export async function getSortedLogicModules() {
+export async function getSortedLogicModules(): Promise<CollectionEntry<'logicModules'>[]> {
   const modules = await getCollection('logicModules');
   return sortByNumericStringAsc<CollectionEntry<'logicModules'>>(
     modules,
@@ -35,12 +37,24 @@ export async function getSortedLogicModules() {
   );
 }
 
-export async function getSortedBits() {
+export async function getSortedBits(): Promise<CollectionEntry<'bits'>[]> {
   const bits = await getCollection('bits');
   return sortBitsByPubDateDesc(bits);
 }
 
-export async function getSortedEssays() {
+export async function getSortedEssays(): Promise<CollectionEntry<'essays'>[]> {
   const essays = await getCollection('essays');
   return sortEssaysByPubDateDesc(essays);
+}
+
+export async function getEssaysByTag() {
+  return groupEntriesByTag(await getSortedEssays());
+}
+
+export async function getBitsByTag() {
+  return groupEntriesByTag(await getSortedBits());
+}
+
+export async function getLogicModulesBySection() {
+  return groupByFacet(await getSortedLogicModules(), (module) => module.data.section as LogicSectionId);
 }

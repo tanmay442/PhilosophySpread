@@ -91,7 +91,7 @@ const bitStructuredData = buildArticleStructuredData({
         <Content components={{ Callout }} />
       </Prose>
 
-      <TagList tags={currentBit.data.tags} />
+      <TagList tags={currentBit.data.tags} basePath="/bits/tag/" />
       
       <div class="mt-12 flex justify-center">
         <a href="/bits/" class="font-label text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors flex items-center group">

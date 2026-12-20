@@ -1,0 +1,19 @@
+---
+export const prerender = true;
+
+import { LOGIC_SECTION_IDS } from '../../../../constants/logic-modules';
+import { getLogicModulesBySection } from '../../../../utils/latest';
+
+export async function getStaticPaths() {
+  const modulesBySection = await getLogicModulesBySection();
+  return LOGIC_SECTION_IDS.filter((sectionId) => modulesBySection.has(sectionId)).map(
+    (sectionId) => ({
+      params: { section: sectionId },
+    }),
+  );
+}
+
+const { section } = Astro.params as { section: string };
+
+return Astro.rewrite(`/logic-modules/section/${section}/page/1/`);
+---

@@ -1,0 +1,106 @@
+---
+import Icon from './Icon.astro';
+
+interface FacetDropdownItem {
+  label: string;
+  href: string;
+  count?: number;
+  active?: boolean;
+}
+
+interface Props {
+  panelId: string;
+  ariaLabel: string;
+  items: readonly FacetDropdownItem[];
+  allHref?: string;
+  allCount?: number;
+  allActive?: boolean;
+  activeLabel?: string;
+}
+
+const { panelId, ariaLabel, items, allHref, allCount, allActive = false, activeLabel } =
+  Astro.props as Props;
+
+const buttonLabel = activeLabel ? `Filter: ${activeLabel}` : 'Filter';
+const buttonAriaLabel = activeLabel ? `${ariaLabel}: ${activeLabel}` : ariaLabel;
+
+const itemClass = (active: boolean) =>
+  active
+    ? 'bg-primary text-on-primary font-bold'
+    : 'text-secondary hover:bg-surface-container-low hover:text-primary';
+---
+
+<div class="sm:relative" data-facet-dropdown>
+  <button
+    type="button"
+    data-facet-dropdown-button
+    aria-expanded="false"
+    aria-controls={panelId}
+    aria-label={buttonAriaLabel}
+    class="inline-flex min-h-11 sm:min-h-9 max-w-full items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-3.5 py-2 font-label text-[11px] uppercase tracking-widest text-secondary hover:border-primary hover:text-primary aria-[expanded=true]:border-primary aria-[expanded=true]:bg-primary aria-[expanded=true]:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  >
+    <Icon name="filter_list" class="h-4 w-4 shrink-0" />
+    <span class="truncate max-w-[14rem] sm:max-w-[18rem]">{buttonLabel}</span>
+  </button>
+
+  <nav
+    id={panelId}
+    data-facet-panel
+    aria-label={ariaLabel}
+    hidden
+    class="absolute left-0 right-0 top-full z-30 mt-2 sm:left-auto sm:right-0 sm:w-max sm:min-w-64 sm:max-w-[22rem] max-h-[min(22rem,60vh)] overflow-y-auto border-2 border-secondary bg-surface-container-lowest py-1 shadow-[4px_4px_0px_0px_#1a1a1a]"
+  >
+    <ul>
+      {allHref && (
+        <li>
+          <a
+            href={allHref}
+            aria-current={allActive ? 'page' : undefined}
+            class={`flex min-h-11 sm:min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-label text-[11px] uppercase tracking-widest no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(allActive)}`}
+          >
+            <span>All</span>
+            <span class="flex items-center gap-2">
+              {allCount !== undefined && <span class="tabular-nums">({allCount})</span>}
+              {allActive && <Icon name="check" class="h-3.5 w-3.5 shrink-0" />}
+            </span>
+          </a>
+        </li>
+      )}
+      {allHref && <li aria-hidden="true" class="my-1 border-b border-outline-variant/40"></li>}
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class={`flex min-h-11 sm:min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-label text-[11px] uppercase tracking-widest no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(item.active ?? false)}`}
+          >
+            <span>{item.label}</span>
+            <span class="flex items-center gap-2">
+              {item.count !== undefined && <span class="tabular-nums">({item.count})</span>}
+              {item.active && <Icon name="check" class="h-3.5 w-3.5 shrink-0" />}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <noscript>
+    <style>
+      @layer base {
+        [data-facet-panel][hidden] {
+          display: block !important;
+          position: static !important;
+          margin-top: 0.75rem;
+          max-width: none;
+        }
+      }
+    </style>
+  </noscript>
+</div>
+
+<script>
+  import { initFacetDropdowns } from '../../utils/facet-dropdown';
+
+  initFacetDropdowns();
+</script>
