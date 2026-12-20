@@ -6,6 +6,7 @@ import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import LogicModuleGrid from '../../../components/cards/LogicModuleGrid.astro';
 import { MODULES_PAGE_SIZE } from '../../../constants/pagination';
+import LogicFacetChips from '../../../components/ui/LogicFacetChips.astro';
 import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedLogicModules } from '../../../utils/latest';
 
@@ -15,6 +16,7 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 }
 
 const { page } = Astro.props as { page: Page<CollectionEntry<'logicModules'>> };
+const allModules = await getSortedLogicModules();
 ---
 
 <ArchivePageLayout
@@ -29,5 +31,8 @@ const { page } = Astro.props as { page: Page<CollectionEntry<'logicModules'>> };
   nextLabel="Next"
   extraLinkClass="no-underline hover:no-underline focus:no-underline"
 >
+  <Fragment slot="filters">
+    <LogicFacetChips modules={allModules} allActive={true} />
+  </Fragment>
   <LogicModuleGrid modules={page.data} />
 </ArchivePageLayout>

@@ -7,6 +7,7 @@ interface Props {
   title: string;
   description: string;
   moduleNumber?: string;
+  difficulty?: string;
   icon?: IconName;
   class?: string;
   titleClass?: string;
@@ -16,6 +17,7 @@ const {
   title,
   description,
   moduleNumber,
+  difficulty,
   icon = 'open_in_new',
   class: className = '',
   titleClass = '',
@@ -28,7 +30,12 @@ const displayDescription = truncateWords(description, MAX_DESCRIPTION_WORDS);
 <HardOffsetCard class={`group relative break-inside-avoid transition-all duration-200 ${className}`}>
   {moduleNumber && (
     <div class="flex justify-between items-start border-b border-outline-variant pb-4 mb-4">
-      <span class="font-label text-[10px] font-bold text-primary tracking-widest uppercase">[{moduleNumber}]</span>
+      <span class="flex items-center gap-2">
+        <span class="font-label text-[10px] font-bold text-primary tracking-widest uppercase">[{moduleNumber}]</span>
+        {difficulty && (
+          <span class="font-label text-[10px] uppercase tracking-widest border border-secondary px-2 py-0.5 text-secondary">{difficulty}</span>
+        )}
+      </span>
       {icon && <Icon name={icon} class="h-5 w-5 text-secondary opacity-40 group-hover:opacity-100 transition-opacity" />}
     </div>
   )}

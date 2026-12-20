@@ -14,6 +14,7 @@ const { modules } = Astro.props;
     <a href={`/logic-modules/${module.id}/`} class="block group no-underline hover:no-underline focus:no-underline">
       <LogicCard
         moduleNumber={module.data.moduleNumber}
+        difficulty={module.data.difficulty}
         title={module.data.title}
         description={module.data.description}
       />

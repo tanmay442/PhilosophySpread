@@ -8,8 +8,10 @@ export const paginateArchive = <T>(
   items: T[],
   pageSize: number,
   basePath: string,
+  params?: Record<string, string>,
 ) =>
   paginate(items, {
     pageSize,
+    ...(params ? { params } : {}),
     format: (url) => formatArchivePageUrl(basePath, url),
   });

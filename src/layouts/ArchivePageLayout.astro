@@ -5,6 +5,11 @@ import Header from '../components/layout/Header.astro';
 import PaginationNav from '../components/ui/PaginationNav.astro';
 import BaseLayout from './BaseLayout.astro';
 
+interface Breadcrumb {
+  name: string;
+  url: string;
+}
+
 interface Props {
   eyebrow: string;
   heading: string;
@@ -17,6 +22,8 @@ interface Props {
   prevLabel: string;
   nextLabel: string;
   extraLinkClass?: string;
+  parentBreadcrumb?: Breadcrumb;
+  title?: string;
 }
 
 const {
@@ -31,18 +38,23 @@ const {
   prevLabel,
   nextLabel,
   extraLinkClass = '',
+  parentBreadcrumb,
+  title,
 } = Astro.props as Props;
 
 const canonicalPath = page.currentPage === 1 ? archivePath : `${archivePath}page/${page.currentPage}/`;
 const breadcrumbs = [
   { name: 'Home', url: '/' },
+  ...(parentBreadcrumb ? [parentBreadcrumb] : []),
   { name: heading, url: archivePath },
   ...(page.currentPage > 1 ? [{ name: `Page ${page.currentPage}`, url: canonicalPath }] : []),
 ];
+const titleBase = title ?? heading;
+const pageTitle = page.lastPage === 1 ? titleBase : `${titleBase} - Page ${page.currentPage}`;
 ---
 
 <BaseLayout
-  title={`${heading} - Page ${page.currentPage} | Philosophy Spread`}
+  title={`${pageTitle} | Philosophy Spread`}
   description={description}
   keywords={keywords}
   canonical={canonicalPath}
@@ -58,6 +70,7 @@ const breadcrumbs = [
         {intro}
       </p>
       <br />
+      <slot name="filters" />
       <div class={`font-label text-xs ${accentClass} mb-4 tracking-[0.2em] uppercase`}>Page {page.currentPage} of {page.lastPage}.</div>
     </header>
 

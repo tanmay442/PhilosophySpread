@@ -6,8 +6,10 @@ import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import EssayGrid from '../../../components/cards/EssayGrid.astro';
 import { ESSAYS_PAGE_SIZE } from '../../../constants/pagination';
+import FacetChips from '../../../components/ui/FacetChips.astro';
 import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedEssays } from '../../../utils/latest';
+import { getTagCounts } from '../../../utils/facets';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const essays = await getSortedEssays();
@@ -15,6 +17,8 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 }
 
 const { page } = Astro.props as { page: Page<CollectionEntry<'essays'>> };
+const allEssays = await getSortedEssays();
+const tagCounts = getTagCounts(allEssays);
 ---
 
 <ArchivePageLayout
@@ -29,5 +33,18 @@ const { page } = Astro.props as { page: Page<CollectionEntry<'essays'>> };
   prevLabel="Newer"
   nextLabel="Older"
 >
+  <Fragment slot="filters">
+    <FacetChips
+      label="Tags"
+      allHref="/essays/"
+      allCount={allEssays.length}
+      allActive={true}
+      items={tagCounts.map(({ tag, slug, count }) => ({
+        label: tag,
+        href: `/essays/tag/${slug}/`,
+        count,
+      }))}
+    />
+  </Fragment>
   <EssayGrid essays={page.data} />
 </ArchivePageLayout>

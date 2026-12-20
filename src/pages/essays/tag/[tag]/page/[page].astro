@@ -1,0 +1,58 @@
+---
+export const prerender = true;
+
+import type { GetStaticPathsOptions, Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ArchivePageLayout from '../../../../../layouts/ArchivePageLayout.astro';
+import EssayGrid from '../../../../../components/cards/EssayGrid.astro';
+import FacetChips from '../../../../../components/ui/FacetChips.astro';
+import { ESSAYS_PAGE_SIZE } from '../../../../../constants/pagination';
+import { CONTENT_TAGS } from '../../../../../constants/content-tags';
+import { paginateArchive } from '../../../../../utils/archive-pagination';
+import { getEssaysByTag, getSortedEssays } from '../../../../../utils/latest';
+import { getTagCounts, slugifyTag } from '../../../../../utils/facets';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const essaysByTag = await getEssaysByTag();
+  return [...essaysByTag.entries()].flatMap(([tag, essays]) => {
+    const slug = slugifyTag(tag);
+    return paginateArchive(paginate, essays, ESSAYS_PAGE_SIZE, `/essays/tag/${slug}`, { tag: slug });
+  });
+}
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'essays'>> };
+const { tag: tagSlug } = Astro.params as unknown as { tag: string };
+const tagLabel = CONTENT_TAGS.find((tag) => slugifyTag(tag) === tagSlug) ?? tagSlug;
+const allEssays = await getSortedEssays();
+const tagCounts = getTagCounts(allEssays);
+---
+
+<ArchivePageLayout
+  eyebrow="[ Essays by Tag ]"
+  heading={tagLabel}
+  intro={`Long-form explorations tagged ${tagLabel.toLowerCase()} through classical lenses.`}
+  description={`Philosophy Spread essays tagged ${tagLabel.toLowerCase()}: long-form philosophical writing on logic, ethics, and critical thought.`}
+  keywords={['philosophy essays', tagLabel.toLowerCase(), 'critical thinking', 'long-form philosophy']}
+  archivePath={`/essays/tag/${tagSlug}/`}
+  page={page}
+  parentBreadcrumb={{ name: 'Essays', url: '/essays/' }}
+  title={`${tagLabel} Essays`}
+  accentClass="text-secondary"
+  prevLabel="Newer"
+  nextLabel="Older"
+>
+  <Fragment slot="filters">
+    <FacetChips
+      label="Tags"
+      allHref="/essays/"
+      allCount={allEssays.length}
+      items={tagCounts.map(({ tag, slug, count }) => ({
+        label: tag,
+        href: `/essays/tag/${slug}/`,
+        count,
+        active: slug === tagSlug,
+      }))}
+    />
+  </Fragment>
+  <EssayGrid essays={page.data} />
+</ArchivePageLayout>
