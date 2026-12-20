@@ -29,7 +29,7 @@ export async function getLatestContent(
   return { latestLogic, latestBit, latestEssay };
 }
 
-export async function getSortedLogicModules() {
+export async function getSortedLogicModules(): Promise<CollectionEntry<'logicModules'>[]> {
   const modules = await getCollection('logicModules');
   return sortByNumericStringAsc<CollectionEntry<'logicModules'>>(
     modules,
@@ -37,12 +37,12 @@ export async function getSortedLogicModules() {
   );
 }
 
-export async function getSortedBits() {
+export async function getSortedBits(): Promise<CollectionEntry<'bits'>[]> {
   const bits = await getCollection('bits');
   return sortBitsByPubDateDesc(bits);
 }
 
-export async function getSortedEssays() {
+export async function getSortedEssays(): Promise<CollectionEntry<'essays'>[]> {
   const essays = await getCollection('essays');
   return sortEssaysByPubDateDesc(essays);
 }

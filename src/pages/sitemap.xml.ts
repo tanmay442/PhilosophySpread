@@ -76,7 +76,10 @@ export async function GET({ site }: APIContext) {
   const essayDates = essays.map((entry: EssayEntry) => entry.data.pubDate.toISOString());
   const bitDates = bits.map((entry: BitEntry) => entry.data.pubDate.toISOString());
   const groupedByAuthor = groupContentByAuthor(essays, bits);
-  const modulesBySection = groupByFacet(modules, (module) => module.data.section);
+  const modulesBySection = groupByFacet<LogicModuleEntry, LogicModuleEntry['data']['section']>(
+    modules,
+    (module) => module.data.section,
+  );
 
   const entries: SitemapEntry[] = [
     // 1. The Home Page
