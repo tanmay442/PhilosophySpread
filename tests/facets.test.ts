@@ -65,15 +65,15 @@ test('groupEntriesByTag buckets entries preserving input order', () => {
 test('groupByFacet buckets logic modules preserving input order', () => {
   const grouped = groupByFacet(
     [
-      { id: 'l02', data: { difficulty: 'Basic', section: 'formal-logic' } },
-      { id: 'l01', data: { difficulty: 'Basic', section: 'formal-logic' } },
+      { id: 'l02', data: { difficulty: 'Beginner', section: 'formal-logic' } },
+      { id: 'l01', data: { difficulty: 'Beginner', section: 'formal-logic' } },
       { id: 'l05', data: { difficulty: 'Intermediate', section: 'informal-reasoning' } },
     ],
     (module) => module.data.difficulty,
   );
 
   assert.deepEqual(
-    grouped.get('Basic')?.map((module) => module.id),
+    grouped.get('Beginner')?.map((module) => module.id),
     ['l02', 'l01'],
   );
   assert.deepEqual(

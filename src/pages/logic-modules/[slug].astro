@@ -93,15 +93,12 @@ const components = {
             [ {currentModule.data.moduleNumber} ]
           </span>
           <span class="flex flex-wrap items-center justify-end gap-2">
-            <a
-              href={`/logic-modules/difficulty/${currentModule.data.difficulty.toLowerCase()}/`}
-              class="font-label text-xs border px-3 py-1.5 uppercase tracking-widest text-secondary no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
+            <span class="font-label text-xs border-2 border-secondary px-3 py-1 uppercase tracking-widest text-secondary">
               {currentModule.data.difficulty}
-            </a>
+            </span>
             <a
               href={`/logic-modules/section/${currentModule.data.section}/`}
-              class="font-label text-xs border px-3 py-1.5 uppercase tracking-widest text-secondary no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="font-label text-xs border-2 border-secondary px-3 py-1 uppercase tracking-widest text-secondary no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {getLogicSectionLabel(currentModule.data.section)}
             </a>

@@ -5,7 +5,7 @@ import type { GetStaticPathsOptions, Page } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../../../layouts/ArchivePageLayout.astro';
 import BitGrid from '../../../../../components/cards/BitGrid.astro';
-import FacetChips from '../../../../../components/ui/FacetChips.astro';
+import FacetDropdown from '../../../../../components/ui/FacetDropdown.astro';
 import { BITS_PAGE_SIZE } from '../../../../../constants/pagination';
 import { CONTENT_TAGS } from '../../../../../constants/content-tags';
 import { paginateArchive } from '../../../../../utils/archive-pagination';
@@ -41,10 +41,12 @@ const tagCounts = getTagCounts(allBits);
   nextLabel="Older"
 >
   <Fragment slot="filters">
-    <FacetChips
-      label="Tags"
+    <FacetDropdown
+      panelId="bits-tag-panel"
+      ariaLabel="Filter Idea-Bits by tag"
       allHref="/bits/"
       allCount={allBits.length}
+      activeLabel={tagLabel}
       items={tagCounts.map(({ tag, slug, count }) => ({
         label: tag,
         href: `/bits/tag/${slug}/`,

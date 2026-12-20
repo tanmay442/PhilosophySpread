@@ -6,7 +6,7 @@ import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import EssayGrid from '../../../components/cards/EssayGrid.astro';
 import { ESSAYS_PAGE_SIZE } from '../../../constants/pagination';
-import FacetChips from '../../../components/ui/FacetChips.astro';
+import FacetDropdown from '../../../components/ui/FacetDropdown.astro';
 import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedEssays } from '../../../utils/latest';
 import { getTagCounts } from '../../../utils/facets';
@@ -34,8 +34,9 @@ const tagCounts = getTagCounts(allEssays);
   nextLabel="Older"
 >
   <Fragment slot="filters">
-    <FacetChips
-      label="Tags"
+    <FacetDropdown
+      panelId="essays-tag-panel"
+      ariaLabel="Filter essays by tag"
       allHref="/essays/"
       allCount={allEssays.length}
       allActive={true}

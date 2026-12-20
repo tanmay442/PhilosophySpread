@@ -1,43 +1,28 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import FacetChips from './FacetChips.astro';
-import { LOGIC_SECTIONS, DIFFICULTIES, type Difficulty, type LogicSectionId } from '../../constants/logic-modules';
+import FacetDropdown from './FacetDropdown.astro';
+import { LOGIC_SECTIONS, type LogicSectionId } from '../../constants/logic-modules';
 import { groupByFacet } from '../../utils/facets';
 
 interface Props {
   modules: readonly CollectionEntry<'logicModules'>[];
   activeSection?: LogicSectionId;
-  activeDifficulty?: Difficulty;
+  activeLabel?: string;
   allActive?: boolean;
 }
 
-const {
-  modules,
-  activeSection,
-  activeDifficulty,
-  allActive = false,
-} = Astro.props as Props;
+const { modules, activeSection, activeLabel, allActive = false } = Astro.props as Props;
 
-const modulesByDifficulty = groupByFacet(modules, (module) => module.data.difficulty);
 const modulesBySection = groupByFacet(modules, (module) => module.data.section);
 ---
 
-<FacetChips
-  label="Difficulty"
+<FacetDropdown
+  panelId="logic-section-panel"
+  ariaLabel="Filter logic modules by section"
   allHref="/logic-modules/"
   allCount={modules.length}
   allActive={allActive}
-  items={DIFFICULTIES.filter((difficulty) => modulesByDifficulty.has(difficulty)).map(
-    (difficulty) => ({
-      label: difficulty,
-      href: `/logic-modules/difficulty/${difficulty.toLowerCase()}/`,
-      count: modulesByDifficulty.get(difficulty)?.length ?? 0,
-      active: difficulty === activeDifficulty,
-    }),
-  )}
-/>
-<FacetChips
-  label="Section"
+  activeLabel={activeLabel}
   items={LOGIC_SECTIONS.filter((section) => modulesBySection.has(section.id)).map((section) => ({
     label: section.label,
     href: `/logic-modules/section/${section.id}/`,

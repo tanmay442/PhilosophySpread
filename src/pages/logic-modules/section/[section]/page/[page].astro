@@ -41,7 +41,7 @@ const allModules = await getSortedLogicModules();
   extraLinkClass="no-underline hover:no-underline focus:no-underline"
 >
   <Fragment slot="filters">
-    <LogicFacetChips modules={allModules} activeSection={sectionId} />
+    <LogicFacetChips modules={allModules} activeSection={sectionId} activeLabel={sectionLabel} />
   </Fragment>
   <LogicModuleGrid modules={page.data} />
 </ArchivePageLayout>

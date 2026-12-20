@@ -6,7 +6,7 @@ import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import BitGrid from '../../../components/cards/BitGrid.astro';
 import { BITS_PAGE_SIZE } from '../../../constants/pagination';
-import FacetChips from '../../../components/ui/FacetChips.astro';
+import FacetDropdown from '../../../components/ui/FacetDropdown.astro';
 import { paginateArchive } from '../../../utils/archive-pagination';
 import { getSortedBits } from '../../../utils/latest';
 import { getTagCounts } from '../../../utils/facets';
@@ -33,8 +33,9 @@ const tagCounts = getTagCounts(allBits);
   nextLabel="Older"
 >
   <Fragment slot="filters">
-    <FacetChips
-      label="Tags"
+    <FacetDropdown
+      panelId="bits-tag-panel"
+      ariaLabel="Filter Idea-Bits by tag"
       allHref="/bits/"
       allCount={allBits.length}
       allActive={true}
