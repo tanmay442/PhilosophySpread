@@ -1,24 +1,16 @@
 ---
-export const prerender = true;
+export const prerender = false;
 
-import type { GetStaticPathsOptions, Page } from 'astro';
-import type { CollectionEntry } from 'astro:content';
 import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
 import EssayGrid from '../../../components/cards/EssayGrid.astro';
-import { ESSAYS_PAGE_SIZE } from '../../../constants/pagination';
 import FacetDropdown from '../../../components/ui/FacetDropdown.astro';
-import { paginateArchive } from '../../../utils/archive-pagination';
-import { getSortedEssays } from '../../../utils/latest';
-import { getTagCounts } from '../../../utils/facets';
+import { loadPaginatedEssays, resolveArchiveRoute } from '../../../utils/d1-content';
 
-export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const essays = await getSortedEssays();
-  return paginateArchive(paginate, essays, ESSAYS_PAGE_SIZE, '/essays');
-}
+const resolved = await resolveArchiveRoute(Astro.params.page, undefined, loadPaginatedEssays);
+if (resolved instanceof Response) return resolved;
+if (!resolved) return Astro.rewrite('/404/');
 
-const { page } = Astro.props as { page: Page<CollectionEntry<'essays'>> };
-const allEssays = await getSortedEssays();
-const tagCounts = getTagCounts(allEssays);
+const { items, page, allCount, tagCounts } = resolved;
 ---
 
 <ArchivePageLayout
@@ -37,7 +29,7 @@ const tagCounts = getTagCounts(allEssays);
       panelId="essays-tag-panel"
       ariaLabel="Filter essays by tag"
       allHref="/essays/"
-      allCount={allEssays.length}
+      allCount={allCount}
       allActive={true}
       items={tagCounts.map(({ tag, slug, count }) => ({
         label: tag,
@@ -46,5 +38,5 @@ const tagCounts = getTagCounts(allEssays);
       }))}
     />
   </Fragment>
-  <EssayGrid essays={page.data} />
+  <EssayGrid essays={items} />
 </ArchivePageLayout>

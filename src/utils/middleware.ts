@@ -3,11 +3,15 @@ const SKIP_EXACT = new Set([
   '/sitemap.xml',
   '/rss.xml',
   '/llms.txt',
-  '/search-index.json',
+  '/api/search',
+  '/api/search/',
   '/robots.txt',
   '/favicon.svg',
 ]);
 const SKIP_EXTENSION = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|css|js|map|woff2?|ttf|eot|mp4|webm|mp3|wav)$/i;
+
+const PUBLIC_EDGE_CACHE_ROUTE_RE =
+  /^\/(?:essays|bits)\/(?:page\/\d+\/|tag\/[a-z0-9-]+\/(?:page\/\d+\/)?)?$|^\/authors\/(?:[a-z0-9-]+\/(?:page\/\d+\/)?)?$/;
 
 export const shouldSkipClerkMiddleware = (pathname: string): boolean => {
   if (SKIP_EXACT.has(pathname)) {
@@ -18,3 +22,6 @@ export const shouldSkipClerkMiddleware = (pathname: string): boolean => {
   }
   return SKIP_EXTENSION.test(pathname);
 };
+
+export const isPublicEdgeCachedRoute = (pathname: string): boolean =>
+  PUBLIC_EDGE_CACHE_ROUTE_RE.test(pathname);

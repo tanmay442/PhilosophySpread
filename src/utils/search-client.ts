@@ -1,6 +1,4 @@
 import {
-  countResultsByType,
-  searchEntries,
   SEARCH_TYPE_LABELS,
   splitHighlightSegments,
   type SearchIndexEntry,
@@ -8,26 +6,21 @@ import {
   type SearchTypeFilter,
 } from './search';
 
-const VALID_TYPE_FILTERS = new Set<SearchTypeFilter>(['all', 'essay', 'bit', 'logic-module']);
-
-let cachedIndexPromise: Promise<SearchIndexEntry[]> | null = null;
-
-function loadSearchIndex(): Promise<SearchIndexEntry[]> {
-  if (!cachedIndexPromise) {
-    cachedIndexPromise = fetch('/search-index.json')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Search index request failed (${response.status})`);
-        }
-        return response.json() as Promise<SearchIndexEntry[]>;
-      })
-      .catch((error) => {
-        cachedIndexPromise = null;
-        throw error;
-      });
-  }
-  return cachedIndexPromise;
+interface SearchApiPayload {
+  query: string;
+  type: SearchTypeFilter;
+  counts: Record<SearchTypeFilter, number>;
+  results: SearchResult[];
+  totalMatches: number;
+  error?: string;
 }
+
+const VALID_TYPE_FILTERS = new Set<SearchTypeFilter>(['all', 'essay', 'bit', 'logic-module']);
+const DEBOUNCE_MS = 160;
+const MAX_CLIENT_CACHE_ENTRIES = 60;
+
+// Tiny per-tab cache so backspacing or toggling tabs avoids duplicate /api/search calls.
+const responseCache = new Map<string, SearchApiPayload>();
 
 const isValidTypeFilter = (value: string | null): value is SearchTypeFilter =>
   value !== null && VALID_TYPE_FILTERS.has(value as SearchTypeFilter);
@@ -38,6 +31,47 @@ const getShortTypeLabel = (entry: SearchIndexEntry): string => {
   }
   return entry.type === 'essay' ? 'Essay' : 'Idea-Bit';
 };
+
+async function fetchSearchResults(
+  query: string,
+  type: SearchTypeFilter,
+  limit: number,
+  signal: AbortSignal,
+): Promise<{ ok: true; data: SearchApiPayload } | { ok: false; message: string }> {
+  const normalizedKey = `${type}|${limit}|${query.trim().toLowerCase().replace(/\s+/g, ' ')}`;
+  const cached = responseCache.get(normalizedKey);
+  if (cached) {
+    return { ok: true, data: cached };
+  }
+
+  const params = new URLSearchParams({ q: query, type, limit: String(limit) });
+  const response = await fetch(`/api/search/?${params.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+
+  if (response.status === 429) {
+    return { ok: false, message: 'Too many searches right now. Please wait a moment.' };
+  }
+  if (!response.ok) {
+    let errorMsg = 'Search is temporarily unavailable.';
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) errorMsg = errBody.error;
+    } catch {
+      // Ignore JSON parse errors on error pages
+    }
+    return { ok: false, message: errorMsg };
+  }
+
+  const data = (await response.json()) as SearchApiPayload;
+  if (responseCache.size >= MAX_CLIENT_CACHE_ENTRIES) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
+  responseCache.set(normalizedKey, data);
+  return { ok: true, data };
+}
 
 function appendHighlightedText(
   container: HTMLElement,
@@ -146,71 +180,41 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
   const maxResults = compact ? 7 : 50;
 
   let activeType: SearchTypeFilter = 'all';
-  let entries: SearchIndexEntry[] | null = null;
-  let loadError = false;
-  let isLoading = false;
+  let debounceTimer: number | null = null;
+  let activeController: AbortController | null = null;
 
   if (syncUrl) {
     const params = new URLSearchParams(window.location.search);
     const initialQuery = params.get('q') ?? '';
     const initialType = params.get('type');
-    if (initialQuery) {
-      input.value = initialQuery;
-    }
-    if (isValidTypeFilter(initialType)) {
-      activeType = initialType;
-    }
+    if (initialQuery) input.value = initialQuery;
+    if (isValidTypeFilter(initialType)) activeType = initialType;
   }
 
   const syncQueryToUrl = (query: string): void => {
     if (!syncUrl) return;
     const url = new URL(window.location.href);
     const trimmed = query.trim();
-    if (trimmed) {
-      url.searchParams.set('q', trimmed);
-    } else {
-      url.searchParams.delete('q');
-    }
-    if (activeType !== 'all') {
-      url.searchParams.set('type', activeType);
-    } else {
-      url.searchParams.delete('type');
-    }
+    if (trimmed) url.searchParams.set('q', trimmed);
+    else url.searchParams.delete('q');
+    if (activeType !== 'all') url.searchParams.set('type', activeType);
+    else url.searchParams.delete('type');
     window.history.replaceState(null, '', url.toString());
   };
 
-  const render = (): void => {
-    const query = input.value.trim();
-    syncQueryToUrl(query);
+  const clearDisplay = (): void => {
     resultsList.replaceChildren();
+    updateFilterButtonStyles(filterButtons, activeType, null);
+    if (bodyEl) bodyEl.hidden = true;
+    statusEl.hidden = true;
+    statusEl.textContent = '';
+  };
 
-    if (!query) {
-      updateFilterButtonStyles(filterButtons, activeType, null);
-      if (bodyEl) bodyEl.hidden = true;
-      statusEl.hidden = true;
-      statusEl.textContent = '';
-      return;
-    }
+  const renderPayload = (query: string, payload: SearchApiPayload): void => {
+    resultsList.replaceChildren();
+    updateFilterButtonStyles(filterButtons, activeType, payload.counts);
 
-    if (bodyEl) bodyEl.hidden = false;
-
-    if (loadError) {
-      statusEl.hidden = false;
-      statusEl.textContent = 'Search is temporarily unavailable.';
-      return;
-    }
-
-    if (!entries) {
-      statusEl.hidden = false;
-      statusEl.textContent = 'Searching…';
-      return;
-    }
-
-    const counts = countResultsByType(entries, query);
-    updateFilterButtonStyles(filterButtons, activeType, counts);
-    const matches = searchEntries(entries, query, activeType);
-
-    if (matches.length === 0) {
+    if (payload.results.length === 0) {
       const scope = activeType === 'all' ? '' : ` in ${SEARCH_TYPE_LABELS[activeType]}`;
       statusEl.hidden = false;
       statusEl.textContent = `No results for "${query}"${scope}.`;
@@ -221,66 +225,92 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     statusEl.textContent = '';
 
     const fragment = document.createDocumentFragment();
-    for (const match of matches.slice(0, maxResults)) {
+    for (const match of payload.results.slice(0, maxResults)) {
       fragment.appendChild(createResultItem(match, compact));
     }
-    if (compact && matches.length > maxResults) {
+
+    if (compact && payload.totalMatches > maxResults) {
       const moreLi = document.createElement('li');
       const moreLink = document.createElement('a');
       const params = new URLSearchParams({ q: query });
-      if (activeType !== 'all') {
-        params.set('type', activeType);
-      }
+      if (activeType !== 'all') params.set('type', activeType);
       moreLink.href = `/search/?${params.toString()}`;
       moreLink.dataset.searchResultLink = 'true';
       moreLink.className =
         'block px-4 py-2.5 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary transition-colors';
-      moreLink.textContent = `View all ${matches.length} results →`;
+      moreLink.textContent = `View all ${payload.totalMatches} results →`;
       moreLi.appendChild(moreLink);
       fragment.appendChild(moreLi);
     }
+
     resultsList.appendChild(fragment);
   };
 
-  const ensureLoaded = async (): Promise<void> => {
-    if (entries) {
-      render();
+  const executeSearch = async (): Promise<void> => {
+    const query = input.value.trim();
+    syncQueryToUrl(query);
+
+    if (!query) {
+      activeController?.abort();
+      activeController = null;
+      clearDisplay();
       return;
     }
-    if (isLoading) {
-      render();
-      return;
+
+    if (bodyEl) bodyEl.hidden = false;
+
+    activeController?.abort();
+    const controller = new AbortController();
+    activeController = controller;
+
+    if (resultsList.children.length === 0) {
+      statusEl.hidden = false;
+      statusEl.textContent = 'Searching…';
     }
-    isLoading = true;
-    loadError = false;
-    render();
+
     try {
-      entries = await loadSearchIndex();
-      loadError = false;
-    } catch {
-      loadError = true;
-    } finally {
-      isLoading = false;
+      const res = await fetchSearchResults(query, activeType, maxResults, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!res.ok) {
+        resultsList.replaceChildren();
+        statusEl.hidden = false;
+        statusEl.textContent = res.message;
+        return;
+      }
+      renderPayload(query, res.data);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (controller.signal.aborted) return;
+      resultsList.replaceChildren();
+      statusEl.hidden = false;
+      statusEl.textContent = 'Search is temporarily unavailable.';
     }
-    render();
   };
 
-  input.addEventListener('input', () => {
-    void ensureLoaded();
-  });
-
-  input.addEventListener('focus', () => {
-    if (input.value.trim()) {
-      void ensureLoaded();
+  const scheduleSearch = (immediate = false): void => {
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = null;
     }
-  });
+    if (immediate || !input.value.trim()) {
+      void executeSearch();
+      return;
+    }
+    debounceTimer = window.setTimeout(() => {
+      debounceTimer = null;
+      void executeSearch();
+    }, DEBOUNCE_MS);
+  };
+
+  input.addEventListener('input', () => scheduleSearch(false));
 
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const nextType = button.dataset.searchFilter;
       if (isValidTypeFilter(nextType ?? null)) {
         activeType = nextType as SearchTypeFilter;
-        void ensureLoaded();
+        updateFilterButtonStyles(filterButtons, activeType, null);
+        scheduleSearch(true);
       }
     });
   });
@@ -312,9 +342,9 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
 
   updateFilterButtonStyles(filterButtons, activeType, null);
   if (input.value.trim().length > 0) {
-    void ensureLoaded();
+    scheduleSearch(true);
   } else {
-    render();
+    clearDisplay();
   }
 
   return {
@@ -324,9 +354,9 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     },
     setType: (nextType: SearchTypeFilter) => {
       activeType = nextType;
-      updateFilterButtonStyles(filterButtons, activeType, entries && input.value.trim() ? countResultsByType(entries, input.value.trim()) : null);
+      updateFilterButtonStyles(filterButtons, activeType, null);
       if (input.value.trim()) {
-        void ensureLoaded();
+        scheduleSearch(true);
       }
     },
   };
@@ -382,7 +412,6 @@ export function initSearchExperience(): void {
         return;
       }
       event.preventDefault();
-      // Pointer clicks have detail > 0; keyboard activation (Enter/Space) has detail === 0.
       const keyboardInitiated = event.detail === 0;
       if (!keyboardInitiated) {
         trigger.blur();
@@ -412,7 +441,6 @@ export function initSearchExperience(): void {
     if (shouldRestore && previous?.isConnected) {
       previous.focus({ preventScroll: true });
     } else if (previous?.isConnected) {
-      // Clear any browser-restored focus on pointer-activated search triggers so no stray focus box persists.
       previous.blur();
       window.requestAnimationFrame(() => {
         if (document.activeElement === previous) {

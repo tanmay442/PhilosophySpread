@@ -1,0 +1,37 @@
+---
+export const prerender = false;
+
+import AuthorProfileView from '../../../../components/authors/AuthorProfileView.astro';
+import { createBudgetBlockedResponse } from '../../../../utils/cf-budget';
+import { BudgetExceededError, loadAuthorProfile, type AuthorTab } from '../../../../utils/d1-content';
+
+const slug = Astro.params.slug ?? '';
+const pageParam = Astro.params.page ?? '1';
+if (!/^[a-z0-9-]+$/.test(slug) || !/^\d+$/.test(pageParam)) {
+  return Astro.rewrite('/404/');
+}
+
+const pageNumber = Number.parseInt(pageParam, 10);
+const rawTab = Astro.url.searchParams.get('tab');
+const tab: AuthorTab = rawTab === 'bits' ? 'bits' : 'essays';
+
+if (pageNumber === 1) {
+  return Astro.redirect(`/authors/${slug}/?tab=${tab}`, 301);
+}
+
+let profile;
+try {
+  profile = await loadAuthorProfile(slug, tab, pageNumber);
+} catch (error) {
+  if (error instanceof BudgetExceededError) {
+    return createBudgetBlockedResponse(error.check, false);
+  }
+  throw error;
+}
+
+if (!profile) {
+  return Astro.rewrite('/404/');
+}
+---
+
+<AuthorProfileView profile={profile} tab={tab} />

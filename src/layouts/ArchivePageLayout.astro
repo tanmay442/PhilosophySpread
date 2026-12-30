@@ -1,11 +1,11 @@
 ---
-import type { Page } from 'astro';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
 import Icon from '../components/ui/Icon.astro';
 import PaginationNav from '../components/ui/PaginationNav.astro';
 import BaseLayout from './BaseLayout.astro';
 import type { SearchTypeFilter } from '../utils/search';
+import type { ArchivePageInfo } from '../utils/d1-content';
 
 interface Breadcrumb {
   name: string;
@@ -18,7 +18,7 @@ interface Props {
   description: string;
   keywords: string[];
   archivePath: string;
-  page: Page<unknown>;
+  page: ArchivePageInfo;
   accentClass?: string;
   prevLabel: string;
   nextLabel: string;

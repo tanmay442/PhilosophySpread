@@ -6,6 +6,8 @@ import { getAuthorById } from '../utils/authors';
 import { getSiteUrl } from '../utils/site';
 import { buildRssFeedXml, type RssFeedItem } from '../utils/feeds';
 
+const MAX_RSS_ITEMS = 50;
+
 export async function GET({ site }: APIContext) {
   const siteUrl = getSiteUrl(site);
   const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
@@ -27,7 +29,9 @@ export async function GET({ site }: APIContext) {
       author: getAuthorById(bit.data.author).name,
       categories: ['Idea-Bits', bit.data.category, ...bit.data.tags],
     })),
-  ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+  ]
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf())
+    .slice(0, MAX_RSS_ITEMS);
 
   const xml = buildRssFeedXml(siteUrl, items);
 

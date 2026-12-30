@@ -5,6 +5,8 @@ import { getSortedBits, getSortedEssays, getSortedLogicModules } from '../utils/
 import { getSiteUrl } from '../utils/site';
 import { buildLlmsTxt } from '../utils/feeds';
 
+const MAX_LLMS_ITEMS = 50;
+
 export async function GET({ site }: APIContext) {
   const siteUrl = getSiteUrl(site);
   const [logicModules, essays, bits] = await Promise.all([
@@ -21,12 +23,12 @@ export async function GET({ site }: APIContext) {
       url: `/logic-modules/${module.id}/`,
       description: module.data.description,
     })),
-    essays: essays.map((essay) => ({
+    essays: essays.slice(0, MAX_LLMS_ITEMS).map((essay) => ({
       title: essay.data.title,
       url: `/essays/${essay.id}/`,
       description: essay.data.description,
     })),
-    bits: bits.map((bit) => ({
+    bits: bits.slice(0, MAX_LLMS_ITEMS).map((bit) => ({
       meta: `Bit ${bit.data.bitNumber}`,
       title: bit.data.title,
       url: `/bits/${bit.id}/`,

@@ -24,10 +24,37 @@ Content lives in git-backed MDX collections under `src/content/` and is validate
 - **Shared optional frontmatter fields** (all collections):
   - `updatedDate`: optional revision date (`YYYY-MM-DD`). Automatically updates JSON-LD `dateModified`, `article:modified_time`, and sitemap `<lastmod>`.
   - `draft`: optional boolean (default `false`). Draft entries are automatically excluded from archives, search, RSS, sitemap, and `llms.txt`.
-- **Essay images (automatic discovery)**:
-  - Drop an editorial image in `src/assets/editorial/<slug>.avif` (or `.webp`/`.png`/`.jpg`) and optionally a 1200×630 JPEG in `src/assets/social/<slug>.jpg`.
-  - Set `imageSrc: "/<slug>.avif"` and `imageAlt` in essay frontmatter. `src/utils/images.ts` resolves both editorial and social images automatically by filename stem — no component edits required.
-- **Automatic outputs**: Adding any published MDX file automatically updates its archive, tag/section facets, unified search (`/search-index.json`), `/llms.txt`, and `/sitemap.xml`. Published Essays and Idea-Bits also automatically update Contributor profiles (`/authors/`) and `/rss.xml`.
+- **Essay images (mandatory R2 optimization pipeline)**:
+  - **Rule:** No unoptimized editorial or social image may ever be served or committed under `src/assets/editorial/` or `src/assets/social/`. This rule is enforced in CI by `tests/content-integrity.test.ts` and documented in `src/utils/images.ts` and `scripts/sync-media-r2.ts`.
+  - Place source images locally (outside git, e.g., `./media/editorial/<slug>.png` and `./media/social/<slug>.png`) and run:
+    ```bash
+    pnpm sync:media -- --dir ./media
+    ```
+  - `scripts/sync-media-r2.ts` automatically strips EXIF metadata, transcodes editorial covers to AVIF (`<= 1280px`, `<= 180 KB`) and social cards to progressive MozJPEG (`1200x630`, `<= 120 KB`), enforces an 8 GB bucket ceiling (80% of R2's free tier), uploads only changed hashes to R2 (`philosophy-spread-media`), and updates `src/constants/media-manifest.json`.
+  - Set `imageSrc: "/<slug>.avif"` and `imageAlt` in essay frontmatter. `src/utils/images.ts` serves the optimized image directly from `https://media.philosophyspread.live` (cached 30 days at Cloudflare Edge, 1 year in browsers).
+- **Automatic outputs**: Adding any published MDX file automatically updates `/rss.xml` (capped at latest 50), `/llms.txt` (capped at latest 50 per section), `/sitemap.xml`, and—after syncing D1—SSR archives (`/essays/`, `/bits/`, tag archives, `/authors/`), and server-side FTS5 search (`/api/search`).
+
+## Hybrid Architecture (Git/MDX + Cloudflare D1 & R2)
+
+- **Individual articles** (`/essays/[slug]/`, `/bits/[slug]/`, `/logic-modules/[slug]/`) remain prerendered static HTML built from Git MDX for ~20 ms TTFB and zero runtime D1 cost.
+- **Archives, tags, contributors, and full-text search** (`/essays/`, `/bits/`, `/authors/`, `/api/search`) query Cloudflare D1 (`philosophy-spread-db`, SQLite FTS5) and are aggressively cached via Cloudflare Cache API (`caches.default` + `s-maxage` + `stale-while-revalidate`).
+- **Local D1 workflow**:
+  ```bash
+  pnpm db:migrate:local
+  pnpm sync:d1:local
+  ```
+- **Remote D1 workflow** (runs automatically on `master` pushes via `.github/workflows/sync-cloudflare-content.yml` once secrets are configured):
+  ```bash
+  pnpm db:migrate:remote
+  pnpm sync:d1:remote
+  ```
+  - Sync is SHA-256 hash-diffed (unchanged entries perform `0` D1 writes) and aborts if a run exceeds `10,000` writes (10% of D1's 100k/day free write ceiling).
+- **Free-Tier Hard-Cap Guardrails** (`src/utils/cf-budget.ts` + `cloudflare.config.ts`):
+  - Per-IP search rate limiting (`SEARCH_RATE_LIMIT_PER_MIN`, default `30` req/min -> `429 Retry-After`).
+  - Per-isolate daily D1 row-read circuit breaker (`D1_ISOLATE_ROW_READ_CAP`, default `250,000`) + automatic 15-minute cooldown if Cloudflare reports a quota/overload error (`503 Retry-After`).
+  - Emergency manual kill switch: set `FREE_TIER_GUARD_SHUTOFF="true"` in Worker env vars to pause D1 routes immediately while static pages and R2 assets keep serving.
+  - Observability logs/traces are sampled (`10%` logs, `5%` traces) to stay within Workers free log retention.
+  - **Recommended dashboard safeguard:** Keep Workers on the Free plan (which hard-caps rather than bills overages) and enable Cloudflare Usage/Billing Notifications in the Cloudflare dashboard.
 
 ## Adding an author
 
@@ -37,9 +64,9 @@ Content lives in git-backed MDX collections under `src/content/` and is validate
 
 ## CI workflows (detailed)
 
-This repository uses a single combined GitHub Actions workflow:
+This repository uses two focused GitHub Actions workflows:
 
-### Build + Fallow
+### 1. Build + Fallow
 File: `.github/workflows/build-fallow.yml`
 
 **Runs on:**
@@ -69,6 +96,19 @@ File: `.github/workflows/build-fallow.yml`
 **PR to `master` extra behavior:**
 - Posts/updates one PR comment containing a short summary (exit code, blocking code count, duplicate clone groups, and maintainability findings) plus the full Fallow JSON report in a collapsible section.
 - The comment uses marker `<!-- fallow-full-report-pr -->` for stable discovery.
+
+### 2. Sync Content to Cloudflare D1
+File: `.github/workflows/sync-cloudflare-content.yml`
+
+**Runs on:**
+- push to `master` when `src/content/**`, `src/constants/authors.ts`, `migrations/**`, or `scripts/sync-content-d1.ts` change
+- manual `workflow_dispatch`
+
+**Required repository secrets (Settings -> Secrets and variables -> Actions):**
+- `CLOUDFLARE_API_TOKEN` — Scoped API token with **Account -> D1:Edit** permission
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare Account ID (`e338c1acca08049c405117d7cf92b4d1`)
+
+If these secrets are not yet configured, the workflow emits a warning and skips cleanly without failing merges.
 
 ## Maintainer-only emergency bypass
 

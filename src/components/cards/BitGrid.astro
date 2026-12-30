@@ -1,9 +1,19 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import BitCard from './BitCard.astro';
 
+interface BitCardItem {
+  id: string;
+  data: {
+    bitNumber: string;
+    category: string;
+    pubDate: Date;
+    title: string;
+    description: string;
+  };
+}
+
 interface Props {
-  bits: readonly CollectionEntry<'bits'>[];
+  bits: readonly BitCardItem[];
   headingLevel?: 'h2' | 'h3';
   layout?: 'grid' | 'columns';
   id?: string;

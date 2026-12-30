@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { AUTHORS_BY_ID } from '../src/constants/authors.ts';
@@ -10,7 +10,7 @@ import { extractImageStem } from '../src/utils/seo.ts';
 
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, 'src', 'content');
-const EDITORIAL_ASSETS_DIR = path.join(ROOT, 'src', 'assets', 'editorial');
+const MEDIA_MANIFEST_PATH = path.join(ROOT, 'src', 'constants', 'media-manifest.json');
 
 interface ParsedEntry {
   id: string;
@@ -85,13 +85,18 @@ const assertValidTags = (entry: ParsedEntry, label: string, validTagSet: Readonl
   }
 };
 
-test('essays maintain valid authors, tags, and editorial image assets', () => {
+test('essays maintain valid authors, tags, and R2 media manifest assets', () => {
   const essays = loadCollection('essays');
   assert.ok(essays.length > 0, 'Expected at least one essay');
 
   const validTagSet = new Set<string>(CONTENT_TAGS);
+  const manifest = JSON.parse(readFileSync(MEDIA_MANIFEST_PATH, 'utf-8')) as {
+    items: Record<string, { editorial?: { key: string } }>;
+  };
   const editorialStems = new Set(
-    readdirSync(EDITORIAL_ASSETS_DIR).map((file) => extractImageStem(file)),
+    Object.entries(manifest.items)
+      .filter(([, value]) => Boolean(value.editorial?.key))
+      .map(([stem]) => stem),
   );
 
   for (const essay of essays) {
@@ -103,7 +108,7 @@ test('essays maintain valid authors, tags, and editorial image assets', () => {
     const stem = extractImageStem(imageSrc);
     assert.ok(
       editorialStems.has(stem),
-      `Essay "${essay.id}" imageSrc "${imageSrc}" does not match any file in src/assets/editorial/`,
+      `Essay "${essay.id}" imageSrc "${imageSrc}" does not match any editorial entry in src/constants/media-manifest.json`,
     );
   }
 });
@@ -174,4 +179,95 @@ test('published content internal links resolve to published entries', () => {
       );
     }
   }
+});
+
+test('R2 media manifest enforces mandatory image optimization rules and free-tier ceilings', () => {
+  const EDITORIAL_MAX_WIDTH = 1280;
+  const EDITORIAL_MAX_BYTES = 180 * 1024;
+  const SOCIAL_WIDTH = 1200;
+  const SOCIAL_HEIGHT = 630;
+  const SOCIAL_MAX_BYTES = 120 * 1024;
+  const MAX_TOTAL_BUCKET_BYTES = 8 * 1024 * 1024 * 1024;
+  const SHA256_RE = /^[a-f0-9]{64}$/;
+
+  assert.equal(
+    existsSync(path.join(ROOT, 'src', 'assets', 'editorial')),
+    false,
+    'Raw editorial images must not be committed under src/assets/editorial — optimize and upload via `pnpm sync:media`.',
+  );
+  assert.equal(
+    existsSync(path.join(ROOT, 'src', 'assets', 'social')),
+    false,
+    'Raw social images must not be committed under src/assets/social — optimize and upload via `pnpm sync:media`.',
+  );
+
+  interface ManifestAsset {
+    key: string;
+    width: number;
+    height: number;
+    format: string;
+    bytes: number;
+    sha256: string;
+    optimized?: boolean;
+  }
+
+  const manifest = JSON.parse(readFileSync(MEDIA_MANIFEST_PATH, 'utf-8')) as {
+    bucket: string;
+    mediaBaseUrl: string;
+    optimizationPolicy: {
+      editorialMaxWidth: number;
+      editorialMaxBytes: number;
+      editorialFormat: string;
+      socialWidth: number;
+      socialHeight: number;
+      socialMaxBytes: number;
+      socialFormat: string;
+    };
+    items: Record<string, { editorial?: ManifestAsset; social?: ManifestAsset }>;
+  };
+
+  assert.equal(manifest.bucket, 'philosophy-spread-media');
+  assert.match(manifest.mediaBaseUrl, /^https:\/\//);
+  assert.ok(manifest.optimizationPolicy.editorialMaxWidth <= EDITORIAL_MAX_WIDTH);
+  assert.ok(manifest.optimizationPolicy.editorialMaxBytes <= EDITORIAL_MAX_BYTES);
+  assert.equal(manifest.optimizationPolicy.socialWidth, SOCIAL_WIDTH);
+  assert.equal(manifest.optimizationPolicy.socialHeight, SOCIAL_HEIGHT);
+  assert.ok(manifest.optimizationPolicy.socialMaxBytes <= SOCIAL_MAX_BYTES);
+
+  const stems = Object.entries(manifest.items);
+  assert.ok(stems.length > 0, 'Expected at least one media stem in media-manifest.json');
+
+  let totalBytes = 0;
+  for (const [stem, entry] of stems) {
+    if (entry.editorial) {
+      const asset = entry.editorial;
+      assert.equal(asset.optimized, true, `Editorial asset "${stem}" must be marked optimized: true`);
+      assert.ok(
+        asset.format === 'avif' || asset.format === 'webp',
+        `Editorial asset "${stem}" must use AVIF or WebP (found "${asset.format}")`,
+      );
+      assert.match(asset.key, /^editorial\/[a-z0-9-]+\.(?:avif|webp)$/);
+      assert.ok(asset.width > 0 && asset.width <= EDITORIAL_MAX_WIDTH, `Editorial "${stem}" width ${asset.width} exceeds ${EDITORIAL_MAX_WIDTH}px`);
+      assert.ok(asset.height > 0, `Editorial "${stem}" height must be positive`);
+      assert.ok(asset.bytes > 0 && asset.bytes <= EDITORIAL_MAX_BYTES, `Editorial "${stem}" bytes ${asset.bytes} exceeds ${EDITORIAL_MAX_BYTES} B`);
+      assert.match(asset.sha256, SHA256_RE, `Editorial "${stem}" missing valid SHA-256 hash`);
+      totalBytes += asset.bytes;
+    }
+    if (entry.social) {
+      const asset = entry.social;
+      assert.equal(asset.optimized, true, `Social asset "${stem}" must be marked optimized: true`);
+      assert.equal(asset.format, 'jpeg', `Social asset "${stem}" must use progressive MozJPEG`);
+      assert.match(asset.key, /^social\/[a-z0-9-]+\.jpg$/);
+      assert.equal(asset.width, SOCIAL_WIDTH, `Social "${stem}" must be ${SOCIAL_WIDTH}px wide`);
+      assert.equal(asset.height, SOCIAL_HEIGHT, `Social "${stem}" must be ${SOCIAL_HEIGHT}px tall`);
+      assert.ok(asset.bytes > 0 && asset.bytes <= SOCIAL_MAX_BYTES, `Social "${stem}" bytes ${asset.bytes} exceeds ${SOCIAL_MAX_BYTES} B`);
+      assert.match(asset.sha256, SHA256_RE, `Social "${stem}" missing valid SHA-256 hash`);
+      totalBytes += asset.bytes;
+    }
+  }
+
+  assert.ok(
+    totalBytes <= MAX_TOTAL_BUCKET_BYTES,
+    `Total R2 media manifest bytes (${totalBytes}) exceeds 8 GB free-tier ceiling`,
+  );
 });

@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../layout/Header.astro';
+import Footer from '../layout/Footer.astro';
+import EssayGrid from '../cards/EssayGrid.astro';
+import BitGrid from '../cards/BitGrid.astro';
+import AuthorLinks from '../ui/AuthorLinks.astro';
+import Icon from '../ui/Icon.astro';
+import PaginationNav from '../ui/PaginationNav.astro';
+import { getAuthorProfilePath } from '../../utils/authors';
+import type { AuthorProfileResult, AuthorTab } from '../../utils/d1-content';
+import { formatDate } from '../../utils/date';
+import { absoluteSiteUrl, buildPersonStructuredData } from '../../utils/seo';
+import { getSiteUrl } from '../../utils/site';
+
+interface Props {
+  profile: AuthorProfileResult;
+  tab: AuthorTab;
+}
+
+const { profile, tab } = Astro.props as Props;
+const { author, essayCount, bitCount, topTopics, latestPubDate, essays, bits, essaysPage, bitsPage } = profile;
+
+const siteUrl = getSiteUrl(Astro.site);
+const profilePath = getAuthorProfilePath(author.id);
+const profileUrl = absoluteSiteUrl(profilePath, siteUrl);
+const authorSameAs = author.links.map((link) => link.url);
+
+const totalWorks = essayCount + bitCount;
+const hasBothSections = essayCount > 0 && bitCount > 0;
+const activePage = tab === 'essays' ? essaysPage : tab === 'bits' ? bitsPage : null;
+const pageTitle =
+  activePage && activePage.currentPage > 1
+    ? `${author.name} (${tab === 'essays' ? 'Essays' : 'Idea-Bits'} - Page ${activePage.currentPage}) | Philosophy Spread`
+    : `${author.name} | Philosophy Spread`;
+
+const canonicalPath =
+  tab === 'all'
+    ? profilePath
+    : activePage && activePage.currentPage > 1
+      ? `${profilePath}page/${activePage.currentPage}/`
+      : profilePath;
+
+const profileStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${profileUrl}#profilepage`,
+  url: profileUrl,
+  mainEntity: buildPersonStructuredData({
+    name: author.name,
+    url: profileUrl,
+    sameAs: authorSameAs,
+    description: author.bio,
+  }),
+};
+
+const tabClass = (isActive: boolean): string =>
+  isActive
+    ? 'inline-flex items-baseline gap-2 border-b-2 border-primary -mb-px py-3 font-label text-xs font-bold uppercase tracking-widest text-primary no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+    : 'inline-flex items-baseline gap-2 border-b-2 border-transparent -mb-px py-3 font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={`Essays and Idea-Bits by ${author.name} at Philosophy Spread.`}
+  keywords={['author', author.name, 'philosophy spread', 'contributors']}
+  canonical={canonicalPath}
+  prevUrl={activePage?.url.prev}
+  nextUrl={activePage?.url.next}
+  author={author.name}
+  authorUrl={profileUrl}
+  authorSameAs={authorSameAs}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Contributors', url: '/authors/' },
+    { name: author.name, url: profilePath },
+  ]}
+  structuredData={profileStructuredData}
+>
+  <Header />
+
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
+    <div class="max-w-7xl mx-auto">
+      <header class="mb-12">
+        <a
+          href="/authors/"
+          class="mb-8 inline-flex items-center gap-2 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>All Contributors</span>
+        </a>
+
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-8 space-y-5">
+            <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary leading-[0.95]">
+              {author.name}
+            </h1>
+
+            {author.bio && (
+              <p class="max-w-2xl font-body text-lg md:text-xl text-on-surface-variant leading-relaxed">
+                {author.bio}
+              </p>
+            )}
+
+            {topTopics.length > 0 && (
+              <p class="font-label text-xs uppercase tracking-wider text-on-surface-variant">
+                <span class="text-secondary/70">Writes on:</span> {topTopics.join(' · ')}
+              </p>
+            )}
+          </div>
+
+          <div class="flex flex-col items-start gap-4 lg:col-span-4 lg:items-end">
+            <div class="font-label text-xs uppercase tracking-[0.2em] text-secondary tabular-nums lg:text-right">
+              {essayCount} {essayCount === 1 ? 'Essay' : 'Essays'} · {bitCount} Idea-{bitCount === 1 ? 'Bit' : 'Bits'}
+              {latestPubDate && (
+                <span class="mt-1 block text-[11px] tracking-widest text-on-surface-variant">
+                  Latest published {formatDate(latestPubDate)}
+                </span>
+              )}
+            </div>
+            <AuthorLinks links={author.links} />
+          </div>
+        </div>
+
+        {hasBothSections && (
+          <nav
+            aria-label={`Filter works by ${author.name}`}
+            class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-secondary/25"
+          >
+            <a href={profilePath} aria-current={tab === 'all' ? 'page' : undefined} class={tabClass(tab === 'all')}>
+              <span>All Works</span>
+              <span class="text-[11px] tabular-nums opacity-70">{totalWorks}</span>
+            </a>
+            <a
+              href={`${profilePath}?tab=essays`}
+              aria-current={tab === 'essays' ? 'page' : undefined}
+              class={tabClass(tab === 'essays')}
+            >
+              <span>Essays</span>
+              <span class="text-[11px] tabular-nums opacity-70">{essayCount}</span>
+            </a>
+            <a
+              href={`${profilePath}?tab=bits`}
+              aria-current={tab === 'bits' ? 'page' : undefined}
+              class={tabClass(tab === 'bits')}
+            >
+              <span>Idea-Bits</span>
+              <span class="text-[11px] tabular-nums opacity-70">{bitCount}</span>
+            </a>
+          </nav>
+        )}
+      </header>
+
+      {totalWorks === 0 && (
+        <p class="border-t-2 border-secondary pt-8 font-body text-on-surface-variant">
+          No published essays or Idea-Bits yet.
+        </p>
+      )}
+
+      {essays.length > 0 && (
+        <section class="mb-20 last:mb-0">
+          <div class="mb-8 flex items-baseline justify-between gap-4 border-b border-secondary/25 pb-3">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-secondary">Essays</h2>
+            <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant tabular-nums">
+              {tab === 'essays' && essaysPage.lastPage > 1
+                ? `Page ${essaysPage.currentPage} of ${essaysPage.lastPage} · ${essayCount} Published`
+                : `${essayCount} Published`}
+            </span>
+          </div>
+
+          <EssayGrid essays={essays} headingLevel="h3" />
+
+          {tab === 'all' && essaysPage.lastPage > 1 && (
+            <div class="mt-10">
+              <a
+                href={`${profilePath}page/2/?tab=essays`}
+                class="inline-flex items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:bg-primary hover:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <span>Browse all {essayCount} Essays</span>
+                <Icon name="arrow_forward" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+          )}
+
+          {tab === 'essays' && essaysPage.lastPage > 1 && (
+            <PaginationNav page={essaysPage} prevLabel="Newer" nextLabel="Older" />
+          )}
+        </section>
+      )}
+
+      {bits.length > 0 && (
+        <section class="mb-20 last:mb-0">
+          <div class="mb-8 flex items-baseline justify-between gap-4 border-b border-secondary/25 pb-3">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-secondary">Idea-Bits</h2>
+            <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant tabular-nums">
+              {tab === 'bits' && bitsPage.lastPage > 1
+                ? `Page ${bitsPage.currentPage} of ${bitsPage.lastPage} · ${bitCount} Published`
+                : `${bitCount} Published`}
+            </span>
+          </div>
+
+          <BitGrid bits={bits} headingLevel="h3" />
+
+          {tab === 'all' && bitsPage.lastPage > 1 && (
+            <div class="mt-10">
+              <a
+                href={`${profilePath}page/2/?tab=bits`}
+                class="inline-flex items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:bg-primary hover:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <span>Browse all {bitCount} Idea-Bits</span>
+                <Icon name="arrow_forward" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+          )}
+
+          {tab === 'bits' && bitsPage.lastPage > 1 && (
+            <PaginationNav page={bitsPage} prevLabel="Newer" nextLabel="Older" />
+          )}
+        </section>
+      )}
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

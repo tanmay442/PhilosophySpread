@@ -5,7 +5,7 @@ import {
   sortByNumericStringAsc,
   sortByNumericStringDesc,
 } from './content-order';
-import { groupByFacet, groupEntriesByTag } from './facets';
+import { groupByFacet } from './facets';
 import type { LogicSectionId } from '../constants/logic-modules';
 
 type LatestContent = {
@@ -51,14 +51,6 @@ export async function getSortedEssays(): Promise<CollectionEntry<'essays'>[]> {
     (entry: CollectionEntry<'essays'>) => !entry.data.draft,
   );
   return sortEssaysByPubDateDesc(essays);
-}
-
-export async function getEssaysByTag() {
-  return groupEntriesByTag(await getSortedEssays());
-}
-
-export async function getBitsByTag() {
-  return groupEntriesByTag(await getSortedBits());
 }
 
 export async function getLogicModulesBySection() {

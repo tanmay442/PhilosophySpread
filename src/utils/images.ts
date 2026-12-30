@@ -1,44 +1,68 @@
-import type { ImageMetadata } from 'astro';
+/**
+ * R2 CDN Image Resolver (Issue #41 - Phase 2).
+ *
+ * MANDATORY OPTIMIZATION POLICY:
+ * - Never serve unoptimized editorial or social images.
+ * - All editorial/social assets MUST be processed through `pnpm sync:media`
+ *   (`scripts/sync-media-r2.ts`), which strips EXIF metadata, transcodes editorial
+ *   covers to AVIF (<= 1280px, <= 180 KB) and social cards to progressive MozJPEG
+ *   (1200x630, <= 120 KB), uploads to R2 (`philosophy-spread-media`), and records
+ *   `optimized: true` in `src/constants/media-manifest.json`.
+ * - This policy is enforced in CI by `tests/content-integrity.test.ts`.
+ */
+
+import mediaManifest from '../constants/media-manifest.json';
 import { extractImageStem } from './seo';
 
-const editorialModules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/editorial/*.{avif,webp,png,jpg,jpeg}',
-  { eager: true },
-);
+interface ResolvedMediaImage {
+  src: string;
+  width: number;
+  height: number;
+  format: string;
+}
 
-const socialModules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/social/*.{jpg,jpeg,png,webp}',
-  { eager: true },
-);
+interface ManifestAsset {
+  key: string;
+  width: number;
+  height: number;
+  format: string;
+}
 
-const indexByStem = (
-  modules: Record<string, { default: ImageMetadata }>,
-): ReadonlyMap<string, ImageMetadata> => {
-  const byStem = new Map<string, ImageMetadata>();
-  for (const [filePath, mod] of Object.entries(modules)) {
-    const stem = extractImageStem(filePath);
-    if (stem && !byStem.has(stem)) {
-      byStem.set(stem, mod.default);
-    }
-  }
-  return byStem;
-};
-
-const EDITORIAL_BY_STEM = indexByStem(editorialModules);
-const SOCIAL_BY_STEM = indexByStem(socialModules);
-
-export function resolveEditorialImage(src: string): ImageMetadata | undefined {
-  const stem = extractImageStem(src);
-  return stem ? EDITORIAL_BY_STEM.get(stem) : undefined;
+interface ManifestStem {
+  editorial?: ManifestAsset;
+  social?: ManifestAsset;
 }
 
 const SOCIAL_SAFE_FORMATS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const MEDIA_BASE_URL = mediaManifest.mediaBaseUrl.replace(/\/+$/, '');
+const MANIFEST_ITEMS: Readonly<Record<string, ManifestStem>> = mediaManifest.items;
 
-export function resolveSocialImage(src: string): ImageMetadata | undefined {
+const toResolvedImage = (asset: ManifestAsset): ResolvedMediaImage => ({
+  src: `${MEDIA_BASE_URL}/${asset.key.replace(/^\/+/, '')}`,
+  width: asset.width,
+  height: asset.height,
+  format: asset.format,
+});
+
+export function resolveEditorialImage(src: string): ResolvedMediaImage | undefined {
+  if (src.startsWith('http://') || src.startsWith('https://')) {
+    return undefined;
+  }
+  const stem = extractImageStem(src);
+  const entry = stem ? MANIFEST_ITEMS[stem]?.editorial : undefined;
+  return entry ? toResolvedImage(entry) : undefined;
+}
+
+export function resolveSocialImage(src: string): ResolvedMediaImage | undefined {
   const stem = extractImageStem(src);
   if (!stem) return undefined;
-  const dedicated = SOCIAL_BY_STEM.get(stem);
-  if (dedicated) return dedicated;
-  const editorial = EDITORIAL_BY_STEM.get(stem);
-  return editorial && SOCIAL_SAFE_FORMATS.has(editorial.format) ? editorial : undefined;
+  const item = MANIFEST_ITEMS[stem];
+  if (!item) return undefined;
+  if (item.social && SOCIAL_SAFE_FORMATS.has(item.social.format)) {
+    return toResolvedImage(item.social);
+  }
+  if (item.editorial && SOCIAL_SAFE_FORMATS.has(item.editorial.format)) {
+    return toResolvedImage(item.editorial);
+  }
+  return undefined;
 }
