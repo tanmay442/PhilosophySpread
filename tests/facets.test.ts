@@ -25,7 +25,8 @@ test('createTagSlugMap maps every configured tag without collisions', () => {
   const slugByTag = createTagSlugMap(CONTENT_TAGS);
   assert.equal(slugByTag.size, CONTENT_TAGS.length);
   assert.equal(slugByTag.get('Philosophy of Mind'), 'philosophy-of-mind');
-  assert.equal(slugByTag.get('Eastern Philosophy'), 'eastern-philosophy');
+  assert.equal(slugByTag.get('East Asian Philosophy'), 'east-asian-philosophy');
+  assert.equal(slugByTag.get('Ontology'), 'ontology');
 });
 
 test('createTagSlugMap rejects colliding tag names', () => {
