@@ -116,12 +116,18 @@ export function createBudgetGuard() {
 
     if (!existing || existing.resetAtMs <= nowMs) {
       if (state.searchHitsByIp.size >= MAX_TRACKED_IPS) {
-        // Evict oldest / expired entries so memory stays strictly bounded.
+        // First sweep expired windows; if still above threshold, evict oldest entries down to 75%.
         for (const [key, entry] of state.searchHitsByIp) {
-          if (entry.resetAtMs <= nowMs || state.searchHitsByIp.size >= MAX_TRACKED_IPS) {
+          if (entry.resetAtMs <= nowMs) {
             state.searchHitsByIp.delete(key);
           }
-          if (state.searchHitsByIp.size < MAX_TRACKED_IPS / 2) break;
+        }
+        const targetSize = Math.floor(MAX_TRACKED_IPS * 0.75);
+        if (state.searchHitsByIp.size >= MAX_TRACKED_IPS) {
+          for (const key of state.searchHitsByIp.keys()) {
+            state.searchHitsByIp.delete(key);
+            if (state.searchHitsByIp.size <= targetSize) break;
+          }
         }
       }
       state.searchHitsByIp.set(normalizedKey, { count: 1, resetAtMs: nowMs + RATE_WINDOW_MS });

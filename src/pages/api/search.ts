@@ -18,12 +18,29 @@ import {
 import type { SearchTypeFilter } from '../../utils/search';
 
 const VALID_TYPES = new Set<SearchTypeFilter>(['all', 'essay', 'bit', 'logic-module']);
+const DEFAULT_LIMIT = 20;
+
+const parseClampedLimit = (raw: string | null): number => {
+  const parsed = Number.parseInt(raw ?? String(DEFAULT_LIMIT), 10);
+  return Number.isFinite(parsed) ? Math.min(Math.max(1, parsed), 50) : DEFAULT_LIMIT;
+};
 
 const SEARCH_CACHE_OPTIONS: EdgeCacheOptions = {
   maxAge: 60,
   sMaxAge: 900,
   staleWhileRevalidate: 3600,
   varyQueryParams: ['q', 'type', 'limit'],
+  normalizeParam: (key, value) => {
+    if (key === 'q') return value.toLowerCase().replace(/\s+/g, ' ');
+    if (key === 'type') {
+      return VALID_TYPES.has(value as SearchTypeFilter) && value !== 'all' ? value : null;
+    }
+    if (key === 'limit') {
+      const clamped = parseClampedLimit(value);
+      return clamped === DEFAULT_LIMIT ? null : String(clamped);
+    }
+    return null;
+  },
 };
 
 const getClientKey = (request: Request): string =>
@@ -32,7 +49,7 @@ const getClientKey = (request: Request): string =>
   'local';
 
 export async function GET({ request, url, locals }: APIContext) {
-  const cached = await matchEdgeCache(url, SEARCH_CACHE_OPTIONS.varyQueryParams);
+  const cached = await matchEdgeCache(url, SEARCH_CACHE_OPTIONS);
   if (cached) {
     return cached;
   }
@@ -54,8 +71,7 @@ export async function GET({ request, url, locals }: APIContext) {
   const typeFilter: SearchTypeFilter = VALID_TYPES.has(rawType as SearchTypeFilter)
     ? (rawType as SearchTypeFilter)
     : 'all';
-  const parsedLimit = Number.parseInt(url.searchParams.get('limit') ?? '20', 10);
-  const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(1, parsedLimit), 50) : 20;
+  const limit = parseClampedLimit(url.searchParams.get('limit'));
 
   try {
     const payload = await searchD1Content(query, typeFilter, limit);

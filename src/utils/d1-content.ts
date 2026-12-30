@@ -153,7 +153,7 @@ interface D1FtsRow {
   title: string;
   description: string;
   category: string;
-  tags: string;
+  tags_json: string;
   snippet_text: string;
   rank: number;
 }
@@ -276,8 +276,13 @@ function buildD1ArchiveResult<T>(
   const allCount = Number((batch[0]?.results?.[0] as { count?: number } | undefined)?.count ?? 0);
   if (allCount === 0) return undefined;
 
-  const filteredCount = Number((batch[1]?.results?.[0] as { count?: number } | undefined)?.count ?? 0);
-  const tagRows = (batch[3]?.results ?? []) as unknown as D1TagCountRow[];
+  const hasTagFilter = Boolean(tagSlug);
+  const filteredCount = hasTagFilter
+    ? Number((batch[1]?.results?.[0] as { count?: number } | undefined)?.count ?? 0)
+    : allCount;
+  const rowsIdx = hasTagFilter ? 2 : 1;
+  const tagsIdx = hasTagFilter ? 3 : 2;
+  const tagRows = (batch[tagsIdx]?.results ?? []) as unknown as D1TagCountRow[];
   const tagCounts: TagCount[] = tagRows.map((row) => ({
     tag: row.tag_label,
     slug: row.tag_slug,
@@ -289,7 +294,7 @@ function buildD1ArchiveResult<T>(
   const page = buildPageInfo(basePath, pageNumber, filteredCount, pageSize);
   if (pageNumber > page.lastPage) return null;
 
-  const items = ((batch[2]?.results ?? []) as unknown as D1EntryRow[]).map(mapRow);
+  const items = ((batch[rowsIdx]?.results ?? []) as unknown as D1EntryRow[]).map(mapRow);
   return { items, page, allCount, filteredCount, tagCounts, activeTagLabel, source: 'd1' };
 }
 
@@ -299,7 +304,7 @@ export async function resolveArchiveRoute<T>(
   loader: (pageNumber: number, tagSlug?: string) => Promise<PaginatedArchiveResult<T> | null>,
 ): Promise<PaginatedArchiveResult<T> | Response | null> {
   const pageParam = rawPage ?? '1';
-  if (!/^\d+$/.test(pageParam)) return null;
+  if (!/^[1-9]\d*$/.test(pageParam)) return null;
   if (rawTag !== undefined && !/^[a-z0-9-]+$/.test(rawTag)) return null;
 
   try {
@@ -361,16 +366,6 @@ export async function loadPaginatedEssays(
 
   if (db) {
     const offset = (pageNumber - 1) * ESSAYS_PAGE_SIZE;
-    const countStmt = tagSlug
-      ? db
-          .prepare(
-            `SELECT COUNT(*) AS count FROM entries e
-             INNER JOIN entry_tags t ON t.entry_id = e.id
-             WHERE e.type = 'essay' AND e.draft = 0 AND t.type = 'essay' AND t.tag_slug = ?`,
-          )
-          .bind(tagSlug)
-      : db.prepare(`SELECT COUNT(*) AS count FROM entries WHERE type = 'essay' AND draft = 0`);
-
     const allCountStmt = db.prepare(`SELECT COUNT(*) AS count FROM entries WHERE type = 'essay' AND draft = 0`);
 
     const rowsStmt = tagSlug
@@ -381,7 +376,7 @@ export async function loadPaginatedEssays(
              FROM entries e
              INNER JOIN entry_tags t ON t.entry_id = e.id
              WHERE e.type = 'essay' AND e.draft = 0 AND t.type = 'essay' AND t.tag_slug = ?
-             ORDER BY e.pub_date DESC, e.slug ASC
+             ORDER BY e.pub_date DESC, e.bit_number_int DESC, e.slug ASC
              LIMIT ? OFFSET ?`,
           )
           .bind(tagSlug, ESSAYS_PAGE_SIZE, offset)
@@ -391,7 +386,7 @@ export async function loadPaginatedEssays(
                     bit_number, image_src, image_alt, pub_date
              FROM entries
              WHERE type = 'essay' AND draft = 0
-             ORDER BY pub_date DESC, slug ASC
+             ORDER BY pub_date DESC, bit_number_int DESC, slug ASC
              LIMIT ? OFFSET ?`,
           )
           .bind(ESSAYS_PAGE_SIZE, offset);
@@ -404,7 +399,22 @@ export async function loadPaginatedEssays(
        ORDER BY count DESC, tag_label ASC`,
     );
 
-    const batch = await runBatchedD1([allCountStmt, countStmt, rowsStmt, tagsStmt]);
+    const statements = tagSlug
+      ? [
+          allCountStmt,
+          db
+            .prepare(
+              `SELECT COUNT(*) AS count FROM entries e
+               INNER JOIN entry_tags t ON t.entry_id = e.id
+               WHERE e.type = 'essay' AND e.draft = 0 AND t.type = 'essay' AND t.tag_slug = ?`,
+            )
+            .bind(tagSlug),
+          rowsStmt,
+          tagsStmt,
+        ]
+      : [allCountStmt, rowsStmt, tagsStmt];
+
+    const batch = await runBatchedD1(statements);
     if (batch) {
       const parsed = buildD1ArchiveResult(batch, basePath, pageNumber, ESSAYS_PAGE_SIZE, tagSlug, mapEssayRow);
       if (parsed !== undefined) return parsed;
@@ -447,16 +457,6 @@ export async function loadPaginatedBits(
 
   if (db) {
     const offset = (pageNumber - 1) * BITS_PAGE_SIZE;
-    const countStmt = tagSlug
-      ? db
-          .prepare(
-            `SELECT COUNT(*) AS count FROM entries e
-             INNER JOIN entry_tags t ON t.entry_id = e.id
-             WHERE e.type = 'bit' AND e.draft = 0 AND t.type = 'bit' AND t.tag_slug = ?`,
-          )
-          .bind(tagSlug)
-      : db.prepare(`SELECT COUNT(*) AS count FROM entries WHERE type = 'bit' AND draft = 0`);
-
     const allCountStmt = db.prepare(`SELECT COUNT(*) AS count FROM entries WHERE type = 'bit' AND draft = 0`);
 
     const rowsStmt = tagSlug
@@ -490,7 +490,22 @@ export async function loadPaginatedBits(
        ORDER BY count DESC, tag_label ASC`,
     );
 
-    const batch = await runBatchedD1([allCountStmt, countStmt, rowsStmt, tagsStmt]);
+    const statements = tagSlug
+      ? [
+          allCountStmt,
+          db
+            .prepare(
+              `SELECT COUNT(*) AS count FROM entries e
+               INNER JOIN entry_tags t ON t.entry_id = e.id
+               WHERE e.type = 'bit' AND e.draft = 0 AND t.type = 'bit' AND t.tag_slug = ?`,
+            )
+            .bind(tagSlug),
+          rowsStmt,
+          tagsStmt,
+        ]
+      : [allCountStmt, rowsStmt, tagsStmt];
+
+    const batch = await runBatchedD1(statements);
     if (batch) {
       const parsed = buildD1ArchiveResult(batch, basePath, pageNumber, BITS_PAGE_SIZE, tagSlug, mapBitRow);
       if (parsed !== undefined) return parsed;
@@ -691,9 +706,12 @@ export async function loadAuthorProfile(
   if (db) {
     const essayOffset = (essayPageNum - 1) * ESSAYS_PAGE_SIZE;
     const bitOffset = (bitPageNum - 1) * BITS_PAGE_SIZE;
+    const needEssays = tab !== 'bits';
+    const needBits = tab !== 'essays';
 
-    const batch = await runBatchedD1([
+    const statements: D1PreparedStatement[] = [
       db.prepare(`SELECT id, name, bio, links_json FROM authors WHERE id = ?`).bind(authorId),
+      db.prepare(`SELECT 1 AS ok FROM authors LIMIT 1`),
       db
         .prepare(
           `SELECT type, COUNT(*) AS count, MAX(pub_date) AS latest_pub_date
@@ -713,32 +731,46 @@ export async function loadAuthorProfile(
            LIMIT 5`,
         )
         .bind(authorId),
-      db
-        .prepare(
-          `SELECT slug, title, description, category, tags_json, author_id,
-                  bit_number, image_src, image_alt, pub_date
-           FROM entries
-           WHERE author_id = ? AND type = 'essay' AND draft = 0
-           ORDER BY pub_date DESC, slug ASC
-           LIMIT ? OFFSET ?`,
-        )
-        .bind(authorId, ESSAYS_PAGE_SIZE, essayOffset),
-      db
-        .prepare(
-          `SELECT slug, title, description, category, tags_json, author_id,
-                  bit_number, image_src, image_alt, pub_date
-           FROM entries
-           WHERE author_id = ? AND type = 'bit' AND draft = 0
-           ORDER BY pub_date DESC, bit_number_int DESC, slug ASC
-           LIMIT ? OFFSET ?`,
-        )
-        .bind(authorId, BITS_PAGE_SIZE, bitOffset),
-    ]);
+    ];
+
+    const essaysIdx = needEssays ? statements.length : -1;
+    if (needEssays) {
+      statements.push(
+        db
+          .prepare(
+            `SELECT slug, title, description, category, tags_json, author_id,
+                    bit_number, image_src, image_alt, pub_date
+             FROM entries
+             WHERE author_id = ? AND type = 'essay' AND draft = 0
+             ORDER BY pub_date DESC, bit_number_int DESC, slug ASC
+             LIMIT ? OFFSET ?`,
+          )
+          .bind(authorId, ESSAYS_PAGE_SIZE, essayOffset),
+      );
+    }
+
+    const bitsIdx = needBits ? statements.length : -1;
+    if (needBits) {
+      statements.push(
+        db
+          .prepare(
+            `SELECT slug, title, description, category, tags_json, author_id,
+                    bit_number, image_src, image_alt, pub_date
+             FROM entries
+             WHERE author_id = ? AND type = 'bit' AND draft = 0
+             ORDER BY pub_date DESC, bit_number_int DESC, slug ASC
+             LIMIT ? OFFSET ?`,
+          )
+          .bind(authorId, BITS_PAGE_SIZE, bitOffset),
+      );
+    }
+
+    const batch = await runBatchedD1(statements);
 
     if (batch) {
       const authorRow = batch[0]?.results?.[0] as unknown as D1AuthorRow | undefined;
       if (authorRow) {
-        const statsRows = (batch[1]?.results ?? []) as unknown as Array<{
+        const statsRows = (batch[2]?.results ?? []) as unknown as Array<{
           type: 'essay' | 'bit';
           count: number;
           latest_pub_date: string | null;
@@ -758,11 +790,17 @@ export async function loadAuthorProfile(
         if (tab === 'bits' && bitPageNum > bitsPage.lastPage) return null;
         if (tab === 'all' && pageNumber > 1) return null;
 
-        const topTopics = ((batch[2]?.results ?? []) as unknown as Array<{ tag_label: string }>).map(
+        const topTopics = ((batch[3]?.results ?? []) as unknown as Array<{ tag_label: string }>).map(
           (r) => r.tag_label,
         );
-        const essays = ((batch[3]?.results ?? []) as unknown as D1EntryRow[]).map(mapEssayRow);
-        const bits = ((batch[4]?.results ?? []) as unknown as D1EntryRow[]).map(mapBitRow);
+        const essays =
+          essaysIdx !== -1
+            ? ((batch[essaysIdx]?.results ?? []) as unknown as D1EntryRow[]).map(mapEssayRow)
+            : [];
+        const bits =
+          bitsIdx !== -1
+            ? ((batch[bitsIdx]?.results ?? []) as unknown as D1EntryRow[]).map(mapBitRow)
+            : [];
 
         return {
           author: {
@@ -775,17 +813,15 @@ export async function loadAuthorProfile(
           bitCount,
           topTopics,
           latestPubDate: latestDates.length > 0 ? new Date(Math.max(...latestDates)) : undefined,
-          essays: tab === 'bits' ? [] : essays,
-          bits: tab === 'essays' ? [] : bits,
+          essays,
+          bits,
           essaysPage,
           bitsPage,
           source: 'd1',
         };
       }
-      // If DB has authors table seeded and this slug wasn't found, check if DB has any authors at all.
-      const anyAuthorCheck = await runBatchedD1([db.prepare(`SELECT COUNT(*) AS count FROM authors`)]);
-      const authorTableCount = Number((anyAuthorCheck?.[0]?.results?.[0] as { count?: number } | undefined)?.count ?? 0);
-      if (authorTableCount > 0) return null;
+      // If authors table is seeded in D1 and this slug wasn't found, return 404 without a 2nd round-trip.
+      if ((batch[1]?.results?.length ?? 0) > 0) return null;
     }
   }
 
@@ -870,9 +906,9 @@ export async function searchD1Content(
       typeFilter === 'all'
         ? db
             .prepare(
-              `SELECT entry_id, type, url, meta, author_name, pub_date, title, description, category, tags,
-                      snippet(search_fts, 11, '', '', '…', 26) AS snippet_text,
-                      bm25(search_fts, 0, 0, 0, 0, 0, 0, 10.0, 4.0, 5.0, 6.0, 5.0, 1.0) AS rank
+              `SELECT entry_id, type, url, meta, author_name, pub_date, title, description, category, tags_json,
+                      snippet(search_fts, 12, '', '', '…', 26) AS snippet_text,
+                      bm25(search_fts, 0, 0, 0, 0, 0, 0, 4.0, 10.0, 4.0, 5.0, 6.0, 5.0, 1.0) AS rank
                FROM search_fts
                WHERE search_fts MATCH ?
                ORDER BY rank ASC, title ASC
@@ -881,9 +917,9 @@ export async function searchD1Content(
             .bind(matchQuery, safeLimit)
         : db
             .prepare(
-              `SELECT entry_id, type, url, meta, author_name, pub_date, title, description, category, tags,
-                      snippet(search_fts, 11, '', '', '…', 26) AS snippet_text,
-                      bm25(search_fts, 0, 0, 0, 0, 0, 0, 10.0, 4.0, 5.0, 6.0, 5.0, 1.0) AS rank
+              `SELECT entry_id, type, url, meta, author_name, pub_date, title, description, category, tags_json,
+                      snippet(search_fts, 12, '', '', '…', 26) AS snippet_text,
+                      bm25(search_fts, 0, 0, 0, 0, 0, 0, 4.0, 10.0, 4.0, 5.0, 6.0, 5.0, 1.0) AS rank
                FROM search_fts
                WHERE search_fts MATCH ? AND type = ?
                ORDER BY rank ASC, title ASC
@@ -919,7 +955,7 @@ export async function searchD1Content(
             title: row.title,
             description: row.description,
             category: row.category,
-            tags: row.tags ? row.tags.split(/\s+/).filter(Boolean) : [],
+            tags: parseJsonArray<string>(row.tags_json),
             meta: row.meta,
             author: row.author_name || undefined,
             pubDate: row.pub_date || undefined,

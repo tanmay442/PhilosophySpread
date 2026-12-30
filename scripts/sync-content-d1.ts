@@ -10,9 +10,9 @@
  *   (search_fts with unicode61 remove_diacritics 2).
  *
  * Usage:
- *   pnpm sync:d1 -- --local
- *   pnpm sync:d1 -- --remote
- *   pnpm sync:d1 -- --local --dry-run
+ *   pnpm sync:d1:local
+ *   pnpm sync:d1:remote
+ *   pnpm sync:d1:local -- --dry-run
  */
 
 import { execFileSync } from 'node:child_process';
@@ -26,9 +26,10 @@ import { extractHeadingsFromMdx, stripMdxToPlainText } from '../src/utils/readin
 
 const D1_DATABASE_ID = '9d7f65b3-d1bf-495c-893f-120545f5da60';
 const MAX_WRITE_ROWS_PER_RUN = 10_000;
-const BATCH_CHUNK_SIZE = 10;
+const MAX_CHUNK_BYTES = 48 * 1024;
+const MAX_ARG_BYTES = 100 * 1024;
 const MAX_EXCERPT_CHARS = 2_400;
-const MAX_FTS_BODY_CHARS = 20_000;
+const MAX_FTS_BODY_CHARS = 16_000;
 
 interface SqlStatement {
   sql: string;
@@ -268,37 +269,60 @@ function buildEntryRecords(): EntryRecord[] {
 const sqlLiteral = (value: string | number | null): string => {
   if (value === null) return 'NULL';
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : 'NULL';
-  return `'${value.replaceAll("'", "''")}'`;
+  return `'${value.replaceAll('\0', '').replaceAll("'", "''")}'`;
 };
 
 const bindSql = (stmt: SqlStatement): string => {
   let idx = 0;
-  return stmt.sql.replace(/\?/g, () => {
+  const bound = stmt.sql.replace(/\?/g, () => {
     if (idx >= stmt.params.length) {
-      throw new Error('SQL parameter count mismatch.');
+      throw new Error('SQL parameter count mismatch (too few parameters).');
     }
     return sqlLiteral(stmt.params[idx++]);
   });
+  if (idx !== stmt.params.length) {
+    throw new Error(`SQL parameter count mismatch (expected ${idx}, got ${stmt.params.length}).`);
+  }
+  return bound;
 };
 
-function runD1Raw(statements: SqlStatement[], local: boolean): unknown[] {
+interface D1RawResponseItem {
+  success?: boolean;
+  error?: string;
+  results?: { rows?: unknown[][] };
+}
+
+function runD1Raw(statements: SqlStatement[], local: boolean): D1RawResponseItem[] {
   const joinedSql = statements.map((stmt) => bindSql(stmt).trim().replace(/;$/, '')).join(';\n');
+  const bodyJson = JSON.stringify({ sql: joinedSql });
+  if (Buffer.byteLength(bodyJson, 'utf-8') > MAX_ARG_BYTES) {
+    throw new Error(
+      `D1 batch payload (${Buffer.byteLength(bodyJson, 'utf-8')} B) exceeds safe CLI argument limit (${MAX_ARG_BYTES} B).`,
+    );
+  }
   const args = ['cf', 'd1', 'raw', D1_DATABASE_ID, '--quiet'];
   if (local) args.push('--local');
-  args.push('--body', JSON.stringify({ sql: joinedSql }));
+  args.push('--body', bodyJson);
 
   const output = execFileSync('npx', args, {
     encoding: 'utf-8',
     maxBuffer: 25 * 1024 * 1024,
   });
-  return JSON.parse(output) as Array<{ results?: { rows?: unknown[][] } }>;
+  const parsed = JSON.parse(output) as D1RawResponseItem[];
+  if (!Array.isArray(parsed)) {
+    throw new Error('Unexpected non-array response from cf d1 raw.');
+  }
+  for (const item of parsed) {
+    if (item.success === false) {
+      throw new Error(`D1 statement failed: ${item.error ?? 'unknown error'}`);
+    }
+  }
+  return parsed;
 }
 
 function fetchExistingHashes(table: 'authors' | 'entries', local: boolean): Map<string, string> {
-  const raw = runD1Raw([{ sql: `SELECT id, content_hash FROM ${table}`, params: [] }], local) as Array<{
-    results?: { rows?: Array<[string, string]> };
-  }>;
-  const rows = raw[0]?.results?.rows ?? [];
+  const raw = runD1Raw([{ sql: `SELECT id, content_hash FROM ${table}`, params: [] }], local);
+  const rows = (raw[0]?.results?.rows ?? []) as Array<[string, string]>;
   const map = new Map<string, string>();
   for (const [id, hash] of rows) {
     map.set(String(id), String(hash));
@@ -306,10 +330,37 @@ function fetchExistingHashes(table: 'authors' | 'entries', local: boolean): Map<
   return map;
 }
 
-function executeInChunks(statements: SqlStatement[], local: boolean): void {
-  for (let i = 0; i < statements.length; i += BATCH_CHUNK_SIZE) {
-    runD1Raw(statements.slice(i, i + BATCH_CHUNK_SIZE), local);
+/**
+ * Execute indivisible per-entry/per-author statement units in UTF-8 byte-budgeted chunks
+ * so a single entry's entries/entry_tags/search_fts mutations are never split across
+ * calls and Linux MAX_ARG_STRLEN (128 KB) is never approached.
+ */
+function executeUnitsInByteChunks(units: SqlStatement[][], local: boolean): void {
+  let currentChunk: SqlStatement[] = [];
+  let currentBytes = 0;
+
+  const flush = () => {
+    if (currentChunk.length === 0) return;
+    runD1Raw(currentChunk, local);
+    currentChunk = [];
+    currentBytes = 0;
+  };
+
+  for (const unit of units) {
+    const unitBytes = Buffer.byteLength(
+      JSON.stringify({ sql: unit.map((stmt) => bindSql(stmt)).join(';\n') }),
+      'utf-8',
+    );
+    if (currentChunk.length > 0 && currentBytes + unitBytes > MAX_CHUNK_BYTES) {
+      flush();
+    }
+    currentChunk.push(...unit);
+    currentBytes += unitBytes;
+    if (currentBytes >= MAX_CHUNK_BYTES) {
+      flush();
+    }
   }
+  flush();
 }
 
 function main(): void {
@@ -325,7 +376,7 @@ function main(): void {
   const existingAuthors = fetchExistingHashes('authors', local);
   const existingEntries = fetchExistingHashes('entries', local);
 
-  const statements: SqlStatement[] = [];
+  const units: SqlStatement[][] = [];
   let estimatedWrites = 0;
 
   // 1. Diff authors
@@ -337,22 +388,24 @@ function main(): void {
     const hash = sha256({ id: author.id, name: author.name, bio: author.bio ?? null, linksJson, index });
 
     if (existingAuthors.get(author.id) !== hash) {
-      statements.push({
-        sql: `INSERT INTO authors (id, name, bio, links_json, sort_order, content_hash)
-              VALUES (?, ?, ?, ?, ?, ?)
-              ON CONFLICT(id) DO UPDATE SET
-                name = excluded.name,
-                bio = excluded.bio,
-                links_json = excluded.links_json,
-                sort_order = excluded.sort_order,
-                content_hash = excluded.content_hash`,
-        params: [author.id, author.name, author.bio ?? null, linksJson, index, hash],
-      });
+      units.push([
+        {
+          sql: `INSERT INTO authors (id, name, bio, links_json, sort_order, content_hash)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                  name = excluded.name,
+                  bio = excluded.bio,
+                  links_json = excluded.links_json,
+                  sort_order = excluded.sort_order,
+                  content_hash = excluded.content_hash`,
+          params: [author.id, author.name, author.bio ?? null, linksJson, index, hash],
+        },
+      ]);
       estimatedWrites += 1;
     }
   });
 
-  // 2. Diff entries + entry_tags + search_fts
+  // 2. Diff entries + entry_tags + search_fts (each entry is one atomic unit)
   const entries = buildEntryRecords();
   const currentEntryIds = new Set<string>();
 
@@ -362,7 +415,8 @@ function main(): void {
       continue;
     }
 
-    statements.push({
+    const unit: SqlStatement[] = [];
+    unit.push({
       sql: `INSERT INTO entries (
               id, type, slug, title, description, category, tags_json, author_id,
               bit_number, bit_number_int, module_number, section, difficulty,
@@ -420,7 +474,7 @@ function main(): void {
     });
     estimatedWrites += 1;
 
-    statements.push({
+    unit.push({
       sql: 'DELETE FROM entry_tags WHERE entry_id = ?',
       params: [entry.id],
     });
@@ -428,7 +482,7 @@ function main(): void {
 
     if (entry.draft === 0 && (entry.type === 'essay' || entry.type === 'bit')) {
       for (const tag of entry.tags) {
-        statements.push({
+        unit.push({
           sql: 'INSERT INTO entry_tags (entry_id, type, tag_slug, tag_label) VALUES (?, ?, ?, ?)',
           params: [entry.id, entry.type, slugifyTag(tag), tag],
         });
@@ -436,25 +490,26 @@ function main(): void {
       }
     }
 
-    statements.push({
+    unit.push({
       sql: 'DELETE FROM search_fts WHERE entry_id = ?',
       params: [entry.id],
     });
     estimatedWrites += 1;
 
     if (entry.draft === 0) {
-      statements.push({
+      unit.push({
         sql: `INSERT INTO search_fts (
-                entry_id, type, url, meta, author_name, pub_date,
-                title, description, category, tags, headings, body_text
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                entry_id, type, url, meta, pub_date, tags_json,
+                author_name, title, description, category, tags, headings, body_text
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           entry.id,
           entry.type,
           entry.url,
           entry.meta,
-          entry.authorName,
           entry.pubDate ?? '',
+          JSON.stringify(entry.tags),
+          entry.authorName,
           entry.title,
           entry.description,
           entry.category,
@@ -465,21 +520,25 @@ function main(): void {
       });
       estimatedWrites += 1;
     }
+
+    units.push(unit);
   }
 
-  // 3. Delete removed entries and removed authors
+  // 3. Delete removed entries and removed authors (indivisible units)
   for (const oldId of existingEntries.keys()) {
     if (!currentEntryIds.has(oldId)) {
-      statements.push({ sql: 'DELETE FROM search_fts WHERE entry_id = ?', params: [oldId] });
-      statements.push({ sql: 'DELETE FROM entry_tags WHERE entry_id = ?', params: [oldId] });
-      statements.push({ sql: 'DELETE FROM entries WHERE id = ?', params: [oldId] });
+      units.push([
+        { sql: 'DELETE FROM search_fts WHERE entry_id = ?', params: [oldId] },
+        { sql: 'DELETE FROM entry_tags WHERE entry_id = ?', params: [oldId] },
+        { sql: 'DELETE FROM entries WHERE id = ?', params: [oldId] },
+      ]);
       estimatedWrites += 3;
     }
   }
 
   for (const oldAuthorId of existingAuthors.keys()) {
     if (!currentAuthorIds.has(oldAuthorId)) {
-      statements.push({ sql: 'DELETE FROM authors WHERE id = ?', params: [oldAuthorId] });
+      units.push([{ sql: 'DELETE FROM authors WHERE id = ?', params: [oldAuthorId] }]);
       estimatedWrites += 1;
     }
   }
@@ -490,22 +549,23 @@ function main(): void {
     );
   }
 
+  const totalStatements = units.reduce((sum, u) => sum + u.length, 0);
   const targetLabel = local ? 'local' : 'remote';
-  if (statements.length === 0) {
+  if (totalStatements === 0) {
     console.log(`D1 sync (${targetLabel}): already up to date (0 writes).`);
     return;
   }
 
   if (dryRun) {
     console.log(
-      `[dry-run] D1 sync (${targetLabel}): would execute ${statements.length} statements (~${estimatedWrites} writes).`,
+      `[dry-run] D1 sync (${targetLabel}): would execute ${totalStatements} statements across ${units.length} units (~${estimatedWrites} writes).`,
     );
     return;
   }
 
-  executeInChunks(statements, local);
+  executeUnitsInByteChunks(units, local);
   console.log(
-    `D1 sync (${targetLabel}) complete: executed ${statements.length} statements (~${estimatedWrites} writes across ${entries.length} entries, ${AUTHORS.length} authors).`,
+    `D1 sync (${targetLabel}) complete: executed ${totalStatements} statements across ${units.length} units (~${estimatedWrites} writes across ${entries.length} entries, ${AUTHORS.length} authors).`,
   );
 }
 

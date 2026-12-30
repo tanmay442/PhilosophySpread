@@ -91,13 +91,14 @@ test('essays maintain valid authors, tags, and R2 media manifest assets', () => 
 
   const validTagSet = new Set<string>(CONTENT_TAGS);
   const manifest = JSON.parse(readFileSync(MEDIA_MANIFEST_PATH, 'utf-8')) as {
-    items: Record<string, { editorial?: { key: string } }>;
+    items: Record<
+      string,
+      {
+        editorial?: { key: string; optimized?: boolean };
+        social?: { key: string; optimized?: boolean };
+      }
+    >;
   };
-  const editorialStems = new Set(
-    Object.entries(manifest.items)
-      .filter(([, value]) => Boolean(value.editorial?.key))
-      .map(([stem]) => stem),
-  );
 
   for (const essay of essays) {
     const author = String(essay.frontmatter.author ?? '');
@@ -105,10 +106,20 @@ test('essays maintain valid authors, tags, and R2 media manifest assets', () => 
     assertValidTags(essay, 'Essay', validTagSet);
 
     const imageSrc = String(essay.frontmatter.imageSrc ?? '');
+    assert.equal(
+      /^https?:\/\//i.test(imageSrc),
+      false,
+      `Essay "${essay.id}" imageSrc "${imageSrc}" must not be an external URL — optimize and upload via \`pnpm sync:media\`.`,
+    );
     const stem = extractImageStem(imageSrc);
+    const entry = manifest.items[stem];
     assert.ok(
-      editorialStems.has(stem),
-      `Essay "${essay.id}" imageSrc "${imageSrc}" does not match any editorial entry in src/constants/media-manifest.json`,
+      entry?.editorial?.key && entry.editorial.optimized === true,
+      `Essay "${essay.id}" imageSrc "${imageSrc}" is missing an optimized editorial entry in src/constants/media-manifest.json`,
+    );
+    assert.ok(
+      entry?.social?.key && entry.social.optimized === true,
+      `Essay "${essay.id}" imageSrc "${imageSrc}" is missing an optimized social entry in src/constants/media-manifest.json`,
     );
   }
 });

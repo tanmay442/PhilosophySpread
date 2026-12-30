@@ -1,0 +1,38 @@
+# Philosophy Spread Documentation
+
+Use this documentation to publish content, manage Cloudflare resources, and navigate the repository architecture.
+
+## Guides
+
+| Guide | What you can do |
+| --- | --- |
+| [Publishing Content](./publishing-content.md) | Add a new Essay, Idea-Bit, Logic Module, Author, or optimized cover image. |
+| [Cloudflare Operations](./cloudflare-operations.md) | Run `cf` CLI commands, apply D1 migrations, sync content, manage R2 media, and configure free-tier guardrails and CI secrets. |
+
+## Architecture Overview
+
+Philosophy Spread uses a **hybrid Git/MDX + Cloudflare D1 & R2** architecture:
+
+| Layer | Source of Truth | How it is served |
+| --- | --- | --- |
+| Articles (`/essays/[slug]/`, `/bits/[slug]/`, `/logic-modules/[slug]/`) | Git MDX files under `src/content/` | Prerendered static HTML on Cloudflare Workers Assets |
+| Archives, Tags, Contributors (`/essays/`, `/bits/`, `/authors/`) | Cloudflare D1 (`philosophy-spread-db`) synced from Git | SSR cached at Cloudflare Edge (`caches.default` + `Cache-Control`) |
+| Full-Text Search (`/api/search/`) | Cloudflare D1 SQLite FTS5 (`search_fts`) | Rate-limited, edge-cached JSON API |
+| Editorial & Social Images | Cloudflare R2 (`philosophy-spread-media`) | Optimized AVIF/MozJPEG via `https://media.philosophyspread.live` (30-day edge TTL, 1-year browser TTL) |
+| Feeds (`/rss.xml`, `/llms.txt`, `/sitemap.xml`) | Git MDX collections | Prerendered static feeds (RSS and `llms.txt` capped at latest 50 items) |
+
+## Repository Map
+
+- `src/content/{essays,bits,logic-modules}/` — Canonical MDX content files.
+- `src/constants/authors.ts` — Author registry (`AUTHORS`).
+- `src/constants/content-tags.ts` — Approved philosophy tag taxonomy.
+- `src/constants/media-manifest.json` — Verified manifest of optimized R2 images.
+- `cloudflare.config.ts` — Cloudflare `cf` 1.x Worker config, bindings (`DB`, `MEDIA`, `ASSETS`), and Clerk key selection. **Do not create `wrangler.jsonc` or `wrangler.toml`.**
+- `migrations/` — Ordered D1 SQL schema migrations.
+- `scripts/sync-media-r2.ts` — Sharp image optimizer and R2 uploader.
+- `scripts/sync-content-d1.ts` — Incremental SHA-256 hash-diffed Git-to-D1 sync script.
+- `src/utils/d1-content.ts` — Batched D1 queries with local fallback.
+- `src/utils/cf-budget.ts` — Free-tier D1 row-read circuit breaker and search rate limiter.
+- `src/utils/edge-cache.ts` — Normalized `caches.default` wrapper.
+- `.github/workflows/build-fallow.yml` — Build, typecheck, test, and Fallow dead-code CI.
+- `.github/workflows/sync-cloudflare-content.yml` — Automatic D1 migration and sync on push to `master`.

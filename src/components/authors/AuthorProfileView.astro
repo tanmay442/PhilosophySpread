@@ -38,7 +38,7 @@ const canonicalPath =
   tab === 'all'
     ? profilePath
     : activePage && activePage.currentPage > 1
-      ? `${profilePath}page/${activePage.currentPage}/`
+      ? `${profilePath}page/${activePage.currentPage}/?tab=${tab}`
       : profilePath;
 
 const profileStructuredData = {
@@ -154,6 +154,18 @@ const tabClass = (isActive: boolean): string =>
       {totalWorks === 0 && (
         <p class="border-t-2 border-secondary pt-8 font-body text-on-surface-variant">
           No published essays or Idea-Bits yet.
+        </p>
+      )}
+
+      {totalWorks > 0 && tab === 'essays' && essays.length === 0 && (
+        <p class="border-t-2 border-secondary pt-8 font-body text-on-surface-variant">
+          No published essays yet.
+        </p>
+      )}
+
+      {totalWorks > 0 && tab === 'bits' && bits.length === 0 && (
+        <p class="border-t-2 border-secondary pt-8 font-body text-on-surface-variant">
+          No published Idea-Bits yet.
         </p>
       )}
 

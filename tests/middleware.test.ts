@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isPublicEdgeCachedRoute, shouldSkipClerkMiddleware } from '../src/utils/middleware.ts';
+import {
+  isAuthorProfileRoute,
+  isPublicEdgeCachedRoute,
+  shouldSkipClerkMiddleware,
+} from '../src/utils/middleware.ts';
 
 test('static, feed, and generated image routes bypass Clerk middleware', () => {
   assert.equal(shouldSkipClerkMiddleware('/_astro/app.hash.js'), true);
@@ -32,11 +36,21 @@ test('isPublicEdgeCachedRoute matches SSR archive, tag, and author routes only',
   assert.equal(isPublicEdgeCachedRoute('/authors/tanmay-goel/'), true);
   assert.equal(isPublicEdgeCachedRoute('/authors/tanmay-goel/page/2/'), true);
 
-  // Prerendered article pages, homepage, and API routes must not match SSR HTML cache rule
+  // Leading-zero pages, prerendered article pages, homepage, and API routes must not match
+  assert.equal(isPublicEdgeCachedRoute('/essays/page/01/'), false);
+  assert.equal(isPublicEdgeCachedRoute('/bits/page/0/'), false);
+  assert.equal(isPublicEdgeCachedRoute('/authors/tanmay-goel/page/02/'), false);
   assert.equal(isPublicEdgeCachedRoute('/'), false);
   assert.equal(isPublicEdgeCachedRoute('/essays/consciousness/'), false);
   assert.equal(isPublicEdgeCachedRoute('/bits/trolley-problem/'), false);
   assert.equal(isPublicEdgeCachedRoute('/logic-modules/'), false);
   assert.equal(isPublicEdgeCachedRoute('/api/search'), false);
   assert.equal(isPublicEdgeCachedRoute('/api/search/'), false);
+});
+
+test('isAuthorProfileRoute matches author profile routes only', () => {
+  assert.equal(isAuthorProfileRoute('/authors/tanmay-goel/'), true);
+  assert.equal(isAuthorProfileRoute('/authors/tanmay-goel/page/2/'), true);
+  assert.equal(isAuthorProfileRoute('/authors/'), false);
+  assert.equal(isAuthorProfileRoute('/essays/'), false);
 });

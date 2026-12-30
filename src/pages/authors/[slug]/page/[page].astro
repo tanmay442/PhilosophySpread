@@ -7,7 +7,7 @@ import { BudgetExceededError, loadAuthorProfile, type AuthorTab } from '../../..
 
 const slug = Astro.params.slug ?? '';
 const pageParam = Astro.params.page ?? '1';
-if (!/^[a-z0-9-]+$/.test(slug) || !/^\d+$/.test(pageParam)) {
+if (!/^[a-z0-9-]+$/.test(slug) || !/^[1-9]\d*$/.test(pageParam)) {
   return Astro.rewrite('/404/');
 }
 

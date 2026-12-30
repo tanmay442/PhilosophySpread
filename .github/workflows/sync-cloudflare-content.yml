@@ -7,6 +7,9 @@ on:
     paths:
       - 'src/content/**'
       - 'src/constants/authors.ts'
+      - 'src/constants/logic-modules.ts'
+      - 'src/utils/facets.ts'
+      - 'src/utils/reading.ts'
       - 'migrations/**'
       - 'scripts/sync-content-d1.ts'
   workflow_dispatch:

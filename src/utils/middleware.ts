@@ -11,7 +11,9 @@ const SKIP_EXACT = new Set([
 const SKIP_EXTENSION = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|css|js|map|woff2?|ttf|eot|mp4|webm|mp3|wav)$/i;
 
 const PUBLIC_EDGE_CACHE_ROUTE_RE =
-  /^\/(?:essays|bits)\/(?:page\/\d+\/|tag\/[a-z0-9-]+\/(?:page\/\d+\/)?)?$|^\/authors\/(?:[a-z0-9-]+\/(?:page\/\d+\/)?)?$/;
+  /^\/(?:essays|bits)\/(?:page\/[1-9]\d*\/|tag\/[a-z0-9-]+\/(?:page\/[1-9]\d*\/)?)?$|^\/authors\/(?:[a-z0-9-]+\/(?:page\/[1-9]\d*\/)?)?$/;
+
+const AUTHOR_PROFILE_ROUTE_RE = /^\/authors\/[a-z0-9-]+\/(?:page\/[1-9]\d*\/)?$/;
 
 export const shouldSkipClerkMiddleware = (pathname: string): boolean => {
   if (SKIP_EXACT.has(pathname)) {
@@ -25,3 +27,6 @@ export const shouldSkipClerkMiddleware = (pathname: string): boolean => {
 
 export const isPublicEdgeCachedRoute = (pathname: string): boolean =>
   PUBLIC_EDGE_CACHE_ROUTE_RE.test(pathname);
+
+export const isAuthorProfileRoute = (pathname: string): boolean =>
+  AUTHOR_PROFILE_ROUTE_RE.test(pathname);

@@ -26,6 +26,7 @@ interface ManifestAsset {
   width: number;
   height: number;
   format: string;
+  optimized?: boolean;
 }
 
 interface ManifestStem {
@@ -45,23 +46,30 @@ const toResolvedImage = (asset: ManifestAsset): ResolvedMediaImage => ({
 });
 
 export function resolveEditorialImage(src: string): ResolvedMediaImage | undefined {
-  if (src.startsWith('http://') || src.startsWith('https://')) {
+  if (/^https?:\/\//i.test(src)) {
     return undefined;
   }
   const stem = extractImageStem(src);
   const entry = stem ? MANIFEST_ITEMS[stem]?.editorial : undefined;
-  return entry ? toResolvedImage(entry) : undefined;
+  return entry && entry.optimized === true ? toResolvedImage(entry) : undefined;
 }
 
 export function resolveSocialImage(src: string): ResolvedMediaImage | undefined {
+  if (/^https?:\/\//i.test(src)) {
+    return undefined;
+  }
   const stem = extractImageStem(src);
   if (!stem) return undefined;
   const item = MANIFEST_ITEMS[stem];
   if (!item) return undefined;
-  if (item.social && SOCIAL_SAFE_FORMATS.has(item.social.format)) {
+  if (item.social && item.social.optimized === true && SOCIAL_SAFE_FORMATS.has(item.social.format)) {
     return toResolvedImage(item.social);
   }
-  if (item.editorial && SOCIAL_SAFE_FORMATS.has(item.editorial.format)) {
+  if (
+    item.editorial &&
+    item.editorial.optimized === true &&
+    SOCIAL_SAFE_FORMATS.has(item.editorial.format)
+  ) {
     return toResolvedImage(item.editorial);
   }
   return undefined;

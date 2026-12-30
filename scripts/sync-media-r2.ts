@@ -213,15 +213,32 @@ function uploadObject(key: string, filePath: string, mime: string, local: boolea
   execFileSync('npx', args, { stdio: 'inherit' });
 }
 
+interface PendingUpload {
+  kind: 'editorial' | 'social';
+  stem: string;
+  key: string;
+  mime: string;
+  ext: string;
+  width: number;
+  height: number;
+  origBytes: number;
+  optimizedBytes: number;
+  outFile: string;
+}
+
+const VALID_STEM_RE = /^[a-z0-9-]+$/;
+
 async function main(): Promise<void> {
   const { sourceDir, local, dryRun, force } = parseCliArgs(process.argv.slice(2));
   const manifest = loadExistingManifest();
   const tempDir = mkdtempSync(path.join(os.tmpdir(), 'ps-r2-opt-'));
 
-  let uploaded = 0;
   let skipped = 0;
+  const pendingUploads: PendingUpload[] = [];
 
   try {
+    // Pass 1: Optimize and validate ALL files (stem format, per-file size caps, and 8 GB total ceiling)
+    // before uploading anything to R2 so failures never leave partial/orphaned objects.
     for (const kind of ['editorial', 'social'] as const) {
       const kindDir = path.join(sourceDir, kind);
       if (!existsSync(kindDir)) continue;
@@ -230,11 +247,17 @@ async function main(): Promise<void> {
         const rawExt = path.extname(file).toLowerCase();
         if (!ALLOWED_INPUT_EXTS.has(rawExt)) continue;
 
+        const stem = path.basename(file, rawExt).trim().toLowerCase();
+        if (!VALID_STEM_RE.test(stem)) {
+          throw new Error(
+            `Invalid media filename "${file}": stem "${stem}" must match /^[a-z0-9-]+$/.`,
+          );
+        }
+
         const fullPath = path.join(kindDir, file);
         const origBytes = readFileSync(fullPath).length;
         const optimized = await optimizeImage(fullPath, kind);
         const sha256 = createHash('sha256').update(optimized.buffer).digest('hex');
-        const stem = path.basename(file, rawExt).trim().toLowerCase();
         const key = `${kind}/${stem}${optimized.ext}`;
 
         const existing = manifest.items[stem]?.[kind];
@@ -256,30 +279,48 @@ async function main(): Promise<void> {
           },
         };
 
-        const totalBytes = Object.values(manifest.items).reduce(
-          (sum, entry) => sum + (entry.editorial?.bytes ?? 0) + (entry.social?.bytes ?? 0),
-          0,
-        );
-        if (totalBytes > MAX_TOTAL_BUCKET_BYTES) {
-          throw new Error(
-            `Free-tier guard: total R2 manifest size (${totalBytes} bytes) exceeds 8 GB safety cap.`,
-          );
-        }
-
-        const savingsPct = origBytes > 0 ? Math.round((1 - optimized.buffer.length / origBytes) * 100) : 0;
-        if (dryRun) {
-          console.log(
-            `[dry-run] Would upload optimized ${key} (${optimized.width}x${optimized.height}, ${origBytes} B -> ${optimized.buffer.length} B, ${savingsPct}% saved)`,
-          );
-        } else {
-          const outFile = path.join(tempDir, `${kind}-${stem}${optimized.ext}`);
+        const outFile = path.join(tempDir, `${kind}-${stem}${optimized.ext}`);
+        if (!dryRun) {
           writeFileSync(outFile, optimized.buffer);
-          console.log(
-            `Uploading optimized ${key} (${optimized.width}x${optimized.height}, ${origBytes} B -> ${optimized.buffer.length} B, ${savingsPct}% saved)...`,
-          );
-          uploadObject(key, outFile, optimized.mime, local);
         }
-        uploaded++;
+        pendingUploads.push({
+          kind,
+          stem,
+          key,
+          mime: optimized.mime,
+          ext: optimized.ext,
+          width: optimized.width,
+          height: optimized.height,
+          origBytes,
+          optimizedBytes: optimized.buffer.length,
+          outFile,
+        });
+      }
+    }
+
+    const totalBytes = Object.values(manifest.items).reduce(
+      (sum, entry) => sum + (entry.editorial?.bytes ?? 0) + (entry.social?.bytes ?? 0),
+      0,
+    );
+    if (totalBytes > MAX_TOTAL_BUCKET_BYTES) {
+      throw new Error(
+        `Free-tier guard: total R2 manifest size (${totalBytes} bytes) exceeds 8 GB safety cap.`,
+      );
+    }
+
+    // Pass 2: Upload validated & optimized assets to R2.
+    for (const item of pendingUploads) {
+      const savingsPct =
+        item.origBytes > 0 ? Math.round((1 - item.optimizedBytes / item.origBytes) * 100) : 0;
+      if (dryRun) {
+        console.log(
+          `[dry-run] Would upload optimized ${item.key} (${item.width}x${item.height}, ${item.origBytes} B -> ${item.optimizedBytes} B, ${savingsPct}% saved)`,
+        );
+      } else {
+        console.log(
+          `Uploading optimized ${item.key} (${item.width}x${item.height}, ${item.origBytes} B -> ${item.optimizedBytes} B, ${savingsPct}% saved)...`,
+        );
+        uploadObject(item.key, item.outFile, item.mime, local);
       }
     }
   } finally {
@@ -301,7 +342,7 @@ async function main(): Promise<void> {
     0,
   );
   console.log(
-    `R2 optimized media sync complete: ${uploaded} uploaded, ${skipped} unchanged, ${Object.keys(manifest.items).length} stems (${(totalBytes / 1024).toFixed(1)} KB total).`,
+    `R2 optimized media sync complete: ${pendingUploads.length} uploaded, ${skipped} unchanged, ${Object.keys(manifest.items).length} stems (${(totalBytes / 1024).toFixed(1)} KB total).`,
   );
 }
 

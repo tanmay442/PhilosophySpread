@@ -62,6 +62,16 @@ test('search rate limiter enforces per-IP requests per minute and resets after w
   assert.equal(guard.checkSearchRateLimit('1.2.3.4', env, t0 + 61_000).allowed, true);
 });
 
+test('search rate limiter bounds tracked IPs cleanly under high active cardinality', () => {
+  const guard = createBudgetGuard();
+  const env = { SEARCH_RATE_LIMIT_PER_MIN: '5' };
+  const t0 = Date.parse('2026-06-01T12:00:00Z');
+
+  for (let i = 0; i < 2_500; i++) {
+    assert.equal(guard.checkSearchRateLimit(`10.0.${Math.floor(i / 256)}.${i % 256}`, env, t0).allowed, true);
+  }
+});
+
 test('createBudgetBlockedResponse returns proper no-store headers for JSON and plain text', async () => {
   const jsonRes = createBudgetBlockedResponse(
     { allowed: false, status: 429, reason: 'Slow down', retryAfterSeconds: 30 },

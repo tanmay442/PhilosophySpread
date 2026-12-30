@@ -1,12 +1,13 @@
 /**
  * Cloudflare Cache API (caches.default) helper for D1-backed SSR routes & APIs.
  *
- * - Normalizes URLs (drops tracking parameters, sorts query keys) to maximize cache hits.
- * - Never caches responses that contain Set-Cookie or non-200 status codes.
+ * - Normalizes URLs (drops tracking/unknown parameters, deduplicates keys, sorts query keys)
+ *   to maximize cache hits and prevent trivial cache-busting attacks.
+ * - Never caches responses that contain Set-Cookie, private/no-store Cache-Control, or non-200 status.
  * - Writes to cache asynchronously via cfContext.waitUntil() so TTFB stays minimal.
  */
 
-const TRACKING_PARAM_PREFIXES = ['utm_', 'fbclid', 'gclid', 'ref', 'mc_'];
+const PRIVATE_OR_NO_STORE_RE = /\b(?:private|no-store)\b/i;
 
 export interface EdgeCacheOptions {
   /** Browser max-age in seconds */
@@ -17,28 +18,31 @@ export interface EdgeCacheOptions {
   staleWhileRevalidate: number;
   /** Query parameters that affect response output (all others stripped from cache key) */
   varyQueryParams?: readonly string[];
+  /** Optional canonicalizer per varied query param; return null to omit from key */
+  normalizeParam?: (key: string, value: string) => string | null;
 }
 
 export function buildNormalizedCacheUrl(
   rawUrl: URL,
   varyQueryParams: readonly string[] = [],
+  normalizeParam?: (key: string, value: string) => string | null,
 ): string {
   const normalized = new URL(rawUrl.pathname, rawUrl.origin);
   if (varyQueryParams.length > 0) {
-    const allowed = new Set(varyQueryParams);
-    const pairs: Array<[string, string]> = [];
-    for (const [key, value] of rawUrl.searchParams.entries()) {
-      const lowerKey = key.toLowerCase();
-      if (TRACKING_PARAM_PREFIXES.some((prefix) => lowerKey.startsWith(prefix))) continue;
-      if (!allowed.has(key)) continue;
-      const trimmed = value.trim();
-      if (trimmed) {
-        pairs.push([key, key === 'q' ? trimmed.toLowerCase().replace(/\s+/g, ' ') : trimmed]);
+    const sortedKeys = [...new Set(varyQueryParams)].sort((a, b) => a.localeCompare(b));
+    for (const key of sortedKeys) {
+      const rawValue = rawUrl.searchParams.get(key);
+      if (rawValue === null) continue;
+      const trimmed = rawValue.trim();
+      if (!trimmed) continue;
+      const canonical = normalizeParam
+        ? normalizeParam(key, trimmed)
+        : key === 'q'
+          ? trimmed.toLowerCase().replace(/\s+/g, ' ')
+          : trimmed;
+      if (canonical !== null && canonical !== '') {
+        normalized.searchParams.set(key, canonical);
       }
-    }
-    pairs.sort(([a], [b]) => a.localeCompare(b));
-    for (const [key, value] of pairs) {
-      normalized.searchParams.append(key, value);
     }
   }
   return normalized.toString();
@@ -46,6 +50,14 @@ export function buildNormalizedCacheUrl(
 
 export function buildCacheControlHeader(options: EdgeCacheOptions): string {
   return `public, max-age=${options.maxAge}, s-maxage=${options.sMaxAge}, stale-while-revalidate=${options.staleWhileRevalidate}`;
+}
+
+export function isResponseCacheable(response: Response): boolean {
+  if (response.status !== 200) return false;
+  if (response.headers.has('set-cookie')) return false;
+  const cc = response.headers.get('cache-control');
+  if (cc && PRIVATE_OR_NO_STORE_RE.test(cc)) return false;
+  return true;
 }
 
 const getDefaultCache = (): Cache | null => {
@@ -59,16 +71,23 @@ const getDefaultCache = (): Cache | null => {
 
 export async function matchEdgeCache(
   url: URL,
-  varyQueryParams: readonly string[] = [],
+  options: Pick<EdgeCacheOptions, 'varyQueryParams' | 'normalizeParam'> = {},
 ): Promise<Response | undefined> {
   const cache = getDefaultCache();
   if (!cache) return undefined;
-  const cacheKey = new Request(buildNormalizedCacheUrl(url, varyQueryParams), { method: 'GET' });
-  const hit = await cache.match(cacheKey);
-  if (!hit) return undefined;
-  const cloned = new Response(hit.body, hit);
-  cloned.headers.set('X-Edge-Cache', 'HIT');
-  return cloned;
+  try {
+    const cacheKey = new Request(
+      buildNormalizedCacheUrl(url, options.varyQueryParams, options.normalizeParam),
+      { method: 'GET' },
+    );
+    const hit = await cache.match(cacheKey);
+    if (!hit) return undefined;
+    const cloned = new Response(hit.body, hit);
+    cloned.headers.set('X-Edge-Cache', 'HIT');
+    return cloned;
+  } catch {
+    return undefined;
+  }
 }
 
 export function getWaitUntil(
@@ -90,18 +109,20 @@ export function storeEdgeCache(
   options: EdgeCacheOptions,
   waitUntil?: (promise: Promise<unknown>) => void,
 ): void {
-  if (response.status !== 200 || response.headers.has('set-cookie')) {
+  if (!isResponseCacheable(response)) {
     return;
   }
+  response.headers.set('X-Edge-Cache', 'MISS');
+
   const cache = getDefaultCache();
   if (!cache) return;
 
-  const cacheKey = new Request(buildNormalizedCacheUrl(url, options.varyQueryParams), {
-    method: 'GET',
-  });
+  const cacheKey = new Request(
+    buildNormalizedCacheUrl(url, options.varyQueryParams, options.normalizeParam),
+    { method: 'GET' },
+  );
   const toStore = response.clone();
   toStore.headers.set('Cache-Control', buildCacheControlHeader(options));
-  toStore.headers.set('X-Edge-Cache', 'MISS');
 
   const putPromise = cache.put(cacheKey, toStore).catch(() => {});
   if (waitUntil) {
