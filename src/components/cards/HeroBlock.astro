@@ -32,7 +32,7 @@ const {
 } = props;
 const Wrapper = href ? 'a' : 'div';
 
-const blockClass = `block flex-1 px-5 py-4 sm:px-6 sm:py-5 md:p-8 border-b-2 last:border-b-0 border-secondary transition-all duration-300 group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${href ? 'cursor-pointer' : ''} ${bgClass} ${hoverBgClass} ${hoverTextClass} ${className ?? ''}`.trim();
+const blockClass = `flex flex-col justify-center flex-1 px-5 py-4 sm:px-6 sm:py-5 md:block md:p-8 border-b-2 last:border-b-0 border-secondary transition-all duration-300 group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${href ? 'cursor-pointer' : ''} ${bgClass} ${hoverBgClass} ${hoverTextClass} ${className ?? ''}`.trim();
 // Orange hero panels need secondary ink for readable small labels.
 const tagColorClass = bgClass.includes('bg-tertiary') ? 'text-secondary' : 'text-primary';
 const tagClass = `block ${tagColorClass} ${hoverTextClass ? 'group-hover:text-on-primary transition-colors' : ''}`;
