@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildFts5MatchQuery, buildTypedFts5MatchQuery } from '../src/utils/fts-query.ts';
 
-test('buildFts5MatchQuery quotes and prefixes safe tokens', () => {
+const CONTENT_COLS = '{author_name title description category tags headings body_text}';
+
+test('buildFts5MatchQuery quotes, prefixes, and scopes tokens to content columns', () => {
   const result = buildFts5MatchQuery('Logical Fallacies');
-  assert.equal(result.matchQuery, '"logical"* "fallacies"*');
+  assert.equal(result.matchQuery, `${CONTENT_COLS} : ("logical"* "fallacies"*)`);
   assert.deepEqual(result.tokens, ['logical', 'fallacies']);
   assert.equal(result.tooShort, false);
 });
@@ -14,7 +16,7 @@ test('buildFts5MatchQuery folds diacritics and strips FTS5 operators/punctuation
   assert.deepEqual(result.tokens, ['godel', 'not', 'incompleteness', 'or', 'near', '2', 'title']);
   assert.equal(
     result.matchQuery,
-    '"godel"* "not"* "incompleteness"* "or"* "near"* "2"* "title"*',
+    `${CONTENT_COLS} : ("godel"* "not"* "incompleteness"* "or"* "near"* "2"* "title"*)`,
   );
   assert.equal(result.tooShort, false);
 });
@@ -34,10 +36,11 @@ test('buildFts5MatchQuery rejects blank, symbol-only, and 1-char queries to avoi
 });
 
 test('buildTypedFts5MatchQuery intersects with indexed type_token column', () => {
-  assert.equal(buildTypedFts5MatchQuery('"logic"*', 'essay'), 'type_token : "essay" AND ("logic"*)');
-  assert.equal(buildTypedFts5MatchQuery('"logic"*', 'bit'), 'type_token : "bit" AND ("logic"*)');
+  const base = buildFts5MatchQuery('logic').matchQuery;
+  assert.equal(buildTypedFts5MatchQuery(base, 'essay'), `type_token : "essay" AND (${base})`);
+  assert.equal(buildTypedFts5MatchQuery(base, 'bit'), `type_token : "bit" AND (${base})`);
   assert.equal(
-    buildTypedFts5MatchQuery('"logic"*', 'logic-module'),
-    'type_token : "logic_module" AND ("logic"*)',
+    buildTypedFts5MatchQuery(base, 'logic-module'),
+    `type_token : "logic_module" AND (${base})`,
   );
 });

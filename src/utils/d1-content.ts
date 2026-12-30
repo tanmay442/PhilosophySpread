@@ -26,6 +26,8 @@ import {
 
 const EXPECTED_CONTENT_VERSION =
   typeof __EXPECTED_CONTENT_VERSION__ === 'string' ? __EXPECTED_CONTENT_VERSION__ : 'dev';
+const BUILD_VERSION =
+  typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev';
 
 const VALID_TAG_SLUGS = new Set<string>(CONTENT_TAGS.map((tag) => slugifyTag(tag)));
 const UNLOCKED_RECHECK_MS = 30_000;
@@ -311,7 +313,7 @@ async function runBatchedD1(
       throw new BudgetExceededError(isolateBudgetGuard.checkD1Budget(workerEnv));
     }
     const msg = error instanceof Error ? error.message : String(error ?? '');
-    if (/no such (?:table|column)/i.test(msg)) {
+    if (/no such (?:table|column)|wrong number of arguments/i.test(msg)) {
       return null;
     }
     throw error;
@@ -328,17 +330,18 @@ async function runBatchedD1(
  */
 export async function resolveCacheVersion(): Promise<{ version: string; locked: boolean }> {
   const now = Date.now();
+  const formatKey = (contentVersion: string) => `${BUILD_VERSION}-${contentVersion}`;
   if (versionState?.locked) {
-    return { version: versionState.version, locked: true };
+    return { version: formatKey(versionState.version), locked: true };
   }
   if (versionState && now < versionState.expiresAtMs) {
-    return { version: versionState.version, locked: false };
+    return { version: formatKey(versionState.version), locked: false };
   }
 
   const workerEnv = getWorkerEnv();
   const db = workerEnv?.DB;
   if (!db) {
-    return { version: EXPECTED_CONTENT_VERSION, locked: false };
+    return { version: formatKey(EXPECTED_CONTENT_VERSION), locked: false };
   }
 
   try {
@@ -352,19 +355,22 @@ export async function resolveCacheVersion(): Promise<{ version: string; locked: 
         archiveMetaCache.clear();
       }
       versionState = { version: d1Version, locked: true, expiresAtMs: Number.POSITIVE_INFINITY };
-      return { version: d1Version, locked: true };
+      return { version: formatKey(d1Version), locked: true };
     }
     const fallbackVersion = d1Version ?? EXPECTED_CONTENT_VERSION;
     if (versionState?.version !== fallbackVersion) {
       archiveMetaCache.clear();
     }
     versionState = { version: fallbackVersion, locked: false, expiresAtMs: now + UNLOCKED_RECHECK_MS };
-    return { version: fallbackVersion, locked: false };
+    return { version: formatKey(fallbackVersion), locked: false };
   } catch (error) {
     if (error instanceof BudgetExceededError) {
-      return { version: versionState?.version ?? EXPECTED_CONTENT_VERSION, locked: false };
+      return {
+        version: formatKey(versionState?.version ?? EXPECTED_CONTENT_VERSION),
+        locked: false,
+      };
     }
-    return { version: EXPECTED_CONTENT_VERSION, locked: false };
+    return { version: formatKey(EXPECTED_CONTENT_VERSION), locked: false };
   }
 }
 

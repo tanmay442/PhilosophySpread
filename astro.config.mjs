@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
@@ -6,6 +7,23 @@ import cloudflare from '@astrojs/cloudflare';
 import { computeContentVersion } from './scripts/compute-content-version.ts';
 
 const expectedContentVersion = computeContentVersion();
+
+function resolveBuildVersion() {
+  const envSha =
+    process.env.WORKERS_CI_COMMIT_SHA ??
+    process.env.CF_PAGES_COMMIT_SHA ??
+    process.env.GITHUB_SHA;
+  if (envSha && /^[a-f0-9]{7,}$/i.test(envSha.trim())) {
+    return envSha.trim().slice(0, 12);
+  }
+  try {
+    return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf-8' }).trim();
+  } catch {
+    return Date.now().toString(36);
+  }
+}
+
+const buildVersion = resolveBuildVersion();
 
 export default defineConfig({
   site: 'https://philosophyspread.live',
@@ -41,6 +59,7 @@ export default defineConfig({
   vite: {
     define: {
       __EXPECTED_CONTENT_VERSION__: JSON.stringify(expectedContentVersion),
+      __BUILD_VERSION__: JSON.stringify(buildVersion),
     },
     plugins: [tailwindcss()],
   },

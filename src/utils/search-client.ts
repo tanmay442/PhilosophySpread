@@ -20,7 +20,7 @@ const VALID_TYPE_FILTERS = new Set<SearchTypeFilter>(['all', 'essay', 'bit', 'lo
 const DEBOUNCE_MS = 220;
 const MAX_CLIENT_CACHE_ENTRIES = 60;
 const SESSION_CACHE_TTL_MS = 15 * 60_000;
-const SESSION_CACHE_KEY = `ps-search-v1:${typeof __EXPECTED_CONTENT_VERSION__ === 'string' ? __EXPECTED_CONTENT_VERSION__ : 'dev'}`;
+const SESSION_CACHE_KEY = `ps-search-v1:${typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'}-${typeof __EXPECTED_CONTENT_VERSION__ === 'string' ? __EXPECTED_CONTENT_VERSION__ : 'dev'}`;
 
 interface CachedClientEntry {
   data: SearchApiPayload;
@@ -403,7 +403,7 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const nextType = button.dataset.searchFilter;
-      if (isValidTypeFilter(nextType ?? null)) {
+      if (isValidTypeFilter(nextType ?? null) && nextType !== activeType) {
         activeType = nextType as SearchTypeFilter;
         updateFilterButtonStyles(filterButtons, activeType, null);
         scheduleSearch(true);
@@ -449,6 +449,7 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
       input.select();
     },
     setType: (nextType: SearchTypeFilter) => {
+      if (nextType === activeType) return;
       activeType = nextType;
       updateFilterButtonStyles(filterButtons, activeType, null);
       if (input.value.trim()) {

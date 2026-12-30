@@ -3,10 +3,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const COLLECTIONS = ['essays', 'bits', 'logic-modules'] as const;
+const TRANSFORM_FILES = [
+  'src/constants/authors.ts',
+  'src/constants/logic-modules.ts',
+  'src/utils/facets.ts',
+  'src/utils/reading.ts',
+] as const;
 
 /**
  * Computes a deterministic 16-char SHA-256 fingerprint of all canonical Git content
- * (src/content/{essays,bits,logic-modules}/*.mdx + src/constants/authors.ts).
+ * and D1-transforming modules.
  *
  * Shared between:
  * - astro.config.mjs (baked into the Worker bundle at build time as __EXPECTED_CONTENT_VERSION__)
@@ -15,10 +21,11 @@ const COLLECTIONS = ['essays', 'bits', 'logic-modules'] as const;
 export function computeContentVersion(rootDir: string = process.cwd()): string {
   const hash = createHash('sha256');
 
-  const authorsPath = path.resolve(rootDir, 'src/constants/authors.ts');
-  hash.update('src/constants/authors.ts\0');
-  hash.update(readFileSync(authorsPath));
-  hash.update('\0');
+  for (const relPath of TRANSFORM_FILES) {
+    hash.update(`${relPath}\0`);
+    hash.update(readFileSync(path.resolve(rootDir, relPath)));
+    hash.update('\0');
+  }
 
   for (const collection of COLLECTIONS) {
     const dir = path.resolve(rootDir, 'src/content', collection);

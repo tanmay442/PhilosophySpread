@@ -42,7 +42,10 @@ export function buildFts5MatchQuery(rawQuery: string): {
     return { matchQuery: '', tokens: [], tooShort: true };
   }
 
-  const matchQuery = tokens.map((token) => `"${token.replaceAll('"', '')}"*`).join(' ');
+  const terms = tokens.map((token) => `"${token.replaceAll('"', '')}"*`).join(' ');
+  // Scope user terms to the 7 content columns so internal `type_token` values
+  // ('essay', 'bit', 'logic_module') never cause false-positive matches (e.g. "mo", "lo", "es", "bi").
+  const matchQuery = `{author_name title description category tags headings body_text} : (${terms})`;
   return { matchQuery, tokens, tooShort: false };
 }
 
