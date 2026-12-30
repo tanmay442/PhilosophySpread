@@ -15,7 +15,6 @@ import { formatDate } from '../../utils/date';
 import { absoluteSiteUrl, buildArticleStructuredData } from '../../utils/seo';
 import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
 import { getSortedBits } from '../../utils/latest';
-import { estimateReadingTime } from '../../utils/reading';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -36,7 +35,6 @@ const bitUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
 const author = getAuthorById(currentBit.data.author);
 const authorProfilePath = getAuthorProfilePath(author.id);
 const authorProps = getAuthorSeoProps(author, siteUrl);
-const readingTime = estimateReadingTime(currentBit.body);
 
 const bitStructuredData = buildArticleStructuredData({
   siteUrl,
@@ -47,8 +45,6 @@ const bitStructuredData = buildArticleStructuredData({
   updatedDate: currentBit.data.updatedDate,
   category: currentBit.data.category,
   tags: currentBit.data.tags,
-  wordCount: readingTime.words,
-  timeRequired: readingTime.isoDuration,
   publisherLogo: {
     url: new URL(siteLogoImage.src, siteUrl).toString(),
     width: siteLogoImage.width,
@@ -101,9 +97,6 @@ const bitStructuredData = buildArticleStructuredData({
           </time>
           <span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
             By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
-          </span>
-          <span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
-            {readingTime.label}
           </span>
         </div>
       </header>

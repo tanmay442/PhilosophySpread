@@ -1,12 +1,3 @@
-const WORDS_PER_MINUTE = 220;
-
-interface ReadingTimeEstimate {
-  words: number;
-  minutes: number;
-  label: string;
-  isoDuration: string;
-}
-
 const stripEsmBlocks = (source: string): string => {
   const lines = source.split('\n');
   const kept: string[] = [];
@@ -111,17 +102,4 @@ export function extractInternalLinks(markdown: string | undefined): string[] {
   }
 
   return [...links];
-}
-
-export function estimateReadingTime(body: string | undefined): ReadingTimeEstimate {
-  const plainText = stripMdxToPlainText(body);
-  const words = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
-  const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
-
-  return {
-    words,
-    minutes,
-    label: `${minutes} min read`,
-    isoDuration: `PT${minutes}M`,
-  };
 }

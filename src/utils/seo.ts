@@ -73,8 +73,6 @@ interface ArticleStructuredDataInput {
   authorUrl?: string;
   authorSameAs?: readonly string[];
   image?: ArticleImage;
-  wordCount?: number;
-  timeRequired?: string;
   publisherLogo?: ArticleImage;
 }
 
@@ -91,8 +89,6 @@ export function buildArticleStructuredData({
   authorUrl,
   authorSameAs,
   image,
-  wordCount,
-  timeRequired,
   publisherLogo,
 }: ArticleStructuredDataInput): Record<string, unknown> {
   const logoImage = publisherLogo ?? { url: new URL('/favicon.svg', siteUrl).toString() };
@@ -108,8 +104,6 @@ export function buildArticleStructuredData({
     articleSection: category,
     keywords: tags,
     inLanguage: 'en-US',
-    ...(wordCount !== undefined && wordCount > 0 ? { wordCount } : {}),
-    ...(timeRequired ? { timeRequired } : {}),
     author: buildPersonStructuredData({ name: author, url: authorUrl, sameAs: authorSameAs }),
     ...(image
       ? {

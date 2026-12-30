@@ -14,7 +14,6 @@ const { essays, headingLevel = 'h2', id } = Astro.props as Props;
 <div id={id} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
   {essays.map((essay) => (
     <EssayCard
-      tag={`[ ${essay.data.category} ]`}
       title={essay.data.title}
       description={essay.data.description}
       date={essay.data.pubDate}

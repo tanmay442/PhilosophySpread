@@ -15,7 +15,6 @@ import Callout from '../../components/mdx/Callout.astro';
 import Prose from '../../components/ui/Prose.astro';
 import { absoluteSiteUrl, SITE_NAME } from '../../utils/seo';
 import { getLogicSectionLabel } from '../../constants/logic-modules';
-import { estimateReadingTime } from '../../utils/reading';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -44,7 +43,6 @@ const { currentModule, prevModule, nextModule, moduleByNumber } =
   };
 
 const { Content } = await render(currentModule);
-const readingTime = estimateReadingTime(currentModule.body);
 const sectionLabel = getLogicSectionLabel(currentModule.data.section);
 
 const siteUrl = getSiteUrl(Astro.site);
@@ -59,7 +57,6 @@ const moduleStructuredData = {
   inLanguage: 'en-US',
   learningResourceType: 'Lesson',
   educationalLevel: currentModule.data.difficulty,
-  timeRequired: readingTime.isoDuration,
   ...(currentModule.data.updatedDate
     ? { dateModified: currentModule.data.updatedDate.toISOString() }
     : {}),
@@ -100,8 +97,8 @@ const components = {
     <article>
       <header class="mb-12 border-b-2 border-secondary pb-10">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <span class="font-label text-sm text-primary font-bold tracking-[0.2em] uppercase">
-            [ {currentModule.data.moduleNumber} · {readingTime.label} ]
+          <span class="bg-primary text-on-primary font-label text-xs font-bold px-3 py-1 tracking-widest uppercase tabular-nums">
+            {currentModule.data.moduleNumber}
           </span>
           <span class="flex flex-wrap items-center justify-end gap-2">
             <span class="font-label text-xs border-2 border-secondary px-3 py-1 uppercase tracking-widest text-secondary">

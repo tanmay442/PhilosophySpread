@@ -19,7 +19,6 @@ const SAMPLE_ENTRIES: SearchIndexEntry[] = [
     meta: 'L-04 · Informal & Critical Reasoning',
     headings: ['What is a Fallacy?', 'Formal Fallacies', 'Straw Man'],
     excerpt: 'An ad hominem attacks the speaker instead of the argument itself.',
-    readingTimeLabel: '6 min read',
   },
   {
     id: 'essay:architecture-of-thought',
@@ -33,7 +32,6 @@ const SAMPLE_ENTRIES: SearchIndexEntry[] = [
     author: 'Tanmay Goel',
     headings: ['Why Logic Matters'],
     excerpt: 'Careful reasoning helps avoid fallacies and emotional manipulation.',
-    readingTimeLabel: '5 min read',
   },
   {
     id: 'bit:trolley-problem',
@@ -47,7 +45,6 @@ const SAMPLE_ENTRIES: SearchIndexEntry[] = [
     author: 'Tanmay Goel',
     headings: [],
     excerpt: 'Utilitarianism clashes with deontological moral constraints.',
-    readingTimeLabel: '2 min read',
   },
 ];
 

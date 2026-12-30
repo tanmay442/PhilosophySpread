@@ -5,7 +5,6 @@ import { getSortedBits, getSortedEssays, getSortedLogicModules } from '../utils/
 import { getAuthorById } from '../utils/authors';
 import { getLogicSectionLabel } from '../constants/logic-modules';
 import {
-  estimateReadingTime,
   extractHeadingsFromMdx,
   stripMdxToPlainText,
 } from '../utils/reading';
@@ -27,7 +26,6 @@ export async function GET(_context: APIContext) {
 
   const entries: SearchIndexEntry[] = [
     ...essays.map((essay): SearchIndexEntry => {
-      const reading = estimateReadingTime(essay.body);
       const author = getAuthorById(essay.data.author);
       return {
         id: `essay:${essay.id}`,
@@ -42,11 +40,9 @@ export async function GET(_context: APIContext) {
         pubDate: essay.data.pubDate.toISOString(),
         headings: extractHeadingsFromMdx(essay.body),
         excerpt: capExcerpt(stripMdxToPlainText(essay.body)),
-        readingTimeLabel: reading.label,
       };
     }),
     ...bits.map((bit): SearchIndexEntry => {
-      const reading = estimateReadingTime(bit.body);
       const author = getAuthorById(bit.data.author);
       return {
         id: `bit:${bit.id}`,
@@ -61,11 +57,9 @@ export async function GET(_context: APIContext) {
         pubDate: bit.data.pubDate.toISOString(),
         headings: extractHeadingsFromMdx(bit.body),
         excerpt: capExcerpt(stripMdxToPlainText(bit.body)),
-        readingTimeLabel: reading.label,
       };
     }),
     ...logicModules.map((module): SearchIndexEntry => {
-      const reading = estimateReadingTime(module.body);
       const sectionLabel = getLogicSectionLabel(module.data.section);
       return {
         id: `logic-module:${module.id}`,
@@ -78,7 +72,6 @@ export async function GET(_context: APIContext) {
         meta: `${module.data.moduleNumber} · ${sectionLabel}`,
         headings: extractHeadingsFromMdx(module.body),
         excerpt: capExcerpt(stripMdxToPlainText(module.body)),
-        readingTimeLabel: reading.label,
       };
     }),
   ];

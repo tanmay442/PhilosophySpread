@@ -15,7 +15,6 @@ export interface SearchIndexEntry {
   pubDate?: string;
   headings: string[];
   excerpt: string;
-  readingTimeLabel: string;
 }
 
 export interface SearchResult {

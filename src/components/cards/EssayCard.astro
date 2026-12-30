@@ -3,7 +3,6 @@ import EditorialImage from '../ui/EditorialImage.astro';
 import { formatDate } from '../../utils/date';
 
 interface Props {
-  tag: string;
   title: string;
   description: string;
   date: Date;
@@ -14,7 +13,6 @@ interface Props {
 }
 
 const {
-  tag,
   title,
   description,
   date,
@@ -41,7 +39,6 @@ const dateLabel = formatDate(date);
       />
     </div>
     <div class="p-8 flex-grow flex flex-col">
-      <span class="font-label text-[10px] uppercase tracking-widest mb-4 block text-primary">{tag}</span>
       <Heading class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</Heading>
       <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
       <div class="flex items-center justify-between border-t pt-6 border-outline-variant">

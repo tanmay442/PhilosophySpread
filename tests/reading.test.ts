@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  estimateReadingTime,
   extractHeadingsFromMdx,
   extractInternalLinks,
   stripMdxToPlainText,
@@ -66,21 +65,4 @@ Duplicate [Architecture](/essays/architecture-of-thought/).
     '/bits/trolley-problem/',
     '/logic-modules/module01-propositions/',
   ]);
-});
-
-test('estimateReadingTime computes word count, minutes, label, and ISO 8601 duration', () => {
-  assert.deepEqual(estimateReadingTime(''), {
-    words: 0,
-    minutes: 1,
-    label: '1 min read',
-    isoDuration: 'PT1M',
-  });
-
-  const body = Array.from({ length: 441 }, () => 'philosophy').join(' ');
-  assert.deepEqual(estimateReadingTime(body), {
-    words: 441,
-    minutes: 3,
-    label: '3 min read',
-    isoDuration: 'PT3M',
-  });
 });

@@ -11,7 +11,6 @@ interface Breadcrumb {
 }
 
 interface Props {
-  eyebrow: string;
   heading: string;
   intro: string;
   description: string;
@@ -27,7 +26,6 @@ interface Props {
 }
 
 const {
-  eyebrow,
   heading,
   intro,
   description,
@@ -66,7 +64,6 @@ const pageTitle = page.lastPage === 1 ? titleBase : `${titleBase} - Page ${page.
 
   <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
     <header class="max-w-7xl mx-auto mb-16">
-      <div class={`font-label text-xs ${accentClass} mb-4 tracking-[0.2em] uppercase`}>{eyebrow}</div>
       <h1 class="text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary mb-6">{heading}</h1>
       <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
         {intro}

@@ -150,14 +150,10 @@ test('buildArticleStructuredData builds shared article schema with optional imag
   const withExtras = buildArticleStructuredData({
     ...baseInput,
     updatedDate: new Date('2026-04-10T00:00:00.000Z'),
-    wordCount: 850,
-    timeRequired: 'PT4M',
     publisherLogo: { url: 'https://philosophyspread.live/logo.png', width: 512, height: 512 },
   });
 
   assert.equal(withExtras.dateModified, '2026-04-10T00:00:00.000Z');
-  assert.equal(withExtras.wordCount, 850);
-  assert.equal(withExtras.timeRequired, 'PT4M');
   assert.deepEqual((withExtras.publisher as Record<string, unknown>).logo, {
     '@type': 'ImageObject',
     url: 'https://philosophyspread.live/logo.png',
