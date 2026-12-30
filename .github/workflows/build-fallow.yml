@@ -74,6 +74,10 @@ jobs:
         if: steps.bypass.outputs.bypass != 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Cloudflare Worker types
+        if: steps.bypass.outputs.bypass != 'true'
+        run: pnpm generate-types
+
       - name: Lint
         if: steps.bypass.outputs.bypass != 'true'
         run: pnpm lint

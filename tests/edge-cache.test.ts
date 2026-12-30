@@ -32,6 +32,15 @@ test('buildNormalizedCacheUrl supports normalizeParam whitelist to prevent cache
   );
   assert.equal(
     buildNormalizedCacheUrl(
+      new URL('https://philosophyspread.live/authors/tanmay-goel/?tab=%20bits%20'),
+      ['tab'],
+      whitelistTab,
+      'v1',
+    ),
+    'https://philosophyspread.live/authors/tanmay-goel/?__v=v1',
+  );
+  assert.equal(
+    buildNormalizedCacheUrl(
       new URL('https://philosophyspread.live/authors/tanmay-goel/?tab=bits'),
       ['tab'],
       whitelistTab,

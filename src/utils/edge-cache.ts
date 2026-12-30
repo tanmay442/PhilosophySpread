@@ -42,16 +42,17 @@ export function buildNormalizedCacheUrl(
     for (const key of sortedKeys) {
       const rawValue = rawUrl.searchParams.get(key);
       if (rawValue === null) continue;
+      if (normalizeParam) {
+        const canonical = normalizeParam(key, rawValue);
+        if (canonical !== null && canonical !== '') {
+          normalized.searchParams.set(key, canonical);
+        }
+        continue;
+      }
       const trimmed = rawValue.trim();
       if (!trimmed) continue;
-      const canonical = normalizeParam
-        ? normalizeParam(key, trimmed)
-        : key === 'q'
-          ? trimmed.toLowerCase().replace(/\s+/g, ' ')
-          : trimmed;
-      if (canonical !== null && canonical !== '') {
-        normalized.searchParams.set(key, canonical);
-      }
+      const canonical = key === 'q' ? trimmed.toLowerCase().replace(/\s+/g, ' ') : trimmed;
+      normalized.searchParams.set(key, canonical);
     }
   }
   if (cacheVersion) {

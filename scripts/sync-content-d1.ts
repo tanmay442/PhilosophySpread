@@ -72,7 +72,43 @@ interface EntryRecord {
   contentHash: string;
 }
 
-const stripQuotes = (raw: string): string => raw.trim().replace(/^["']|["']$/g, '');
+/** Strips an unquoted YAML inline `# comment` while preserving `#` inside single/double quotes. */
+function stripUnquotedYamlComment(raw: string): string {
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"') {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '#' && (i === 0 || /\s/.test(raw[i - 1]))) {
+      return raw.slice(0, i).trim();
+    }
+  }
+  return raw.trim();
+}
+
+const stripQuotes = (raw: string): string => {
+  const cleaned = stripUnquotedYamlComment(raw);
+  if (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    return cleaned.slice(1, -1);
+  }
+  return cleaned;
+};
+
+const parseYamlBoolean = (raw: string | string[] | undefined): boolean => {
+  if (typeof raw !== 'string') return false;
+  return stripQuotes(raw).toLowerCase() === 'true';
+};
 
 const sha256 = (value: unknown): string =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -102,16 +138,17 @@ function parseFrontmatter(source: string): { frontmatter: Record<string, string 
     const key = trimmed.slice(0, colonIdx).trim();
     const rawValue = trimmed.slice(colonIdx + 1).trim();
 
-    if (rawValue === '') {
+    const cleanedValue = stripUnquotedYamlComment(rawValue);
+    if (cleanedValue === '') {
       frontmatter[key] = [];
       activeListKey = key;
-    } else if (rawValue.startsWith('[') && rawValue.endsWith(']')) {
-      const inner = rawValue.slice(1, -1).trim();
+    } else if (cleanedValue.startsWith('[') && cleanedValue.endsWith(']')) {
+      const inner = cleanedValue.slice(1, -1).trim();
       frontmatter[key] = inner
         ? inner.split(',').map((item) => stripQuotes(item)).filter(Boolean)
         : [];
     } else {
-      frontmatter[key] = stripQuotes(rawValue);
+      frontmatter[key] = stripQuotes(cleanedValue);
     }
   }
   return { frontmatter, body };
@@ -178,8 +215,8 @@ function buildEntryRecords(): EntryRecord[] {
       difficulty: null,
       imageSrc: String(fm.imageSrc ?? ''),
       imageAlt: String(fm.imageAlt ?? ''),
-      featured: fm.featured === 'true' ? 1 : 0,
-      draft: fm.draft === 'true' ? 1 : 0,
+      featured: parseYamlBoolean(fm.featured) ? 1 : 0,
+      draft: parseYamlBoolean(fm.draft) ? 1 : 0,
       pubDate: toIsoDate(fm.pubDate),
       updatedDate: toIsoDate(fm.updatedDate),
       meta: `Essay · ${category}`,
@@ -215,7 +252,7 @@ function buildEntryRecords(): EntryRecord[] {
       imageSrc: null,
       imageAlt: null,
       featured: 0,
-      draft: fm.draft === 'true' ? 1 : 0,
+      draft: parseYamlBoolean(fm.draft) ? 1 : 0,
       pubDate: toIsoDate(fm.pubDate),
       updatedDate: toIsoDate(fm.updatedDate),
       meta: `Bit ${bitNumber} · ${category}`,
@@ -253,7 +290,7 @@ function buildEntryRecords(): EntryRecord[] {
       imageSrc: null,
       imageAlt: null,
       featured: 0,
-      draft: fm.draft === 'true' ? 1 : 0,
+      draft: parseYamlBoolean(fm.draft) ? 1 : 0,
       pubDate: null,
       updatedDate: toIsoDate(fm.updatedDate),
       meta: `${moduleNumber} · ${sectionLabel}`,

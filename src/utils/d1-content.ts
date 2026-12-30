@@ -310,7 +310,10 @@ async function runBatchedD1(
     return results as D1Result<Record<string, unknown>>[];
   } catch (error) {
     if (isolateBudgetGuard.tripOnQuotaError(error)) {
-      throw new BudgetExceededError(isolateBudgetGuard.checkD1Budget(workerEnv));
+      const nextBudget = isolateBudgetGuard.checkD1Budget(workerEnv);
+      if (!nextBudget.allowed) {
+        throw new BudgetExceededError(nextBudget);
+      }
     }
     const msg = error instanceof Error ? error.message : String(error ?? '');
     if (/no such (?:table|column)|wrong number of arguments|column index out of range/i.test(msg)) {

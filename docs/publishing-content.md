@@ -45,7 +45,7 @@ Never commit raw images under `src/assets/editorial/` or `src/assets/social/`. C
    category: "Ethics"
    tags:
      - "Ethics"
-     - "Moral Philosophy"
+     - "Virtue Ethics"
    author: "tanmay-goel"
    imageSrc: "/<slug>.avif"
    imageAlt: "Descriptive alt text for the cover image."

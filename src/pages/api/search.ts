@@ -40,7 +40,10 @@ const buildSearchCacheOptions = (cacheVersion: string, locked: boolean): EdgeCac
   cacheVersion,
   varyQueryParams: ['q', 'type', 'limit'],
   normalizeParam: (key, value) => {
-    if (key === 'q') return value.toLowerCase().replace(/\s+/g, ' ');
+    if (key === 'q') {
+      const trimmed = value.trim();
+      return trimmed ? trimmed.toLowerCase().replace(/\s+/g, ' ') : null;
+    }
     if (key === 'type') {
       return VALID_TYPES.has(value as SearchTypeFilter) && value !== 'all' ? value : null;
     }

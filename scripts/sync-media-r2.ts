@@ -261,7 +261,14 @@ async function main(): Promise<void> {
         const key = `${kind}/${stem}${optimized.ext}`;
 
         const existing = manifest.items[stem]?.[kind];
-        if (!force && existing && existing.optimized && existing.key === key && existing.sha256 === sha256) {
+        if (
+          !local &&
+          !force &&
+          existing &&
+          existing.optimized &&
+          existing.key === key &&
+          existing.sha256 === sha256
+        ) {
           skipped++;
           continue;
         }
@@ -333,7 +340,8 @@ async function main(): Promise<void> {
   }
   manifest.items = sortedItems;
 
-  if (!dryRun) {
+  // Never overwrite the production manifest from a --local upload run.
+  if (!dryRun && !local) {
     writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf-8');
   }
 
