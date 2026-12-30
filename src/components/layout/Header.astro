@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import logoRemoveBg from '../../assets/logo-removebg.avif';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import SearchModal from '../ui/SearchModal.astro';
 
 // Resolve active-nav state client-side so pages using this header can be prerendered.
 const navigationLinks = [
@@ -54,6 +55,16 @@ const mobileLinkActive = 'text-primary italic';
     </nav>
 
     <div class="hidden items-center space-x-3 lg:flex">
+      <a
+        href="/search/"
+        data-search-trigger
+        aria-label="Search site"
+        class="inline-flex items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-3 py-2 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <Icon name="search" class="h-4 w-4" />
+        <span>Search</span>
+        <kbd class="hidden xl:inline-block border border-secondary/40 bg-surface-container-low px-1.5 py-0.5 font-label text-[10px] leading-none text-on-surface-variant">/</kbd>
+      </a>
       <Show when="signed-out" isStatic={true}>
         <SignInButton asChild mode="modal">
           <Button variant="primary">SUBSCRIBE</Button>
@@ -70,17 +81,27 @@ const mobileLinkActive = 'text-primary italic';
       </Show>
     </div>
 
-    <button
-      id="mobile-menu-toggle"
-      class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary lg:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      type="button"
-    >
-      <Icon name="menu" class="menu-icon h-8 w-8" />
-      <Icon name="close" class="close-icon hidden h-8 w-8" />
-    </button>
+    <div class="flex items-center gap-1 lg:hidden">
+      <a
+        href="/search/"
+        data-search-trigger
+        aria-label="Search site"
+        class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <Icon name="search" class="h-6 w-6" />
+      </a>
+      <button
+        id="mobile-menu-toggle"
+        class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        type="button"
+      >
+        <Icon name="menu" class="menu-icon h-8 w-8" />
+        <Icon name="close" class="close-icon hidden h-8 w-8" />
+      </button>
+    </div>
   </div>
 
   <div id="mobile-menu-backdrop" class="fixed inset-0 z-30 hidden bg-primary/20 backdrop-blur-sm" aria-hidden="true"></div>
@@ -99,6 +120,12 @@ const mobileLinkActive = 'text-primary italic';
           data-nav-active-class={mobileLinkActive}
           href={href}>{label}</a>
       ))}
+      <a
+        class={`${mobileLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+        data-nav-segment="search"
+        data-nav-active-class={mobileLinkActive}
+        href="/search/"
+      >Search</a>
     </nav>
 
     <div class="mt-auto pt-8">
@@ -119,6 +146,8 @@ const mobileLinkActive = 'text-primary italic';
     </div>
   </div>
 </header>
+
+<SearchModal />
 
 <script>
   import { initHeaderNavigation } from '../../utils/header-menu';

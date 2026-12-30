@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
 
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReadingProgressBar from '../../components/ui/ReadingProgressBar.astro';
 import Header from '../../components/layout/Header.astro';
@@ -12,50 +12,50 @@ import { formatDate } from '../../utils/date';
 import Prose from '../../components/ui/Prose.astro';
 import EditorialImage from '../../components/ui/EditorialImage.astro';
 import TagList from '../../components/ui/TagList.astro';
+import TableOfContents from '../../components/ui/TableOfContents.astro';
+import RelatedContent from '../../components/ui/RelatedContent.astro';
+import siteLogoImage from '../../assets/logo.png';
 import {
   absoluteSiteUrl,
   buildArticleStructuredData,
   getImageDimensions,
 } from '../../utils/seo';
+import { resolveSocialImage } from '../../utils/images';
 import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
-import socialBoredom from '../../assets/social/boredom.jpg';
-import socialChoice from '../../assets/social/choice.jpg';
-import socialConsciousness from '../../assets/social/consciousness.jpg';
-import socialLogic from '../../assets/social/logic.jpg';
-import socialMetaphysics from '../../assets/social/metaphysics.jpg';
-import socialMorality from '../../assets/social/morality.jpg';
+import { getAllContentGraphNodes, getSortedEssays } from '../../utils/latest';
+import { estimateReadingTime } from '../../utils/reading';
+import { getRelatedContent, type ContentGraphNode } from '../../utils/related-content';
 
 export async function getStaticPaths() {
-  const essays = await getCollection('essays');
+  const [essays, allNodes] = await Promise.all([getSortedEssays(), getAllContentGraphNodes()]);
   return essays.map((essay: CollectionEntry<'essays'>) => ({
     params: { slug: essay.id },
-    props: { essay },
+    props: { essay, allNodes },
   }));
 }
 
-const { essay } = Astro.props as { essay: CollectionEntry<'essays'> };
+const { essay, allNodes } = Astro.props as {
+  essay: CollectionEntry<'essays'>;
+  allNodes: ContentGraphNode[];
+};
 
-const { Content } = await render(essay);
+const { Content, headings } = await render(essay);
 const siteUrl = getSiteUrl(Astro.site);
 const essayUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
 const sourceImagePath = essay.data.imageSrc;
-const socialImages: Record<string, { src: string; width: number; height: number }> = {
-  '/boredom.png': socialBoredom,
-  '/choice.avif': socialChoice,
-  '/consciousness.avif': socialConsciousness,
-  '/logic.avif': socialLogic,
-  '/metaphysics.avif': socialMetaphysics,
-  '/morality.avif': socialMorality,
-};
-const socialImage = socialImages[sourceImagePath];
+const socialImage = resolveSocialImage(sourceImagePath);
 const socialImagePath = socialImage?.src ?? sourceImagePath;
 const socialImageUrl = socialImagePath.startsWith('http://') || socialImagePath.startsWith('https://')
   ? socialImagePath
   : new URL(socialImagePath, siteUrl).toString();
-const socialImageDimensions = socialImage ?? getImageDimensions(sourceImagePath);
+const socialImageDimensions = socialImage
+  ? { width: socialImage.width, height: socialImage.height }
+  : getImageDimensions(sourceImagePath);
 const author = getAuthorById(essay.data.author);
 const authorProfilePath = getAuthorProfilePath(author.id);
 const authorProps = getAuthorSeoProps(author, siteUrl);
+const readingTime = estimateReadingTime(essay.body);
+const relatedItems = getRelatedContent(`/essays/${essay.id}/`, allNodes, 3);
 
 const articleStructuredData = buildArticleStructuredData({
   siteUrl,
@@ -63,8 +63,16 @@ const articleStructuredData = buildArticleStructuredData({
   title: essay.data.title,
   description: essay.data.description,
   pubDate: essay.data.pubDate,
+  updatedDate: essay.data.updatedDate,
   category: essay.data.category,
   tags: essay.data.tags,
+  wordCount: readingTime.words,
+  timeRequired: readingTime.isoDuration,
+  publisherLogo: {
+    url: new URL(siteLogoImage.src, siteUrl).toString(),
+    width: siteLogoImage.width,
+    height: siteLogoImage.height,
+  },
   ...authorProps,
   image: {
     url: socialImageUrl,
@@ -87,6 +95,9 @@ const components = {
   keywords={['philosophy essay', 'critical thinking', essay.data.category, ...essay.data.tags]}
   type="article"
   publishedTime={essay.data.pubDate.toISOString()}
+  modifiedTime={essay.data.updatedDate?.toISOString()}
+  articleSection={essay.data.category}
+  articleTags={essay.data.tags}
   {...authorProps}
   breadcrumbs={[
     { name: 'Home', url: '/' },
@@ -97,7 +108,7 @@ const components = {
 >
   <ReadingProgressBar />
   <Header />
-  
+
   <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-4xl mx-auto">
     <article>
       <header class="mb-12 text-center">
@@ -110,18 +121,20 @@ const components = {
         <p class="text-xl text-on-surface-variant leading-relaxed font-body mb-8">
           {essay.data.description}
         </p>
-        <div class="flex items-center justify-center space-x-4 font-label text-xs uppercase tracking-widest text-secondary">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-label text-xs uppercase tracking-widest text-secondary">
           <span>
             By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
           </span>
-          <span>&bull;</span>
+          <span aria-hidden="true">&bull;</span>
           <time datetime={essay.data.pubDate.toISOString()}>
             {formatDate(essay.data.pubDate, 'long')}
           </time>
+          <span aria-hidden="true">&bull;</span>
+          <span>{readingTime.label}</span>
         </div>
       </header>
 
-      <div class="max-w-3xl mx-auto mb-16 group">
+      <div class="max-w-3xl mx-auto mb-12 group">
         <div class="aspect-video overflow-hidden border-2 border-secondary bg-surface-container-lowest">
           <EditorialImage
             src={sourceImagePath}
@@ -134,11 +147,15 @@ const components = {
         </div>
       </div>
 
+      <TableOfContents headings={headings} />
+
       <Prose variant="essay">
         <Content components={components} />
       </Prose>
-      
+
       <TagList tags={essay.data.tags} basePath="/essays/tag/" />
+
+      <RelatedContent items={relatedItems} />
 
       <div class="mt-12 text-center">
         <a href="/essays/" class="font-label text-xs text-primary uppercase tracking-widest hover:text-secondary transition-colors">

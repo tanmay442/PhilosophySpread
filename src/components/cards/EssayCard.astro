@@ -45,8 +45,8 @@ const dateLabel = formatDate(date);
       <Heading class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</Heading>
       <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
       <div class="flex items-center justify-between border-t pt-6 border-outline-variant">
-        <span class="font-label text-[10px] uppercase text-outline">{dateLabel}</span>
-        <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary hover:text-primary">Read Fragment</span>
+        <time datetime={date.toISOString()} class="font-label text-[10px] uppercase text-outline">{dateLabel}</time>
+        <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary group-hover:text-primary">Read Essay</span>
       </div>
     </div>
   </article>

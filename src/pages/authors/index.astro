@@ -1,7 +1,6 @@
 ---
 export const prerender = true;
 
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
@@ -9,13 +8,10 @@ import AuthorLinks from '../../components/ui/AuthorLinks.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { AUTHORS } from '../../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
-import { sortBitsByPubDateDesc, sortEssaysByPubDateDesc } from '../../utils/content-order';
+import { getSortedBits, getSortedEssays } from '../../utils/latest';
 
-const [essays, bits] = await Promise.all([getCollection('essays'), getCollection('bits')]);
-const groupedByAuthor = groupContentByAuthor(
-  sortEssaysByPubDateDesc(essays),
-  sortBitsByPubDateDesc(bits),
-);
+const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
+const groupedByAuthor = groupContentByAuthor(essays, bits);
 ---
 
 <BaseLayout

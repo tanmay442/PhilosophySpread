@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro';
+import SearchFilterBar from './SearchFilterBar.astro';
+
+const starterQueries = ['fallacies', 'truth tables', 'consciousness', 'trolley problem', 'metaphysics'];
+---
+
+<dialog
+  id="search-modal"
+  data-search-compact="true"
+  aria-labelledby="search-modal-title"
+  aria-modal="true"
+  class="search-modal-backdrop bg-transparent p-4 md:p-8 border-none"
+>
+  <div class="search-modal-panel relative w-full max-w-2xl bg-surface-container-lowest border-2 border-secondary shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col max-h-[85vh]">
+    <div class="flex items-center justify-between border-b-2 border-secondary bg-surface-container-low px-4 py-3">
+      <div class="flex items-center gap-2">
+        <Icon name="search" class="h-4 w-4 text-primary" />
+        <h2 id="search-modal-title" class="font-label text-xs font-bold uppercase tracking-[0.2em] text-secondary">
+          Search the Manuscript
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-search-modal-close
+        aria-label="Close search dialog"
+        class="p-1.5 text-secondary hover:bg-primary hover:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <Icon name="close" class="h-4 w-4" />
+      </button>
+    </div>
+
+    <div class="p-4 border-b border-secondary/30 bg-surface-container-lowest space-y-3">
+      <div class="relative flex items-center">
+        <label for="modal-search-input" class="sr-only">Search essays, Idea-Bits, and logic modules</label>
+        <input
+          id="modal-search-input"
+          data-search-input
+          type="search"
+          autocomplete="off"
+          placeholder="Search essays, Idea-Bits, logic modules..."
+          class="w-full border-2 border-secondary bg-surface px-4 py-3 pr-16 font-body text-lg text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none"
+        />
+        <button
+          type="button"
+          data-search-clear
+          hidden
+          class="absolute right-2 px-2 py-1 font-label text-[10px] uppercase tracking-widest text-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          Clear
+        </button>
+      </div>
+
+      <SearchFilterBar compact />
+    </div>
+
+    <div class="overflow-y-auto flex-1">
+      <p
+        data-search-status
+        role="status"
+        aria-live="polite"
+        class="px-4 py-2.5 font-label text-[10px] uppercase tracking-widest text-on-surface-variant border-b border-outline-variant/30 bg-surface-container-low/50"
+      >
+        Type to search essays, Idea-Bits, and logic modules.
+      </p>
+
+      <div data-search-empty class="px-4 py-5 space-y-3">
+        <p class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
+          Popular topics
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {starterQueries.map((term) => (
+            <button
+              type="button"
+              data-search-suggestion={term}
+              class="border border-secondary bg-surface px-3 py-1.5 font-label text-[11px] uppercase tracking-widest text-secondary hover:border-primary hover:bg-primary-container transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {term}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ul data-search-results class="divide-y divide-secondary/15"></ul>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-secondary bg-surface-container-low px-4 py-2.5 font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
+      <span>↑↓ Navigate · Enter Open · Esc Close</span>
+      <a
+        href="/search/"
+        data-search-view-all
+        class="text-primary font-bold hover:text-secondary transition-colors"
+      >
+        Open Full Search -&gt;
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .search-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: min(10vh, 5rem);
+  }
+
+  .search-modal-backdrop:not([open]) {
+    display: none;
+  }
+
+  .search-modal-backdrop::backdrop {
+    background: rgba(26, 26, 26, 0.72);
+  }
+</style>
+
+<script>
+  import { initSearchExperience } from '../../utils/search-client';
+
+  initSearchExperience();
+</script>

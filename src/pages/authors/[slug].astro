@@ -1,7 +1,7 @@
 ---
 export const prerender = true;
 
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
@@ -12,7 +12,7 @@ import { ESSAYS_PAGE_SIZE, BITS_PAGE_SIZE } from '../../constants/pagination';
 import AuthorLinks from '../../components/ui/AuthorLinks.astro';
 import { AUTHORS, type Author } from '../../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
-import { sortBitsByPubDateDesc, sortEssaysByPubDateDesc } from '../../utils/content-order';
+import { getSortedBits, getSortedEssays } from '../../utils/latest';
 import { absoluteSiteUrl, buildPersonStructuredData } from '../../utils/seo';
 import { getSiteUrl } from '../../utils/site';
 
@@ -23,11 +23,8 @@ interface AuthorPageProps {
 }
 
 export async function getStaticPaths() {
-  const [essays, bits] = await Promise.all([getCollection('essays'), getCollection('bits')]);
-  const groupedByAuthor = groupContentByAuthor(
-    sortEssaysByPubDateDesc(essays),
-    sortBitsByPubDateDesc(bits),
-  );
+  const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
+  const groupedByAuthor = groupContentByAuthor(essays, bits);
 
   return AUTHORS.map((author) => {
     const authored = groupedByAuthor.get(author.id);
@@ -58,6 +55,7 @@ const profileStructuredData = {
     name: author.name,
     url: profileUrl,
     sameAs: authorSameAs,
+    description: author.bio,
   }),
 };
 ---
@@ -82,6 +80,9 @@ const profileStructuredData = {
     <header class="mb-12">
       <div class="font-label text-xs text-secondary mb-4 tracking-[0.2em] uppercase">[ Author ]</div>
       <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">{author.name}</h1>
+      {author.bio && (
+        <p class="max-w-2xl font-body text-lg text-on-surface-variant leading-relaxed mb-6">{author.bio}</p>
+      )}
       <AuthorLinks links={author.links} />
     </header>
 

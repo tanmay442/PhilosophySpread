@@ -1,12 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import boredomImage from '../../assets/editorial/boredom.webp';
-import choiceImage from '../../assets/editorial/choice.avif';
-import consciousnessImage from '../../assets/editorial/consciousness.avif';
-import logicImage from '../../assets/editorial/logic.avif';
-import metaphysicsImage from '../../assets/editorial/metaphysics.avif';
-import moralityImage from '../../assets/editorial/morality.avif';
+import { resolveEditorialImage } from '../../utils/images';
 
 interface Props {
   src: string;
@@ -19,16 +13,7 @@ interface Props {
 
 const { src, alt, class: className = '', sizes = '100vw', loading = 'lazy', fetchpriority } = Astro.props as Props;
 
-const editorialImages: Record<string, ImageMetadata> = {
-  '/boredom.png': boredomImage,
-  '/choice.avif': choiceImage,
-  '/consciousness.avif': consciousnessImage,
-  '/logic.avif': logicImage,
-  '/metaphysics.avif': metaphysicsImage,
-  '/morality.avif': moralityImage,
-};
-
-const image = editorialImages[src];
+const image = resolveEditorialImage(src);
 const widths = image
   ? [320, 640, 960, 1280].filter((width) => width < image.width).concat(image.width)
   : [];

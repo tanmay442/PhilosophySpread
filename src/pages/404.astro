@@ -4,13 +4,17 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import HeroRightPane from '../components/sections/HeroRightPane.astro';
 import Icon from '../components/ui/Icon.astro';
-import { getLatestContent } from '../utils/latest';
-import { getCollection } from 'astro:content';
+import {
+  getLatestContent,
+  getSortedBits,
+  getSortedEssays,
+  getSortedLogicModules,
+} from '../utils/latest';
 
 const [logicModules, bits, essays] = await Promise.all([
-  getCollection('logicModules'),
-  getCollection('bits'),
-  getCollection('essays'),
+  getSortedLogicModules(),
+  getSortedBits(),
+  getSortedEssays(),
 ]);
 
 const { latestLogic, latestBit, latestEssay } = await getLatestContent(logicModules, bits, essays);
@@ -60,6 +64,9 @@ const requestedPath = Astro.url.pathname;
           </a>
           <a href="/contribute/" class="hover:text-primary transition-colors italic">
             03. CONTRIBUTE
+          </a>
+          <a href="/search/" class="hover:text-primary transition-colors italic">
+            04. SEARCH
           </a>
         </div>
 

@@ -13,6 +13,7 @@ type AuthorLinks =
 export interface Author {
   id: string;
   name: string;
+  bio?: string;
   links: AuthorLinks;
 }
 
@@ -24,6 +25,7 @@ const authorLinkSchema = z.object({
 const authorSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().trim().min(1),
+  bio: z.string().trim().min(1).max(300).optional(),
   links: z.array(authorLinkSchema).max(2).default([]),
 });
 

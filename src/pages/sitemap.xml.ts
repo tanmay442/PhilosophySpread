@@ -1,3 +1,5 @@
+export const prerender = true;
+
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { APIContext } from 'astro';
 import { BITS_PAGE_SIZE, ESSAYS_PAGE_SIZE, MODULES_PAGE_SIZE } from '../constants/pagination';
@@ -5,6 +7,8 @@ import { getSiteUrl } from '../utils/site';
 import { absoluteSiteUrl } from '../utils/seo';
 import { AUTHORS } from '../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../utils/authors';
+import { getSortedBits, getSortedEssays, getSortedLogicModules } from '../utils/latest';
+import { escapeXml } from '../utils/feeds';
 
 type SitemapEntry = {
   loc: string;
@@ -15,14 +19,6 @@ type EssayEntry = CollectionEntry<'essays'>;
 type BitEntry = CollectionEntry<'bits'>;
 type LogicModuleEntry = CollectionEntry<'logicModules'>;
 type PageEntry = CollectionEntry<'pages'>;
-
-const escapeXml = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
 
 const buildUrlTag = ({ loc, lastmod }: SitemapEntry) => {
   const lines = ['  <url>', `    <loc>${escapeXml(loc)}</loc>`];
@@ -65,21 +61,27 @@ const buildPaginationEntries = (
 export async function GET({ site }: APIContext) {
   const siteUrl = getSiteUrl(site);
   const [essays, bits, modules, pages] = await Promise.all([
-    getCollection('essays'),
-    getCollection('bits'),
-    getCollection('logicModules'),
+    getSortedEssays(),
+    getSortedBits(),
+    getSortedLogicModules(),
     getCollection('pages'),
   ]);
 
-  const essayDates = essays.map((entry: EssayEntry) => entry.data.pubDate.toISOString());
-  const bitDates = bits.map((entry: BitEntry) => entry.data.pubDate.toISOString());
+  const essayLastMod = (entry: EssayEntry) => (entry.data.updatedDate ?? entry.data.pubDate).toISOString();
+  const bitLastMod = (entry: BitEntry) => (entry.data.updatedDate ?? entry.data.pubDate).toISOString();
+
+  const essayDates = essays.map(essayLastMod);
+  const bitDates = bits.map(bitLastMod);
+  const moduleDates = modules
+    .map((entry: LogicModuleEntry) => entry.data.updatedDate?.toISOString())
+    .filter((date): date is string => Boolean(date));
   const groupedByAuthor = groupContentByAuthor(essays, bits);
 
   const entries: SitemapEntry[] = [
     // 1. The Home Page
-    { loc: absoluteSiteUrl('/', siteUrl) },
-    
-    // 2. All Static Pages (Dynamic mapping instead of hardcoding terms/authors/etc)
+    { loc: absoluteSiteUrl('/', siteUrl), lastmod: latestDate([...essayDates, ...bitDates, ...moduleDates]) },
+
+    // 2. All Static Pages
     ...pages.map((entry: PageEntry) => ({
       loc: absoluteSiteUrl(`/${entry.id}`, siteUrl),
       lastmod: entry.data.lastUpdated.toISOString(),
@@ -88,18 +90,18 @@ export async function GET({ site }: APIContext) {
     // 3. Archive roots (page one) and subsequent pagination routes
     { loc: absoluteSiteUrl('/essays', siteUrl), lastmod: latestDate(essayDates) },
     { loc: absoluteSiteUrl('/bits', siteUrl), lastmod: latestDate(bitDates) },
-    { loc: absoluteSiteUrl('/logic-modules', siteUrl) },
+    { loc: absoluteSiteUrl('/logic-modules', siteUrl), lastmod: latestDate(moduleDates) },
     ...buildPaginationEntries('/essays', essays.length, ESSAYS_PAGE_SIZE, siteUrl, latestDate(essayDates)),
     ...buildPaginationEntries('/bits', bits.length, BITS_PAGE_SIZE, siteUrl, latestDate(bitDates)),
-    ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl),
-    // Tag/section facet archives are intentionally excluded from the sitemap.
-    
+    ...buildPaginationEntries('/logic-modules', modules.length, MODULES_PAGE_SIZE, siteUrl, latestDate(moduleDates)),
+    // Tag/section facet archives and /search/ are intentionally excluded from the sitemap.
+
     { loc: absoluteSiteUrl('/authors', siteUrl), lastmod: latestDate([...essayDates, ...bitDates]) },
     ...AUTHORS.map((author) => {
       const authored = groupedByAuthor.get(author.id);
       const authorDates = [
-        ...(authored?.essays.map((entry) => entry.data.pubDate.toISOString()) ?? []),
-        ...(authored?.bits.map((entry) => entry.data.pubDate.toISOString()) ?? []),
+        ...(authored?.essays.map(essayLastMod) ?? []),
+        ...(authored?.bits.map(bitLastMod) ?? []),
       ];
       return {
         loc: absoluteSiteUrl(getAuthorProfilePath(author.id), siteUrl),
@@ -110,18 +112,19 @@ export async function GET({ site }: APIContext) {
     // 4. Individual Content Entries
     ...essays.map((entry: EssayEntry) => ({
       loc: absoluteSiteUrl(`/essays/${entry.id}`, siteUrl),
-      lastmod: entry.data.pubDate.toISOString(),
+      lastmod: essayLastMod(entry),
     })),
     ...bits.map((entry: BitEntry) => ({
       loc: absoluteSiteUrl(`/bits/${entry.id}`, siteUrl),
-      lastmod: entry.data.pubDate.toISOString(),
+      lastmod: bitLastMod(entry),
     })),
     ...modules.map((entry: LogicModuleEntry) => ({
       loc: absoluteSiteUrl(`/logic-modules/${entry.id}`, siteUrl),
+      ...(entry.data.updatedDate ? { lastmod: entry.data.updatedDate.toISOString() } : {}),
     })),
   ];
 
-  const xml =[
+  const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...entries.map(buildUrlTag),

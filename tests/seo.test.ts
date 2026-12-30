@@ -4,6 +4,7 @@ import {
   absoluteSiteUrl,
   buildArticleStructuredData,
   buildPersonStructuredData,
+  extractImageStem,
   getImageDimensions,
   serializeJsonLd,
   truncateMetadata,
@@ -22,6 +23,12 @@ test('absoluteSiteUrl resolves paths against the configured site and canonicaliz
 
   assert.equal(absoluteSiteUrl('/essays', siteUrl), 'https://philosophyspread.live/essays/');
   assert.equal(absoluteSiteUrl('/sitemap.xml', siteUrl), 'https://philosophyspread.live/sitemap.xml');
+});
+
+test('extractImageStem normalizes paths, query strings, and extensions', () => {
+  assert.equal(extractImageStem('/boredom.png'), 'boredom');
+  assert.equal(extractImageStem('../assets/editorial/Choice.AVIF?v=2'), 'choice');
+  assert.equal(extractImageStem('https://philosophyspread.live/metaphysics.avif'), 'metaphysics');
 });
 
 test('getImageDimensions handles known assets and query strings', () => {
@@ -140,9 +147,22 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     image: { url: 'https://philosophyspread.live/img.png' },
   });
 
-  assert.deepEqual(withUrlOnlyImage.image, {
+  const withExtras = buildArticleStructuredData({
+    ...baseInput,
+    updatedDate: new Date('2026-04-10T00:00:00.000Z'),
+    wordCount: 850,
+    timeRequired: 'PT4M',
+    publisherLogo: { url: 'https://philosophyspread.live/logo.png', width: 512, height: 512 },
+  });
+
+  assert.equal(withExtras.dateModified, '2026-04-10T00:00:00.000Z');
+  assert.equal(withExtras.wordCount, 850);
+  assert.equal(withExtras.timeRequired, 'PT4M');
+  assert.deepEqual((withExtras.publisher as Record<string, unknown>).logo, {
     '@type': 'ImageObject',
-    url: 'https://philosophyspread.live/img.png',
+    url: 'https://philosophyspread.live/logo.png',
+    width: 512,
+    height: 512,
   });
 });
 

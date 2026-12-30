@@ -43,5 +43,5 @@ const allModules = await getSortedLogicModules();
   <Fragment slot="filters">
     <LogicFacetChips modules={allModules} activeSection={sectionId} activeLabel={sectionLabel} />
   </Fragment>
-  <LogicModuleGrid modules={page.data} />
+  <LogicModuleGrid modules={page.data} headingLevel="h2" />
 </ArchivePageLayout>

@@ -8,6 +8,7 @@ interface Props {
   description: string;
   moduleNumber?: string;
   icon?: IconName;
+  headingLevel?: 'h2' | 'h3';
   class?: string;
   titleClass?: string;
 }
@@ -17,9 +18,12 @@ const {
   description,
   moduleNumber,
   icon = 'open_in_new',
+  headingLevel = 'h3',
   class: className = '',
   titleClass = '',
 } = Astro.props;
+
+const Heading = headingLevel;
 
 const MAX_DESCRIPTION_WORDS = 20;
 const displayDescription = truncateWords(description, MAX_DESCRIPTION_WORDS);
@@ -32,7 +36,7 @@ const displayDescription = truncateWords(description, MAX_DESCRIPTION_WORDS);
       {icon && <Icon name={icon} class="h-5 w-5 shrink-0 text-secondary opacity-40 group-hover:opacity-100 transition-opacity" />}
     </div>
   )}
-  <h3 class={`font-headline font-bold text-secondary mb-4 ${titleClass ? titleClass : (moduleNumber ? 'text-3xl' : 'text-2xl')}`}>{title}</h3>
+  <Heading class={`font-headline font-bold text-secondary mb-4 ${titleClass ? titleClass : (moduleNumber ? 'text-3xl' : 'text-2xl')}`}>{title}</Heading>
   <p class="font-body text-lg text-on-surface-variant leading-relaxed mb-6 flex-grow min-h-[5.5rem]">
     {displayDescription}
   </p>

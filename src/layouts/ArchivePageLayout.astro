@@ -58,6 +58,8 @@ const pageTitle = page.lastPage === 1 ? titleBase : `${titleBase} - Page ${page.
   description={description}
   keywords={keywords}
   canonical={canonicalPath}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
   breadcrumbs={breadcrumbs}
 >
   <Header />

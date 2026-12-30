@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import defaultSocialImage from '../assets/og-default.jpg';
+import siteLogoImage from '../assets/logo.png';
 import { getSiteUrl } from '../utils/site';
 import {
   absoluteSiteUrl,
@@ -35,9 +36,13 @@ interface Props {
   includeSiteSchema?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: readonly string[];
   author?: string;
   authorUrl?: string;
   authorSameAs?: readonly string[];
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
 const {
@@ -56,9 +61,13 @@ const {
   includeSiteSchema,
   publishedTime,
   modifiedTime,
+  articleSection,
+  articleTags = [],
   author,
   authorUrl,
   authorSameAs,
+  prevUrl,
+  nextUrl,
 } = Astro.props as Props;
 
 // The publishable key suffix base64-decodes to the Clerk frontend API
@@ -116,6 +125,10 @@ const metaTitle = truncateMetadata(title, 70);
 const shouldIncludeSiteSchema = includeSiteSchema ?? true;
 const organizationId = `${siteUrl.toString()}#organization`;
 const websiteId = `${siteUrl.toString()}#website`;
+const organizationLogoUrl = new URL(siteLogoImage.src, siteUrl).toString();
+const searchUrlTemplate = `${absoluteSiteUrl('/search/', siteUrl)}?q={search_term_string}`;
+const resolvedPrevUrl = prevUrl ? absoluteSiteUrl(prevUrl, siteUrl) : undefined;
+const resolvedNextUrl = nextUrl ? absoluteSiteUrl(nextUrl, siteUrl) : undefined;
 
 const defaultStructuredData: Array<Record<string, unknown>> = [];
 
@@ -130,6 +143,14 @@ if (!noindex && shouldIncludeSiteSchema) {
       description: SITE_DESCRIPTION,
       inLanguage: 'en-US',
       publisher: { '@id': organizationId },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: searchUrlTemplate,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@context': 'https://schema.org',
@@ -139,9 +160,12 @@ if (!noindex && shouldIncludeSiteSchema) {
       url: siteUrl.toString(),
       logo: {
         '@type': 'ImageObject',
-        url: new URL('/favicon.svg', siteUrl).toString(),
+        url: organizationLogoUrl,
+        width: siteLogoImage.width,
+        height: siteLogoImage.height,
       },
       sameAs: [
+        'https://github.com/tanmay442/PhilosophySpread',
         'https://www.linkedin.com/in/goeltanmay442/',
         'https://www.instagram.com/gtanmay442',
         'https://x.com/gtanmay442',
@@ -240,7 +264,12 @@ const robotsContent = noindex
     <meta name="twitter:image:alt" content={imageAlt} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {articleSection && <meta property="article:section" content={articleSection} />}
+    {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
     {author && <meta property="article:author" content={authorUrl ?? author} />}
+    {resolvedPrevUrl && <link rel="prev" href={resolvedPrevUrl} />}
+    {resolvedNextUrl && <link rel="next" href={resolvedNextUrl} />}
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS Feed`} href="/rss.xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
@@ -262,56 +291,6 @@ const robotsContent = noindex
       ]}
     />
     <Font cssVariable="--font-jetbrains-mono" preload={[{ weight: 400, style: 'normal' }]} />
-    <style is:global>
-      .hard-offset-teal {
-        box-shadow: 4px 4px 0px 0px #1A1A1A;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      .hard-offset-teal:hover {
-        transform: translateY(-4px);
-        box-shadow: 8px 8px 0px 0px #1A1A1A;
-      }
-
-      body {
-        font-family: var(--font-newsreader), serif;
-        background-color: #fdfcf0;
-        color: #1a1a1a;
-        line-height: 1.7;
-      }
-
-      :where(h1, .h1) {
-        color: #1a1a1a;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-
-      :where(h2, .h2) {
-        color: #1a1a1a;
-        font-weight: 600;
-      }
-
-      :where(h3, .h3) {
-        color: #1a1a1a;
-        font-weight: 600;
-      }
-
-      :where(p, article) {
-        color: #1a1a1a;
-      }
-
-      ::selection {
-        background-color: #e6d0ff;
-        color: #1a1a1a;
-      }
-
-      :where(.card, .quiz-container, blockquote, pre, code) {
-        background-color: #fffdf6;
-      }
-
-      :where(hr, .border) {
-        border-color: #1a1a1a;
-      }
-    </style>
   </head>
   <body class="bg-background text-on-surface min-h-screen">
     <slot />

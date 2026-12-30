@@ -12,6 +12,18 @@ const CONTENT_IMAGE_DIMENSIONS: Readonly<Record<string, { width: number; height:
   '/morality.avif': { width: 960, height: 1088 },
 };
 
+export function extractImageStem(pathname: string): string {
+  try {
+    const cleanPath = pathname.includes('://')
+      ? new URL(pathname).pathname
+      : pathname.split(/[?#]/)[0];
+    const baseName = cleanPath.split('/').pop() ?? '';
+    return baseName.replace(/\.[^.]+$/, '').trim().toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 export function getImageDimensions(pathname: string): { width: number; height: number } | undefined {
   try {
     return CONTENT_IMAGE_DIMENSIONS[new URL(pathname, 'https://philosophyspread.live').pathname];
@@ -24,17 +36,20 @@ interface PersonStructuredDataInput {
   name: string;
   url?: string;
   sameAs?: readonly string[];
+  description?: string;
 }
 
 export function buildPersonStructuredData({
   name,
   url,
   sameAs,
+  description,
 }: PersonStructuredDataInput): Record<string, unknown> {
   return {
     '@type': 'Person',
     name,
     ...(url ? { url } : {}),
+    ...(description ? { description } : {}),
     ...(sameAs && sameAs.length > 0 ? { sameAs: [...sameAs] } : {}),
   };
 }
@@ -51,12 +66,16 @@ interface ArticleStructuredDataInput {
   title: string;
   description: string;
   pubDate: Date;
+  updatedDate?: Date;
   category: string;
   tags: readonly string[];
   author: string;
   authorUrl?: string;
   authorSameAs?: readonly string[];
   image?: ArticleImage;
+  wordCount?: number;
+  timeRequired?: string;
+  publisherLogo?: ArticleImage;
 }
 
 export function buildArticleStructuredData({
@@ -65,13 +84,19 @@ export function buildArticleStructuredData({
   title,
   description,
   pubDate,
+  updatedDate,
   category,
   tags,
   author,
   authorUrl,
   authorSameAs,
   image,
+  wordCount,
+  timeRequired,
+  publisherLogo,
 }: ArticleStructuredDataInput): Record<string, unknown> {
+  const logoImage = publisherLogo ?? { url: new URL('/favicon.svg', siteUrl).toString() };
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -79,9 +104,12 @@ export function buildArticleStructuredData({
     headline: title,
     description,
     datePublished: pubDate.toISOString(),
+    ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
     articleSection: category,
     keywords: tags,
     inLanguage: 'en-US',
+    ...(wordCount !== undefined && wordCount > 0 ? { wordCount } : {}),
+    ...(timeRequired ? { timeRequired } : {}),
     author: buildPersonStructuredData({ name: author, url: authorUrl, sameAs: authorSameAs }),
     ...(image
       ? {
@@ -101,7 +129,10 @@ export function buildArticleStructuredData({
       url: siteUrl.toString(),
       logo: {
         '@type': 'ImageObject',
-        url: new URL('/favicon.svg', siteUrl).toString(),
+        url: logoImage.url,
+        ...(logoImage.width !== undefined && logoImage.height !== undefined
+          ? { width: logoImage.width, height: logoImage.height }
+          : {}),
       },
     },
   };

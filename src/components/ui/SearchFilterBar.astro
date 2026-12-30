@@ -1,0 +1,27 @@
+---
+import { SEARCH_TYPE_LABELS, type SearchTypeFilter } from '../../utils/search';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props as Props;
+const filterOrder: SearchTypeFilter[] = ['all', 'essay', 'bit', 'logic-module'];
+const buttonSizeClass = compact
+  ? 'px-2.5 py-1 text-[10px]'
+  : 'min-h-10 px-3.5 py-1.5 text-xs';
+---
+
+<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter results by content type">
+  {filterOrder.map((type) => (
+    <button
+      type="button"
+      data-search-filter={type}
+      aria-pressed={type === 'all' ? 'true' : 'false'}
+      class={`inline-flex items-center gap-1.5 border-2 border-secondary font-label uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${buttonSizeClass}`}
+    >
+      <span>{SEARCH_TYPE_LABELS[type]}</span>
+      <span data-search-filter-count class="tabular-nums opacity-80"></span>
+    </button>
+  ))}
+</div>
