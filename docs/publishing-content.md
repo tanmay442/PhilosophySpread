@@ -90,15 +90,35 @@ Never commit raw images under `src/assets/editorial/` or `src/assets/social/`. C
 
 ---
 
-## 6. Verify and Sync
+## 6. Adding Multiple Items at Once (Batch Publishing)
 
-Run the local validation checks before opening a pull request:
+You can publish multiple Essays, Idea-Bits, Logic Modules, and Authors in a single commit or pull request:
+
+1. **Add new authors first** in `src/constants/authors.ts` (if any new writers are included in the batch).
+2. **Optimize and upload all essay images in one command:** Put every new essay's cover and social image into one local folder (`~/media/editorial/<slug>.*` and `~/media/social/<slug>.*`) and run:
+   ```bash
+   pnpm sync:media -- --dir ~/media
+   ```
+   The script validates every image before uploading anything, skips unchanged hashes, and updates `src/constants/media-manifest.json` once for the entire batch.
+3. **Create all `.mdx` files** in `src/content/{essays,bits,logic-modules}/`:
+   - Assign unique, sequential `bitNumber` values across all new Idea-Bits (for example `"09"`, `"10"`, `"11"`).
+   - Assign unique `moduleNumber` values across all new Logic Modules (for example `"L-11"`, `"L-12"`).
+   - Internal links and `prerequisites` can reference either existing published entries or other published entries in the same batch.
+4. **Keep everything in one commit or PR** (all new `.mdx` files + updated `src/constants/media-manifest.json` + any `src/constants/authors.ts` edits), then run the verification checks once below.
+
+> **Large bulk imports:** Incremental D1 sync caps each run at `10,000` writes (~5–8 writes per entry). Batches of hundreds of entries run in a single sync; split imports above ~1,000 entries across multiple commits.
+
+---
+
+## 7. Verify and Sync
+
+Run the local validation checks once for your single entry or full batch before opening a pull request:
 
 ```bash
 pnpm db:migrate:local && pnpm sync:d1:local
-pnpm lint && pnpm check && pnpm test && pnpm build
+pnpm generate-types && pnpm lint && pnpm check && pnpm test && pnpm build
 ```
 
 When your pull request merges to `master`:
 - Cloudflare Workers Builds deploys the updated static pages and Worker.
-- `.github/workflows/sync-cloudflare-content.yml` runs `pnpm db:migrate:remote` and `pnpm sync:d1:remote` to update D1 archives and FTS5 search automatically.
+- `.github/workflows/sync-cloudflare-content.yml` runs `pnpm db:migrate:remote` and `pnpm sync:d1:remote` to update D1 archives and FTS5 search automatically (writing only changed entries).
