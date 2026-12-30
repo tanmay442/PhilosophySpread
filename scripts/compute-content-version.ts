@@ -8,6 +8,7 @@ const TRANSFORM_FILES = [
   'src/constants/logic-modules.ts',
   'src/utils/facets.ts',
   'src/utils/reading.ts',
+  'scripts/sync-content-d1.ts',
 ] as const;
 
 /**

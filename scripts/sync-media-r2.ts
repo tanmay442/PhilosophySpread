@@ -244,10 +244,11 @@ async function main(): Promise<void> {
       if (!existsSync(kindDir)) continue;
 
       for (const file of readdirSync(kindDir).sort()) {
-        const rawExt = path.extname(file).toLowerCase();
+        const origExt = path.extname(file);
+        const rawExt = origExt.toLowerCase();
         if (!ALLOWED_INPUT_EXTS.has(rawExt)) continue;
 
-        const stem = path.basename(file, rawExt).trim().toLowerCase();
+        const stem = path.basename(file, origExt).trim().toLowerCase();
         if (!VALID_STEM_RE.test(stem)) {
           throw new Error(
             `Invalid media filename "${file}": stem "${stem}" must match /^[a-z0-9-]+$/.`,

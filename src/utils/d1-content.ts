@@ -130,6 +130,7 @@ interface D1AuthorProfileRow {
   name: string;
   bio: string | null;
   links_json: string;
+  content_hash: string;
   essay_count: number;
   bit_count: number;
   top_topics_json: string;
@@ -509,11 +510,15 @@ async function loadPaginatedArchiveD1<T>(
   };
 }
 
+const MAX_ARCHIVE_PAGE = 100_000;
+
 export async function loadPaginatedEssays(
   pageNumber: number,
   tagSlug?: string,
 ): Promise<PaginatedArchiveResult<EssaySummaryItem> | null> {
-  if (!Number.isInteger(pageNumber) || pageNumber < 1) return null;
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || pageNumber > MAX_ARCHIVE_PAGE) {
+    return null;
+  }
   if (tagSlug && !VALID_TAG_SLUGS.has(tagSlug)) return null;
   const basePath = tagSlug ? `/essays/tag/${tagSlug}` : '/essays';
 
@@ -555,7 +560,9 @@ export async function loadPaginatedBits(
   pageNumber: number,
   tagSlug?: string,
 ): Promise<PaginatedArchiveResult<BitSummaryItem> | null> {
-  if (!Number.isInteger(pageNumber) || pageNumber < 1) return null;
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || pageNumber > MAX_ARCHIVE_PAGE) {
+    return null;
+  }
   if (tagSlug && !VALID_TAG_SLUGS.has(tagSlug)) return null;
   const basePath = tagSlug ? `/bits/tag/${tagSlug}` : '/bits';
 
@@ -597,7 +604,9 @@ export async function loadAuthorProfile(
   tab: AuthorTab,
   pageNumber: number,
 ): Promise<AuthorProfileResult | null> {
-  if (!Number.isInteger(pageNumber) || pageNumber < 1) return null;
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || pageNumber > MAX_ARCHIVE_PAGE) {
+    return null;
+  }
   // Pre-D1 static allowlist check -> 0 D1 reads on unknown/bot author slugs.
   if (!AUTHORS_BY_ID.has(authorId)) return null;
   if (tab === 'all' && pageNumber > 1) return null;
@@ -616,7 +625,7 @@ export async function loadAuthorProfile(
     const statements: D1PreparedStatement[] = [
       db
         .prepare(
-          `SELECT id, name, bio, links_json, essay_count, bit_count, top_topics_json, latest_pub_date
+          `SELECT id, name, bio, links_json, content_hash, essay_count, bit_count, top_topics_json, latest_pub_date
            FROM authors
            WHERE id = ?`,
         )
@@ -658,7 +667,9 @@ export async function loadAuthorProfile(
     const batch = await runBatchedD1(statements);
     const authorRow = batch?.[0]?.results?.[0] as unknown as D1AuthorProfileRow | undefined;
 
-    if (batch && authorRow) {
+    // Only accept precomputed counters once sync has written a non-empty content_hash
+    // (Migration 0003 clears authors.content_hash = '' before sync populates stats).
+    if (batch && authorRow && authorRow.content_hash !== '') {
       const essayCount = Number(authorRow.essay_count ?? 0);
       const bitCount = Number(authorRow.bit_count ?? 0);
       const essaysPage = buildPageInfo(basePath, essayPageNum, essayCount, ESSAYS_PAGE_SIZE, '?tab=essays');

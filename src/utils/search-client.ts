@@ -255,7 +255,6 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
   let activeType: SearchTypeFilter = 'all';
   let debounceTimer: number | null = null;
   let activeController: AbortController | null = null;
-  let lastExecutedKey = '';
 
   if (syncUrl) {
     const params = new URLSearchParams(window.location.search);
@@ -328,7 +327,6 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     if (!normalizedQuery) {
       activeController?.abort();
       activeController = null;
-      lastExecutedKey = '';
       clearDisplay();
       return;
     }
@@ -336,17 +334,11 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     if (normalizedQuery.length < MIN_SEARCH_QUERY_LENGTH) {
       activeController?.abort();
       activeController = null;
-      lastExecutedKey = '';
       if (bodyEl) bodyEl.hidden = false;
       resultsList.replaceChildren();
       updateFilterButtonStyles(filterButtons, activeType, null);
       statusEl.hidden = false;
       statusEl.textContent = `Type at least ${MIN_SEARCH_QUERY_LENGTH} characters…`;
-      return;
-    }
-
-    const executionKey = buildCacheKey(activeType, normalizedQuery);
-    if (executionKey === lastExecutedKey && resultsList.children.length > 0) {
       return;
     }
 
@@ -365,18 +357,15 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
       const res = await fetchSearchResults(query, activeType, controller.signal);
       if (controller.signal.aborted) return;
       if (!res.ok) {
-        lastExecutedKey = '';
         resultsList.replaceChildren();
         statusEl.hidden = false;
         statusEl.textContent = res.message;
         return;
       }
-      lastExecutedKey = executionKey;
       renderPayload(query, res.data);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
       if (controller.signal.aborted) return;
-      lastExecutedKey = '';
       resultsList.replaceChildren();
       statusEl.hidden = false;
       statusEl.textContent = 'Search is temporarily unavailable.';
