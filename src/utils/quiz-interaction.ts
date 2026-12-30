@@ -1,4 +1,4 @@
-const BASE_OPTION_CLASSES = ['border-outline', 'hover:bg-surface-container-low'];
+const BASE_OPTION_CLASSES = ['border-outline', 'hover:border-primary', 'hover:bg-surface-container-low'];
 const CORRECT_OPTION_CLASSES = ['bg-primary-container', 'border-primary', 'text-secondary', 'font-bold'];
 const WRONG_OPTION_CLASSES = ['bg-tertiary-container', 'border-tertiary', 'text-secondary'];
 const CORRECT_FEEDBACK_CLASS =
@@ -41,7 +41,7 @@ function resetOptions(options: HTMLButtonElement[]): void {
 
 function lockOption(option: HTMLButtonElement): void {
   option.disabled = true;
-  option.classList.remove('cursor-pointer', 'motion-safe:hover:scale-[1.02]', 'hover:bg-surface-container-low');
+  option.classList.remove('cursor-pointer', 'hover:border-primary', 'hover:bg-surface-container-low');
   option.classList.add('cursor-not-allowed');
 }
 

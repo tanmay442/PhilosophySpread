@@ -16,13 +16,13 @@ const { bits } = Astro.props;
         <h2 class="font-headline text-5xl mb-4">Idea-Bits</h2>
         <p class="font-label text-sm text-secondary uppercase tracking-widest">Dense fragments of wisdom updated bi-weekly.</p>
       </div>
-      <a href="/bits/" class="hidden md:inline-block font-label text-xs bg-primary text-on-primary px-3 py-1 hover:bg-tertiary hover:text-on-tertiary transition-colors">LIVE FEED</a>
+      <a href="/bits/" class="hidden md:inline-block font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-3.5 py-1.5 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline shrink-0 ml-6">ALL BITS</a>
     </div>
     
     <BitGrid bits={bits} headingLevel="h3" layout="columns" />
 
     <div class="mt-8 flex md:hidden justify-center">
-      <a href="/bits/" class="font-label text-xs bg-primary text-on-primary px-4 py-2 hover:bg-tertiary hover:text-on-tertiary transition-colors">LIVE FEED</a>
+      <a href="/bits/" class="font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-4 py-2 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline">ALL BITS</a>
     </div>
   </div>
 </section>

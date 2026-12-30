@@ -62,7 +62,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     return nextResponse;
   };
 
-  if (shouldSkipClerkMiddleware(context.url.pathname)) {
+  const skipClerkInLocalDevWithoutSecret =
+    import.meta.env.DEV && !import.meta.env.CLERK_SECRET_KEY;
+
+  if (shouldSkipClerkMiddleware(context.url.pathname) || skipClerkInLocalDevWithoutSecret) {
     return addSecurityHeaders(await runNext());
   }
 

@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Icon from '../components/ui/Icon.astro';
+import SearchFilterBar from '../components/ui/SearchFilterBar.astro';
+---
+
+<BaseLayout
+  title="Search | Philosophy Spread"
+  description="Search across Philosophy Spread Logic and Reasoning, Idea-Bits, and Essays."
+  keywords={['search', 'philosophy spread', 'logic and reasoning', 'essays', 'idea-bits']}
+  canonical="/search/"
+  noindex
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Search', url: '/search/' },
+  ]}
+>
+  <Header />
+
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-24 max-w-3xl mx-auto min-h-[70vh]">
+    <h1 class="text-5xl md:text-6xl font-bold italic tracking-tighter text-secondary mb-8">Search</h1>
+
+    <section data-search-page data-search-sync-url="true" aria-label="Site search">
+      <div class="relative flex items-center border-b-2 border-secondary pb-2">
+        <Icon name="search" class="h-5 w-5 shrink-0 text-on-surface-variant mr-3" />
+        <label for="page-search-input" class="sr-only">Search</label>
+        <input
+          id="page-search-input"
+          data-search-input
+          type="search"
+          autocomplete="off"
+          placeholder="Search Logic and Reasoning, Idea-Bits, Essays…"
+          class="w-full bg-transparent font-body text-xl text-on-surface placeholder:text-on-surface-variant/65 focus:outline-none"
+        />
+      </div>
+
+      <div class="mt-2 border-b border-secondary/15">
+        <SearchFilterBar />
+      </div>
+
+      <p
+        data-search-status
+        role="status"
+        aria-live="polite"
+        hidden
+        class="py-8 text-base text-on-surface-variant"
+      ></p>
+
+      <ul data-search-results class="divide-y divide-secondary/15"></ul>
+
+      <noscript>
+        <p class="mt-8 text-base text-on-surface-variant">
+          JavaScript is required for search. Browse directly:
+          <a href="/logic-modules/" class="underline ml-1">Logic and Reasoning</a>,
+          <a href="/bits/" class="underline ml-1">Idea-Bits</a>,
+          <a href="/essays/" class="underline ml-1">Essays</a>.
+        </p>
+      </noscript>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  [data-search-input]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+</style>
+
+<script>
+  import { initSearchExperience } from '../utils/search-client';
+
+  initSearchExperience();
+</script>

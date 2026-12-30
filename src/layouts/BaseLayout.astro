@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import defaultSocialImage from '../assets/og-default.jpg';
+import siteLogoImage from '../assets/logo.png';
 import { getSiteUrl } from '../utils/site';
 import {
   absoluteSiteUrl,
@@ -35,9 +36,13 @@ interface Props {
   includeSiteSchema?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: readonly string[];
   author?: string;
   authorUrl?: string;
   authorSameAs?: readonly string[];
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
 const {
@@ -56,9 +61,13 @@ const {
   includeSiteSchema,
   publishedTime,
   modifiedTime,
+  articleSection,
+  articleTags = [],
   author,
   authorUrl,
   authorSameAs,
+  prevUrl,
+  nextUrl,
 } = Astro.props as Props;
 
 // The publishable key suffix base64-decodes to the Clerk frontend API
@@ -116,6 +125,10 @@ const metaTitle = truncateMetadata(title, 70);
 const shouldIncludeSiteSchema = includeSiteSchema ?? true;
 const organizationId = `${siteUrl.toString()}#organization`;
 const websiteId = `${siteUrl.toString()}#website`;
+const organizationLogoUrl = new URL(siteLogoImage.src, siteUrl).toString();
+const searchUrlTemplate = `${absoluteSiteUrl('/search/', siteUrl)}?q={search_term_string}`;
+const resolvedPrevUrl = prevUrl ? absoluteSiteUrl(prevUrl, siteUrl) : undefined;
+const resolvedNextUrl = nextUrl ? absoluteSiteUrl(nextUrl, siteUrl) : undefined;
 
 const defaultStructuredData: Array<Record<string, unknown>> = [];
 
@@ -130,6 +143,14 @@ if (!noindex && shouldIncludeSiteSchema) {
       description: SITE_DESCRIPTION,
       inLanguage: 'en-US',
       publisher: { '@id': organizationId },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: searchUrlTemplate,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@context': 'https://schema.org',
@@ -139,9 +160,12 @@ if (!noindex && shouldIncludeSiteSchema) {
       url: siteUrl.toString(),
       logo: {
         '@type': 'ImageObject',
-        url: new URL('/favicon.svg', siteUrl).toString(),
+        url: organizationLogoUrl,
+        width: siteLogoImage.width,
+        height: siteLogoImage.height,
       },
       sameAs: [
+        'https://github.com/tanmay442/PhilosophySpread',
         'https://www.linkedin.com/in/goeltanmay442/',
         'https://www.instagram.com/gtanmay442',
         'https://x.com/gtanmay442',
@@ -238,9 +262,14 @@ const robotsContent = noindex
     <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={resolvedImageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
-    {author && <meta property="article:author" content={authorUrl ?? author} />}
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {type === 'article' && articleSection && <meta property="article:section" content={articleSection} />}
+    {type === 'article' && articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {type === 'article' && author && <meta property="article:author" content={authorUrl ?? author} />}
+    {resolvedPrevUrl && <link rel="prev" href={resolvedPrevUrl} />}
+    {resolvedNextUrl && <link rel="next" href={resolvedNextUrl} />}
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS Feed`} href="/rss.xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />

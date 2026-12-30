@@ -23,13 +23,16 @@ const getColor = (value: string) =>
   colorByValue[value.trim().toUpperCase()] ?? 'text-secondary bg-surface-container-low';
 ---
 
-<div class="my-8 overflow-x-auto">
-  <table class="w-full text-left border-collapse border-2 border-secondary">
+<div class="truth-table-wrap not-prose my-6 sm:my-8 overflow-x-auto">
+  <table class="w-full min-w-[260px] text-left border-collapse border-2 border-secondary bg-surface-container-lowest">
     <caption class="sr-only">{caption}</caption>
     <thead>
-      <tr class="bg-surface-container">
-        {variables.map((variable) => (
-          <th scope="col" class="p-2 md:p-3 font-label text-xs uppercase tracking-widest text-primary text-center border border-secondary/50">
+      <tr class="bg-surface-container border-b-2 border-secondary">
+        {variables.map((variable, index) => (
+          <th
+            scope="col"
+            class={`px-2.5 py-2 sm:px-4 sm:py-2.5 font-label text-[11px] sm:text-xs font-bold tracking-wider text-secondary text-center border border-secondary/35 ${index === variables.length - 1 ? 'border-l-2 border-l-secondary text-primary' : ''}`}
+          >
             {variable}
           </th>
         ))}
@@ -39,11 +42,11 @@ const getColor = (value: string) =>
       {rows.map((row) => (
         <tr>
           {row.inputs.map((input) => (
-            <td class={`p-2 md:p-3 font-mono text-center text-lg border border-secondary/50 ${getColor(input)}`}>
+            <td class={`px-2.5 py-2 sm:px-4 sm:py-2.5 font-mono text-center text-sm sm:text-base font-bold tabular-nums border border-secondary/30 ${getColor(input)}`}>
               {input}
             </td>
           ))}
-          <td class={`p-2 md:p-3 font-mono text-center text-lg border border-secondary/50 ${getColor(row.result)}`}>
+          <td class={`px-2.5 py-2 sm:px-4 sm:py-2.5 font-mono text-center text-sm sm:text-base font-bold tabular-nums border border-secondary/30 border-l-2 border-l-secondary ${getColor(row.result)}`}>
             {row.result}
           </td>
         </tr>

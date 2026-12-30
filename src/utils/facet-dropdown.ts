@@ -29,14 +29,39 @@ export function initFacetDropdowns(): void {
     button.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
+        event.stopPropagation();
         setOpen(true, true);
       }
     });
 
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) {
+      if (!isOpen()) {
+        return;
+      }
+      if (event.key === 'Escape') {
         setOpen(false);
         button.focus();
+        return;
+      }
+      const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('a[href]'));
+      if (links.length === 0) {
+        return;
+      }
+      const currentIndex = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        links[(currentIndex + 1 + links.length) % links.length]?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const targetIndex =
+          currentIndex < 0 ? links.length - 1 : (currentIndex - 1 + links.length) % links.length;
+        links[targetIndex]?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        links[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        links[links.length - 1]?.focus();
       }
     });
 

@@ -1,0 +1,24 @@
+---
+import type { SearchTypeFilter } from '../../utils/search';
+
+const tabs: ReadonlyArray<{ type: SearchTypeFilter; label: string }> = [
+  { type: 'all', label: 'All' },
+  { type: 'logic-module', label: 'Logic and Reasoning' },
+  { type: 'bit', label: 'Idea-Bits' },
+  { type: 'essay', label: 'Essays' },
+];
+---
+
+<div class="flex flex-wrap items-center gap-x-5 gap-y-1" role="group" aria-label="Filter results by type">
+  {tabs.map(({ type, label }) => (
+    <button
+      type="button"
+      data-search-filter={type}
+      aria-pressed={type === 'all' ? 'true' : 'false'}
+      class="inline-flex items-baseline gap-1.5 border-b-2 border-transparent py-2 text-xs tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <span>{label}</span>
+      <span data-search-filter-count class="text-[11px] tabular-nums opacity-60"></span>
+    </button>
+  ))}
+</div>

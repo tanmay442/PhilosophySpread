@@ -10,8 +10,8 @@ import {
 } from '../src/utils/facets.ts';
 
 test('slugifyTag produces lowercase hyphenated slugs', () => {
-  assert.equal(slugifyTag('Thought Experiments'), 'thought-experiments');
-  assert.equal(slugifyTag('Evolutionary Biology'), 'evolutionary-biology');
+  assert.equal(slugifyTag('Philosophy of Mind'), 'philosophy-of-mind');
+  assert.equal(slugifyTag('Political Philosophy'), 'political-philosophy');
   assert.equal(slugifyTag('Logic'), 'logic');
   assert.equal(slugifyTag('  Ethics  '), 'ethics');
 });
@@ -24,7 +24,9 @@ test('slugifyTag rejects tags with no slug-safe characters', () => {
 test('createTagSlugMap maps every configured tag without collisions', () => {
   const slugByTag = createTagSlugMap(CONTENT_TAGS);
   assert.equal(slugByTag.size, CONTENT_TAGS.length);
-  assert.equal(slugByTag.get('Thought Experiments'), 'thought-experiments');
+  assert.equal(slugByTag.get('Philosophy of Mind'), 'philosophy-of-mind');
+  assert.equal(slugByTag.get('East Asian Philosophy'), 'east-asian-philosophy');
+  assert.equal(slugByTag.get('Ontology'), 'ontology');
 });
 
 test('createTagSlugMap rejects colliding tag names', () => {
@@ -35,13 +37,13 @@ test('getTagCounts orders by count desc then tag name asc', () => {
   const counts = getTagCounts([
     { data: { tags: ['Logic', 'Ethics'] } },
     { data: { tags: ['Ethics'] } },
-    { data: { tags: ['Logic', 'Paradox'] } },
+    { data: { tags: ['Logic', 'Stoicism'] } },
   ]);
 
   assert.deepEqual(counts, [
     { tag: 'Ethics', slug: 'ethics', count: 2 },
     { tag: 'Logic', slug: 'logic', count: 2 },
-    { tag: 'Paradox', slug: 'paradox', count: 1 },
+    { tag: 'Stoicism', slug: 'stoicism', count: 1 },
   ]);
 });
 

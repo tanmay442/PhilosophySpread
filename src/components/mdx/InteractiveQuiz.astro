@@ -18,42 +18,56 @@ const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 const quizKey = buildQuizKey(id, questions);
 ---
 
-<div class="my-12 space-y-12 quiz-container">
+<div class="not-prose my-8 sm:my-10 space-y-6 sm:space-y-8 quiz-container">
   {questions.map((q, qIndex) => (
     <div
-      class="border-2 border-outline p-8 bg-surface-container-lowest relative question-block"
+      class="border-2 border-outline p-4 sm:p-6 md:p-7 bg-surface-container-lowest question-block"
       data-question-index={qIndex}
       role="group"
       aria-labelledby={`quiz-${quizKey}-question-${qIndex}`}
     >
-      <div aria-hidden="true" class="absolute -top-3 -left-3 bg-primary text-on-primary font-label text-xs px-3 py-1 border-2 border-outline">
-        Q{qIndex + 1}
+      <div class="mb-3">
+        <span aria-hidden="true" class="inline-block bg-primary text-on-primary font-label text-[11px] font-bold px-2.5 py-0.5 tracking-widest uppercase tabular-nums">
+          Q{qIndex + 1}
+        </span>
       </div>
-      
-      <h3 id={`quiz-${quizKey}-question-${qIndex}`} class="font-headline text-2xl mb-6 text-on-surface" set:html={q.question}></h3>
-      
-      <div class="space-y-3 options-container">
+
+      <h3 id={`quiz-${quizKey}-question-${qIndex}`} class="font-headline text-lg sm:text-xl md:text-2xl leading-snug mb-4 sm:mb-5 text-on-surface" set:html={q.question}></h3>
+
+      <div class="space-y-2.5 sm:space-y-3 options-container">
         {q.options.map((opt, oIndex) => (
-          <button 
+          <button
             type="button"
-            class="w-full text-left border-2 border-outline p-4 flex items-center motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-in-out motion-safe:transform motion-safe:hover:scale-[1.02] hover:bg-surface-container-low option-btn group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="w-full min-h-12 text-left border-2 border-outline px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-baseline gap-3 transition-colors duration-150 hover:border-primary hover:bg-surface-container-low option-btn group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             data-correct={oIndex === q.correctIndex ? 'true' : 'false'}
             aria-describedby={`quiz-${quizKey}-feedback-${qIndex}`}
           >
-            <span class="font-label text-xs text-primary w-8 shrink-0 group-hover:scale-110 transition-transform option-letter">{letters[oIndex]}.</span>
-            <span class="font-body text-lg text-on-surface" set:html={opt}></span>
+            <span class="font-label text-xs font-bold text-primary shrink-0 option-letter">{letters[oIndex]}.</span>
+            <span class="font-body text-base sm:text-lg leading-snug text-on-surface" set:html={opt}></span>
           </button>
         ))}
       </div>
-      
+
       <div class="hidden explanation-template" aria-hidden="true" set:html={q.feedback}></div>
 
-      <div id={`quiz-${quizKey}-feedback-${qIndex}`} class="mt-4 p-4 text-sm hidden motion-safe:transition-all motion-safe:duration-300 feedback-container" role="status" aria-live="polite" aria-atomic="true">
-        <span class="feedback-content font-body text-base"></span>
+      <div id={`quiz-${quizKey}-feedback-${qIndex}`} class="mt-4 p-3.5 sm:p-4 text-sm hidden feedback-container" role="status" aria-live="polite" aria-atomic="true">
+        <span class="feedback-content font-body text-base leading-relaxed"></span>
       </div>
     </div>
   ))}
 </div>
+
+<style is:global>
+  .quiz-container code {
+    background-color: #f1e8d7;
+    color: #1a1a1a !important;
+    border: 1px solid rgba(26, 26, 26, 0.22);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.85em;
+    font-weight: 600;
+    padding: 0.1em 0.35em;
+  }
+</style>
 
 <script>
   import { initQuizInteractions } from '../../utils/quiz-interaction';

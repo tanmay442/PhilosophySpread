@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import SearchFilterBar from './SearchFilterBar.astro';
+---
+
+<dialog
+  id="search-modal"
+  data-search-compact="true"
+  aria-label="Search Philosophy Spread"
+  aria-modal="true"
+  class="search-dialog bg-transparent p-4 border-none outline-none"
+>
+  <div class="w-full max-w-xl border border-secondary bg-surface shadow-lg flex flex-col max-h-[75vh]">
+    <div class="flex items-center gap-3 px-4 py-3">
+      <Icon name="search" class="h-4 w-4 shrink-0 text-on-surface-variant" />
+      <label for="modal-search-input" class="sr-only">Search</label>
+      <input
+        id="modal-search-input"
+        data-search-input
+        type="search"
+        autocomplete="off"
+        placeholder="Search Logic and Reasoning, Idea-Bits, Essays…"
+        class="w-full bg-transparent font-body text-lg text-on-surface placeholder:text-on-surface-variant/65 focus:outline-none"
+      />
+      <button
+        type="button"
+        data-search-modal-close
+        aria-label="Close search"
+        class="p-1 text-on-surface-variant hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <Icon name="close" class="h-4 w-4" />
+      </button>
+    </div>
+
+    <div data-search-body hidden class="border-t border-secondary/20 flex flex-col overflow-hidden">
+      <div class="px-4 border-b border-secondary/15">
+        <SearchFilterBar />
+      </div>
+
+      <div class="overflow-y-auto">
+        <p
+          data-search-status
+          role="status"
+          aria-live="polite"
+          hidden
+          class="px-4 py-6 text-sm text-on-surface-variant"
+        ></p>
+        <ul data-search-results class="divide-y divide-secondary/10"></ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .search-dialog {
+    position: fixed;
+    inset: 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 38rem;
+    padding-top: min(14vh, 6.5rem);
+  }
+
+  .search-dialog:not([open]) {
+    display: none;
+  }
+
+  .search-dialog::backdrop {
+    background: rgba(26, 26, 26, 0.4);
+  }
+
+  .search-dialog :global([data-search-input]::-webkit-search-cancel-button) {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+</style>
+
+<script>
+  import { initSearchExperience } from '../../utils/search-client';
+
+  initSearchExperience();
+</script>

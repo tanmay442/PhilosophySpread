@@ -13,19 +13,13 @@ const { latestLogic, latestBit, latestEssay } = Astro.props;
 
 <section class="min-h-[calc(100dvh-80px)] grid grid-cols-1 md:grid-cols-10 border-b-2 border-secondary">
   <div class="md:col-span-6 flex flex-col justify-center p-12 lg:p-24 border-r-2 border-secondary bg-surface-container-lowest">
-    <h1 class="font-headline text-6xl md:text-8xl lg:text-9xl leading-[0.9] tracking-tighter text-on-surface mb-8">
+    <h1 class="font-headline text-6xl md:text-8xl lg:text-9xl leading-[0.9] tracking-tighter text-on-surface mb-12">
       I think, therefore<br/>I am
     </h1>
-    <div class="w-full overflow-hidden">
-      <p class="font-label text-primary mb-12 uppercase tracking-widest whitespace-nowrap 
-                 text-[clamp(0.75rem,2.5vw,1.25rem)]">
-        [ LOGIC MODULES + IDEA BITS ]
-      </p>
-    </div>
-    <div class="flex flex-wrap gap-4 font-label text-sm">
-      <a href="#logic" class="hover:text-primary transition-colors italic">01. REASONING</a>
-      <a href="#bits" class="hover:text-primary transition-colors italic">02. FRAGMENTS</a>
-      <a href="#essays" class="hover:text-primary transition-colors italic">03. ESSAYS</a>
+    <div class="flex flex-wrap gap-x-6 gap-y-3 font-label text-sm">
+      <a href="#logic" class="hover:text-primary transition-colors italic">LOGIC AND REASONING</a>
+      <a href="#bits" class="hover:text-primary transition-colors italic">IDEA-BITS</a>
+      <a href="#essays" class="hover:text-primary transition-colors italic">ESSAYS</a>
     </div>
   </div>
   <HeroRightPane latestLogic={latestLogic} latestBit={latestBit} latestEssay={latestEssay} />

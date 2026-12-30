@@ -19,27 +19,31 @@ import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
   const sortedModules = await getSortedLogicModules();
+  const moduleByNumber = Object.fromEntries(
+    sortedModules.map((m) => [m.data.moduleNumber, { id: m.id }]),
+  ) as Record<string, { id: string }>;
+
   return sortedModules.map((module: CollectionEntry<'logicModules'>, index: number) => ({
     params: { slug: module.id },
     props: {
       currentModule: module,
       prevModule: index > 0 ? sortedModules[index - 1] : null,
       nextModule: index < sortedModules.length - 1 ? sortedModules[index + 1] : null,
-      moduleByNumber: Object.fromEntries(
-        sortedModules.map((m) => [m.data.moduleNumber, { id: m.id }]),
-      ) as Record<string, { id: string }>,
+      moduleByNumber,
     },
   }));
 }
 
-const { currentModule, prevModule, nextModule, moduleByNumber } = Astro.props as {
-  currentModule: CollectionEntry<'logicModules'>;
-  prevModule: CollectionEntry<'logicModules'> | null;
-  nextModule: CollectionEntry<'logicModules'> | null;
-  moduleByNumber: Record<string, { id: string }>;
-};
+const { currentModule, prevModule, nextModule, moduleByNumber } =
+  Astro.props as {
+    currentModule: CollectionEntry<'logicModules'>;
+    prevModule: CollectionEntry<'logicModules'> | null;
+    nextModule: CollectionEntry<'logicModules'> | null;
+    moduleByNumber: Record<string, { id: string }>;
+  };
 
 const { Content } = await render(currentModule);
+const sectionLabel = getLogicSectionLabel(currentModule.data.section);
 
 const siteUrl = getSiteUrl(Astro.site);
 const moduleUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
@@ -53,6 +57,9 @@ const moduleStructuredData = {
   inLanguage: 'en-US',
   learningResourceType: 'Lesson',
   educationalLevel: currentModule.data.difficulty,
+  ...(currentModule.data.updatedDate
+    ? { dateModified: currentModule.data.updatedDate.toISOString() }
+    : {}),
   isPartOf: { '@id': `${siteUrl.toString()}#website` },
   provider: {
     '@type': 'Organization',
@@ -71,26 +78,27 @@ const components = {
 ---
 
 <BaseLayout
-  title={`${currentModule.data.title} | Logic Modules`}
+  title={`${currentModule.data.title} | Logic and Reasoning`}
   description={currentModule.data.description}
-  keywords={['logic module', 'reasoning', 'critical thinking', getLogicSectionLabel(currentModule.data.section), currentModule.data.difficulty]}
+  keywords={['logic and reasoning', 'logic module', 'reasoning', 'critical thinking', sectionLabel, currentModule.data.difficulty]}
+  modifiedTime={currentModule.data.updatedDate?.toISOString()}
   breadcrumbs={[
     { name: 'Home', url: '/' },
-    { name: 'Logic Modules', url: '/logic-modules/' },
-    { name: getLogicSectionLabel(currentModule.data.section), url: `/logic-modules/section/${currentModule.data.section}/` },
+    { name: 'Logic and Reasoning', url: '/logic-modules/' },
+    { name: sectionLabel, url: `/logic-modules/section/${currentModule.data.section}/` },
     { name: currentModule.data.title, url: moduleUrl },
   ]}
   structuredData={moduleStructuredData}
 >
   <ReadingProgressBar />
   <Header />
-  
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-4xl mx-auto">
+
+  <main id="main-content" class="pt-24 sm:pt-32 px-4 sm:px-6 md:px-12 pb-16 sm:pb-20 max-w-4xl mx-auto">
     <article>
-      <header class="mb-16 border-b-2 border-secondary pb-12">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <span class="font-label text-sm text-primary font-bold tracking-[0.2em] uppercase">
-            [ {currentModule.data.moduleNumber} ]
+      <header class="mb-10 sm:mb-12 border-b-2 border-secondary pb-8 sm:pb-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
+          <span class="bg-primary text-on-primary font-label text-xs font-bold px-3 py-1 tracking-widest uppercase tabular-nums">
+            {currentModule.data.moduleNumber}
           </span>
           <span class="flex flex-wrap items-center justify-end gap-2">
             <span class="font-label text-xs border-2 border-secondary px-3 py-1 uppercase tracking-widest text-secondary">
@@ -100,21 +108,21 @@ const components = {
               href={`/logic-modules/section/${currentModule.data.section}/`}
               class="font-label text-xs border-2 border-secondary px-3 py-1 uppercase tracking-widest text-secondary no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              {getLogicSectionLabel(currentModule.data.section)}
+              {sectionLabel}
             </a>
           </span>
         </div>
-        <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-4 sm:mb-6">
           {currentModule.data.title}
         </h1>
-        <p class="text-xl text-on-surface-variant leading-relaxed font-body">
+        <p class="text-lg sm:text-xl text-on-surface-variant leading-relaxed font-body">
           {currentModule.data.description}
         </p>
-        
+
         {currentModule.data.prerequisites.length > 0 && (
-          <div class="mt-8 p-4 bg-surface-container-low border-l-4 border-secondary">
-            <h3 class="font-label text-xs uppercase tracking-widest text-secondary mb-2">Prerequisites:</h3>
-            <ul class="flex flex-wrap gap-4">
+          <div class="mt-6 p-4 bg-surface-container-low border-l-4 border-secondary">
+            <h2 class="font-label text-xs uppercase tracking-widest text-secondary mb-2">Prerequisites</h2>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
               {currentModule.data.prerequisites.map((prereq: string) => {
                 const prereqModule = moduleByNumber[prereq];
                 return prereqModule
@@ -129,8 +137,8 @@ const components = {
       <Prose variant="logicModule">
         <Content components={components} />
       </Prose>
-      
-      <nav class="mt-20 md:mt-24 pt-8 border-t-2 border-secondary flex gap-3 sm:gap-4 md:gap-8">
+
+      <nav class="mt-20 md:mt-24 pt-8 border-t-2 border-secondary flex gap-3 sm:gap-4 md:gap-8" aria-label="Module sequence">
         {prevModule ? (
           <a href={`/logic-modules/${prevModule.id}/`} class="group flex flex-1 min-w-0 h-[8.5rem] sm:h-[9.25rem] md:h-[10rem] flex-col justify-between items-start p-3 sm:p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 transition-colors">
             <span class="font-label text-[9px] sm:text-[10px] uppercase tracking-widest text-primary">&lt;- Previous Module</span>
@@ -139,7 +147,7 @@ const components = {
         ) : (
           <div class="flex-1 h-[8.5rem] sm:h-[9.25rem] md:h-[10rem] border-2 border-secondary/10 bg-surface-container-low/10"></div>
         )}
-        
+
         {nextModule ? (
           <a href={`/logic-modules/${nextModule.id}/`} class="group flex flex-1 min-w-0 h-[8.5rem] sm:h-[9.25rem] md:h-[10rem] flex-col justify-between items-start md:items-end text-left md:text-right p-3 sm:p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 transition-colors">
             <span class="font-label text-[9px] sm:text-[10px] uppercase tracking-widest text-primary">Next Module -&gt;</span>

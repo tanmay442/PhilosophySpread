@@ -28,16 +28,15 @@ const tagCounts = getTagCounts(allEssays);
 ---
 
 <ArchivePageLayout
-  eyebrow="[ Essays by Tag ]"
   heading={tagLabel}
   intro={`Long-form explorations tagged ${tagLabel.toLowerCase()} through classical lenses.`}
   description={`Philosophy Spread essays tagged ${tagLabel.toLowerCase()}: long-form philosophical writing on logic, ethics, and critical thought.`}
   keywords={['philosophy essays', tagLabel.toLowerCase(), 'critical thinking', 'long-form philosophy']}
   archivePath={`/essays/tag/${tagSlug}/`}
+  searchType="essay"
   page={page}
   parentBreadcrumb={{ name: 'Essays', url: '/essays/' }}
   title={`${tagLabel} Essays`}
-  accentClass="text-secondary"
   prevLabel="Newer"
   nextLabel="Older"
 >

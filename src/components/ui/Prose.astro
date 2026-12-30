@@ -12,11 +12,14 @@ const baseArticleClasses =
 const articleTextClasses =
   'prose-p:text-on-surface prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-li:text-on-surface';
 
+const logicModuleClasses =
+  'logic-prose prose prose-base sm:prose-lg max-w-3xl mx-auto font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-headings:scroll-mt-24 prose-h2:text-2xl sm:prose-h2:text-3xl md:prose-h2:text-4xl prose-h2:mt-12 sm:prose-h2:mt-16 prose-h2:mb-5 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-3 prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-8 sm:prose-h3:mt-10 prose-h3:mb-3 prose-p:text-lg sm:prose-p:text-[1.1875rem] prose-p:leading-[1.75] prose-p:mb-5 prose-p:mt-0 prose-p:text-on-surface prose-ul:list-disc prose-ul:pl-6 prose-ul:my-5 prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-5 prose-li:text-lg sm:prose-li:text-[1.1875rem] prose-li:leading-[1.7] prose-li:my-2 prose-li:text-on-surface prose-a:text-primary prose-a:underline prose-a:underline-offset-4 hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold';
+
 const proseVariants = {
   page:
     'prose prose-xl max-w-none font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-p:mb-6 prose-p:text-lg prose-p:text-on-surface prose-a:text-primary prose-a:underline hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-ul:list-disc prose-ul:pl-6 prose-li:mb-2 prose-li:text-on-surface prose-li:pl-2 prose-ul ul:list-[circle] prose-ul ul:pl-6',
   essay: `${baseArticleClasses} ${articleTextClasses} prose-blockquote:not-italic prose-blockquote:border-none prose-blockquote:pl-0`,
-  logicModule: `${baseArticleClasses} ${articleTextClasses} prose-code:text-on-surface prose-code:bg-surface-container prose-code:px-2 prose-code:py-0.5`,
+  logicModule: logicModuleClasses,
   bit: `${baseArticleClasses} mb-16 md:prose-p:text-2xl prose-p:leading-relaxed prose-p:text-secondary prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-secondary prose-strong:font-bold prose-li:text-secondary prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-xl`,
 } as const;
 
@@ -26,3 +29,94 @@ const classes = `${proseVariants[variant]} ${className}`.trim();
 <div class={classes}>
   <slot />
 </div>
+
+<style is:global>
+  /* Logic module prose normalization: legibility & rhythm without altering site theme or fonts */
+  .logic-prose :where(code)::before,
+  .logic-prose :where(code)::after {
+    content: none !important;
+  }
+
+  .logic-prose :not(pre) > code {
+    background-color: #f1e8d7;
+    color: #1a1a1a;
+    border: 1px solid rgba(26, 26, 26, 0.22);
+    border-radius: 0;
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.84em;
+    font-weight: 600;
+    padding: 0.1em 0.38em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    overflow-wrap: break-word;
+  }
+
+  .logic-prose pre {
+    background-color: #f1e8d7;
+    color: #1a1a1a;
+    border: 1px solid rgba(26, 26, 26, 0.25);
+    border-radius: 0;
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0 0.875rem 0;
+    overflow-x: auto;
+  }
+
+  .logic-prose pre code {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .logic-prose :where(ul, ol) > li::marker {
+    color: #4c443a;
+    font-weight: 600;
+  }
+
+  .logic-prose blockquote:not(.mdx-blockquote) {
+    background-color: #f7f1e5;
+    border-left: 3px solid #0f5132;
+    padding: 0.875rem 1.125rem;
+    margin: 1.25rem 0;
+    font-style: normal;
+  }
+
+  .logic-prose blockquote:not(.mdx-blockquote) p::before,
+  .logic-prose blockquote:not(.mdx-blockquote) p::after {
+    content: none !important;
+  }
+
+  .logic-prose blockquote:not(.mdx-blockquote) > :first-child {
+    margin-top: 0;
+  }
+
+  .logic-prose blockquote:not(.mdx-blockquote) > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Clean spacing inside raw HTML cards/grids used in modules 02 & 08 */
+  .logic-prose :where(h4) {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-newsreader), serif;
+    color: #1a1a1a;
+  }
+
+  .logic-prose .overflow-x-auto > table {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .logic-prose .overflow-x-auto > table :where(th, td) {
+    padding: 0.625rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .logic-prose div > p:last-child {
+    margin-bottom: 0;
+  }
+</style>

@@ -7,6 +7,7 @@ import cloudflare from '@astrojs/cloudflare';
 export default defineConfig({
   site: 'https://philosophyspread.live',
   trailingSlash: 'always',
+  session: false,
   integrations: [mdx(), clerk()],
   fonts: [
     {

@@ -4,7 +4,7 @@ import {
   absoluteSiteUrl,
   buildArticleStructuredData,
   buildPersonStructuredData,
-  getImageDimensions,
+  extractImageStem,
   serializeJsonLd,
   truncateMetadata,
   withTrailingSlash,
@@ -24,9 +24,10 @@ test('absoluteSiteUrl resolves paths against the configured site and canonicaliz
   assert.equal(absoluteSiteUrl('/sitemap.xml', siteUrl), 'https://philosophyspread.live/sitemap.xml');
 });
 
-test('getImageDimensions handles known assets and query strings', () => {
-  assert.deepEqual(getImageDimensions('/choice.avif?v=1'), { width: 500, height: 333 });
-  assert.equal(getImageDimensions('/unknown.avif'), undefined);
+test('extractImageStem normalizes paths, query strings, and extensions', () => {
+  assert.equal(extractImageStem('/boredom.png'), 'boredom');
+  assert.equal(extractImageStem('../assets/editorial/Choice.AVIF?v=2'), 'choice');
+  assert.equal(extractImageStem('https://philosophyspread.live/metaphysics.avif'), 'metaphysics');
 });
 
 test('serializeJsonLd escapes script-breaking characters without changing data semantics', () => {
@@ -83,7 +84,7 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     description: 'A thought experiment.',
     pubDate: new Date('2026-04-06T00:00:00.000Z'),
     category: 'Trolley Problem',
-    tags: ['Ethics', 'Thought Experiments'],
+    tags: ['Ethics', 'Utilitarianism'],
     author: 'Tanmay Goel',
     authorUrl: 'https://philosophyspread.live/authors/tanmay-goel/',
     authorSameAs: ['https://x.com/gtanmay442'],
@@ -140,9 +141,18 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     image: { url: 'https://philosophyspread.live/img.png' },
   });
 
-  assert.deepEqual(withUrlOnlyImage.image, {
+  const withExtras = buildArticleStructuredData({
+    ...baseInput,
+    updatedDate: new Date('2026-04-10T00:00:00.000Z'),
+    publisherLogo: { url: 'https://philosophyspread.live/logo.png', width: 512, height: 512 },
+  });
+
+  assert.equal(withExtras.dateModified, '2026-04-10T00:00:00.000Z');
+  assert.deepEqual((withExtras.publisher as Record<string, unknown>).logo, {
     '@type': 'ImageObject',
-    url: 'https://philosophyspread.live/img.png',
+    url: 'https://philosophyspread.live/logo.png',
+    width: 512,
+    height: 512,
   });
 });
 

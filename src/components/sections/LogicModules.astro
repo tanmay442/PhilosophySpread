@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import LogicModuleGrid from '../cards/LogicModuleGrid.astro';
-import Icon from '../ui/Icon.astro';
 
 interface Props {
   logicModules: CollectionEntry<'logicModules'>[];
@@ -12,24 +11,18 @@ const { logicModules } = Astro.props;
 
 <section id="logic" class="py-24 px-8 md:px-12 bg-surface">
   <div class="max-w-7xl mx-auto">
-    <div class="mb-12 md:mb-16 border-l-4 border-primary pl-6 flex justify-between items-end md:pr-4">
+    <div class="flex justify-between items-end mb-12 md:mb-16">
       <div>
-        <p class="font-label text-sm text-primary mb-2 uppercase tracking-[0.3em]">Foundation</p>
-        <h2 class="font-headline text-5xl">Master the Fundamentals</h2>
+        <h2 class="font-headline text-5xl mb-4">Logic and Reasoning</h2>
+        <p class="font-label text-sm text-secondary uppercase tracking-widest">Master the fundamentals of formal logic, reasoning, and cognitive defense.</p>
       </div>
-        <a href="/logic-modules/" class="hidden md:flex font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors items-center group no-underline hover:no-underline focus:no-underline">
-        View All Modules 
-        <Icon name="arrow_forward" class="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-      </a>
+      <a href="/logic-modules/" class="hidden md:inline-block font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-3.5 py-1.5 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline shrink-0 ml-6">ALL MODULES</a>
     </div>
     
     <LogicModuleGrid modules={logicModules} />
 
     <div class="mt-8 flex md:hidden justify-center">
-      <a href="/logic-modules/" class="font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors flex items-center group no-underline hover:no-underline focus:no-underline">
-        View All Modules 
-        <Icon name="arrow_forward" class="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-      </a>
+      <a href="/logic-modules/" class="font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-4 py-2 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline">ALL MODULES</a>
     </div>
   </div>
 </section>

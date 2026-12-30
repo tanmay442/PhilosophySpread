@@ -17,9 +17,21 @@ You can contribute in three ways:
 3. **Issue reports / improvements**
    - Open a clear issue with repro steps and expected behavior
 
+## Adding content (essays, Idea-Bits, and logic modules)
+
+Content lives in git-backed MDX collections under `src/content/` and is validated at build time by `src/content.config.ts` and `tests/content-integrity.test.ts`.
+
+- **Shared optional frontmatter fields** (all collections):
+  - `updatedDate`: optional revision date (`YYYY-MM-DD`). Automatically updates JSON-LD `dateModified`, `article:modified_time`, and sitemap `<lastmod>`.
+  - `draft`: optional boolean (default `false`). Draft entries are automatically excluded from archives, search, RSS, sitemap, and `llms.txt`.
+- **Essay images (automatic discovery)**:
+  - Drop an editorial image in `src/assets/editorial/<slug>.avif` (or `.webp`/`.png`/`.jpg`) and optionally a 1200×630 JPEG in `src/assets/social/<slug>.jpg`.
+  - Set `imageSrc: "/<slug>.avif"` and `imageAlt` in essay frontmatter. `src/utils/images.ts` resolves both editorial and social images automatically by filename stem — no component edits required.
+- **Automatic outputs**: Adding any published MDX file automatically updates its archive, tag/section facets, unified search (`/search-index.json`), `/llms.txt`, and `/sitemap.xml`. Published Essays and Idea-Bits also automatically update Contributor profiles (`/authors/`) and `/rss.xml`.
+
 ## Adding an author
 
-1. Add one record to `AUTHORS` in `src/constants/authors.ts`: a slug `id` (for example `jane-doe`), the display `name`, and up to two `links` (`{ label, url }`, http/https only).
+1. Add one record to `AUTHORS` in `src/constants/authors.ts`: a slug `id` (for example `jane-doe`), the display `name`, an optional short `bio`, and up to two `links` (`{ label, url }`, http/https only).
 2. Use the slug as the `author:` value in essay and Idea-Bit frontmatter.
 3. The authors index, author profile pages, bylines, and sitemap update automatically at build time. An unknown slug fails the build.
 
@@ -95,9 +107,7 @@ built output carries the live key.
 
 Known limitations, recorded deliberately:
 
-- `SESSION`/`IMAGES` bindings are adapter-injected and not declared in
-  `cloudflare.config.ts`. No Astro session usage exists in `src/` today.
-  Verify KV isolation empirically before adding session storage.
+- Astro sessions are explicitly disabled (`session: false` in `astro.config.mjs`) so the Cloudflare adapter does not provision an unused `SESSION` KV binding. `IMAGES` remains adapter-injected for image processing. Verify KV isolation empirically before re-enabling session storage.
 - `patches/astro@7.5.1.patch` backports the upstream image-service entry
   guard (withastro/astro#18857). pnpm hard-errors on an unused patch, so
   delete the patch on the first Astro bump that includes the fix.

@@ -4,13 +4,17 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import HeroRightPane from '../components/sections/HeroRightPane.astro';
 import Icon from '../components/ui/Icon.astro';
-import { getLatestContent } from '../utils/latest';
-import { getCollection } from 'astro:content';
+import {
+  getLatestContent,
+  getSortedBits,
+  getSortedEssays,
+  getSortedLogicModules,
+} from '../utils/latest';
 
 const [logicModules, bits, essays] = await Promise.all([
-  getCollection('logicModules'),
-  getCollection('bits'),
-  getCollection('essays'),
+  getSortedLogicModules(),
+  getSortedBits(),
+  getSortedEssays(),
 ]);
 
 const { latestLogic, latestBit, latestEssay } = await getLatestContent(logicModules, bits, essays);
@@ -20,7 +24,7 @@ const requestedPath = Astro.url.pathname;
 
 <BaseLayout
   title="404 | Content Not Found | Philosophy Spread"
-  description="The page you were looking for could not be found. Explore the latest logic modules, idea bits, and essays from Philosophy Spread."
+  description="The page you were looking for could not be found. Explore Logic and Reasoning, Idea-Bits, and Essays from Philosophy Spread."
   keywords={['404', 'not found', 'philosophy spread']}
   canonical={null}
   noindex
@@ -31,10 +35,6 @@ const requestedPath = Astro.url.pathname;
   <main id="main-content" class="pt-20">
     <section class="min-h-[calc(100dvh-80px)] grid grid-cols-1 md:grid-cols-10 border-b-2 border-secondary">
       <div class="md:col-span-6 flex flex-col justify-center p-8 md:p-12 lg:p-24 border-b-2 md:border-b-0 md:border-r-2 border-secondary bg-surface-container-lowest">
-        <span class="font-label text-xs uppercase tracking-widest text-primary mb-8">
-          [ ERROR 404 · ROUTE NOT RESOLVED ]
-        </span>
-
         <h1 class="font-headline text-7xl md:text-8xl lg:text-9xl leading-[0.9] tracking-tighter text-on-surface mb-8">
           <span class="block italic">I wandered,</span>
           <span class="block">therefore I am lost.</span>
@@ -60,6 +60,9 @@ const requestedPath = Astro.url.pathname;
           </a>
           <a href="/contribute/" class="hover:text-primary transition-colors italic">
             03. CONTRIBUTE
+          </a>
+          <a href="/search/" class="hover:text-primary transition-colors italic">
+            04. SEARCH
           </a>
         </div>
 

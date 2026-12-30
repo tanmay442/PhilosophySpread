@@ -8,6 +8,7 @@ import { LOGIC_SECTION_IDS } from './constants/logic-modules';
 const tagsSchema = z
   .array(z.enum(CONTENT_TAGS))
   .min(1)
+  .max(3, "at most 3 tags allowed")
   .refine((tags) => new Set(tags).size === tags.length, "tags must be unique");
 
 const baseContentSchema = z.object({
@@ -17,10 +18,12 @@ const baseContentSchema = z.object({
   category: z.string().trim().min(1),
   tags: tagsSchema,
   pubDate: z.coerce.date(),
+  updatedDate: z.coerce.date().optional(),
+  draft: z.boolean().default(false),
 });
 
 const essays = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/essays" }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/essays", deferRender: true }),
   schema: baseContentSchema.extend({
     imageSrc: z.string().min(1),
     imageAlt: z.string().min(1),
@@ -29,28 +32,30 @@ const essays = defineCollection({
 });
 
 const logicModules = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/logic-modules" }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/logic-modules", deferRender: true }),
   schema: z.object({
-    moduleNumber: z.string(),
-    title: z.string(),
-    description: z.string(),
+    moduleNumber: z.string().trim().min(1),
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
     section: z.enum(LOGIC_SECTION_IDS),
     difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]),
-    prerequisites: z.array(z.string()).default([]),
+    prerequisites: z.array(z.string().trim().min(1)).default([]),
+    updatedDate: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
   }),
 });
 
 const bits = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/bits" }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/bits", deferRender: true }),
   schema: baseContentSchema.extend({
     bitNumber: z.string().regex(/^\d+$/, 'must be digits, e.g. "01"'),
   }),
 });
 
 const pages = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/pages" }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/pages", deferRender: true }),
   schema: z.object({
-    title: z.string(),
+    title: z.string().trim().min(1),
     lastUpdated: z.coerce.date(),
   }),
 });

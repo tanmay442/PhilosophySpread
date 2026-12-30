@@ -21,26 +21,47 @@ interface Props {
 const { panelId, ariaLabel, items, allHref, allCount, allActive = false, activeLabel } =
   Astro.props as Props;
 
-const buttonLabel = activeLabel ? `Filter: ${activeLabel}` : 'Filter';
+const isFiltered = Boolean(activeLabel);
 const buttonAriaLabel = activeLabel ? `${ariaLabel}: ${activeLabel}` : ariaLabel;
+
+const triggerToneClass = isFiltered
+  ? 'border-primary bg-primary/[0.06] text-primary hover:bg-primary hover:text-on-primary'
+  : 'border-secondary bg-surface-container-lowest text-secondary hover:border-primary hover:text-primary';
 
 const itemClass = (active: boolean) =>
   active
-    ? 'bg-primary text-on-primary font-bold'
+    ? 'bg-primary/10 text-primary font-semibold'
     : 'text-secondary hover:bg-surface-container-low hover:text-primary';
 ---
 
-<div class="sm:relative" data-facet-dropdown>
+<div class="flex items-center gap-2 sm:relative" data-facet-dropdown>
+  {isFiltered && allHref && (
+    <a
+      href={allHref}
+      aria-label={`Clear ${activeLabel} filter`}
+      class="inline-flex h-11 sm:h-9 items-center gap-1 px-2 font-label text-[11px] uppercase tracking-wider text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <Icon name="close" class="h-3.5 w-3.5" />
+      <span class="hidden sm:inline">Clear</span>
+    </a>
+  )}
+
   <button
     type="button"
     data-facet-dropdown-button
     aria-expanded="false"
     aria-controls={panelId}
     aria-label={buttonAriaLabel}
-    class="inline-flex min-h-11 sm:min-h-9 max-w-full items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-3.5 py-2 font-label text-[11px] uppercase tracking-widest text-secondary hover:border-primary hover:text-primary aria-[expanded=true]:border-primary aria-[expanded=true]:bg-primary aria-[expanded=true]:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class={`group inline-flex h-11 sm:h-9 max-w-full items-center gap-2 border-2 px-3 font-label text-[11px] uppercase tracking-widest aria-[expanded=true]:border-primary aria-[expanded=true]:bg-primary aria-[expanded=true]:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${triggerToneClass}`}
   >
     <Icon name="filter_list" class="h-4 w-4 shrink-0" />
-    <span class="truncate max-w-[14rem] sm:max-w-[18rem]">{buttonLabel}</span>
+    <span class="truncate max-w-[12rem] sm:max-w-[16rem]">
+      {activeLabel ? activeLabel : 'Filter'}
+    </span>
+    <Icon
+      name="chevron_down"
+      class="h-3.5 w-3.5 shrink-0 opacity-75 transition-transform duration-150 group-aria-[expanded=true]:rotate-180"
+    />
   </button>
 
   <nav
@@ -48,7 +69,7 @@ const itemClass = (active: boolean) =>
     data-facet-panel
     aria-label={ariaLabel}
     hidden
-    class="absolute left-0 right-0 top-full z-30 mt-2 sm:left-auto sm:right-0 sm:w-max sm:min-w-64 sm:max-w-[22rem] max-h-[min(22rem,60vh)] overflow-y-auto border-2 border-secondary bg-surface-container-lowest py-1 shadow-[4px_4px_0px_0px_#1a1a1a]"
+    class="absolute left-0 right-0 top-full z-30 mt-2 sm:left-auto sm:right-0 sm:w-64 max-h-[min(22rem,60vh)] overflow-y-auto border-2 border-secondary bg-surface-container-lowest py-1.5 shadow-md"
   >
     <ul>
       {allHref && (
@@ -56,27 +77,31 @@ const itemClass = (active: boolean) =>
           <a
             href={allHref}
             aria-current={allActive ? 'page' : undefined}
-            class={`flex min-h-11 sm:min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-label text-[11px] uppercase tracking-widest no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(allActive)}`}
+            class={`flex min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-body text-sm sm:text-[15px] no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(allActive)}`}
           >
             <span>All</span>
             <span class="flex items-center gap-2">
-              {allCount !== undefined && <span class="tabular-nums">({allCount})</span>}
+              {allCount !== undefined && (
+                <span class="font-label text-[11px] tabular-nums opacity-65">{allCount}</span>
+              )}
               {allActive && <Icon name="check" class="h-3.5 w-3.5 shrink-0" />}
             </span>
           </a>
         </li>
       )}
-      {allHref && <li aria-hidden="true" class="my-1 border-b border-outline-variant/40"></li>}
+      {allHref && <li aria-hidden="true" class="my-1 border-b border-secondary/15"></li>}
       {items.map((item) => (
         <li>
           <a
             href={item.href}
             aria-current={item.active ? 'page' : undefined}
-            class={`flex min-h-11 sm:min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-label text-[11px] uppercase tracking-widest no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(item.active ?? false)}`}
+            class={`flex min-h-10 items-center justify-between gap-4 px-3.5 py-2 font-body text-sm sm:text-[15px] no-underline hover:no-underline focus:no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${itemClass(item.active ?? false)}`}
           >
-            <span>{item.label}</span>
-            <span class="flex items-center gap-2">
-              {item.count !== undefined && <span class="tabular-nums">({item.count})</span>}
+            <span class="truncate">{item.label}</span>
+            <span class="flex items-center gap-2 shrink-0">
+              {item.count !== undefined && (
+                <span class="font-label text-[11px] tabular-nums opacity-65">{item.count}</span>
+              )}
               {item.active && <Icon name="check" class="h-3.5 w-3.5 shrink-0" />}
             </span>
           </a>
@@ -92,6 +117,7 @@ const itemClass = (active: boolean) =>
           display: block !important;
           position: static !important;
           margin-top: 0.75rem;
+          width: 100%;
           max-width: none;
         }
       }
