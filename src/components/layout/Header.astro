@@ -52,18 +52,18 @@ const mobileLinkActive = 'text-primary italic';
           data-nav-active-class={desktopLinkActive}
           href={href}>{label}</a>
       ))}
+    </nav>
+
+    <div class="hidden items-center gap-4 lg:flex">
       <a
         href="/search/"
         data-search-trigger
         aria-label="Search"
         title="Search (/)"
-        class="inline-flex items-center justify-center p-1 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="inline-flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        <Icon name="search" class="h-4 w-4" />
+        <Icon name="search" class="h-5 w-5" />
       </a>
-    </nav>
-
-    <div class="hidden items-center space-x-3 lg:flex">
       <Show when="signed-out" isStatic={true}>
         <SignInButton asChild mode="modal">
           <Button variant="primary">SUBSCRIBE</Button>

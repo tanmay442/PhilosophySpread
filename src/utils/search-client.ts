@@ -119,10 +119,15 @@ function updateFilterButtonStyles(
   });
 }
 
-function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null {
+function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType: (type: SearchTypeFilter) => void } | null {
   if (root.dataset.searchReady === 'true') {
     const existingInput = root.querySelector<HTMLInputElement>('[data-search-input]');
-    return existingInput ? { focusInput: () => existingInput.focus() } : null;
+    return existingInput
+      ? {
+          focusInput: () => existingInput.focus(),
+          setType: () => {},
+        }
+      : null;
   }
   root.dataset.searchReady = 'true';
 
@@ -293,6 +298,13 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
       input.focus();
       input.select();
     },
+    setType: (nextType: SearchTypeFilter) => {
+      activeType = nextType;
+      updateFilterButtonStyles(filterButtons, activeType, entries && input.value.trim() ? countResultsByType(entries, input.value.trim()) : null);
+      if (input.value.trim()) {
+        void ensureLoaded();
+      }
+    },
   };
 }
 
@@ -329,6 +341,8 @@ export function initSearchExperience(): void {
   const openModal = (trigger?: HTMLElement | null): void => {
     if (modal.open) return;
     lastFocused = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const requestedType = trigger?.dataset.searchInitialType ?? 'all';
+    modalWidget.setType(isValidTypeFilter(requestedType) ? requestedType : 'all');
     modal.showModal();
     window.requestAnimationFrame(() => modalWidget.focusInput());
   };

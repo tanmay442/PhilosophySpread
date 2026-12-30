@@ -2,8 +2,10 @@
 import type { Page } from 'astro';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
+import Icon from '../components/ui/Icon.astro';
 import PaginationNav from '../components/ui/PaginationNav.astro';
 import BaseLayout from './BaseLayout.astro';
+import type { SearchTypeFilter } from '../utils/search';
 
 interface Breadcrumb {
   name: string;
@@ -23,6 +25,7 @@ interface Props {
   extraLinkClass?: string;
   parentBreadcrumb?: Breadcrumb;
   title?: string;
+  searchType?: SearchTypeFilter;
 }
 
 const {
@@ -38,7 +41,10 @@ const {
   extraLinkClass = '',
   parentBreadcrumb,
   title,
+  searchType = 'all',
 } = Astro.props as Props;
+
+const searchHref = searchType === 'all' ? '/search/' : `/search/?type=${searchType}`;
 
 const canonicalPath = page.currentPage === 1 ? archivePath : `${archivePath}page/${page.currentPage}/`;
 const breadcrumbs = [
@@ -72,7 +78,19 @@ const pageTitle = page.lastPage === 1 ? titleBase : `${titleBase} - Page ${page.
         <div class={`font-label text-xs ${accentClass} tracking-[0.2em] uppercase`}>
           Page {page.currentPage} of {page.lastPage}.
         </div>
-        <slot name="filters" />
+        <div class="flex items-center gap-2">
+          <a
+            href={searchHref}
+            data-search-trigger
+            data-search-initial-type={searchType}
+            aria-label={`Search ${heading}`}
+            title={`Search ${heading} (/)`}
+            class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border-2 border-secondary bg-surface-container-lowest text-secondary no-underline hover:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Icon name="search" class="h-4 w-4" />
+          </a>
+          <slot name="filters" />
+        </div>
       </div>
     </header>
 
