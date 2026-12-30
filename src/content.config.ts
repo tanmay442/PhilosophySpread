@@ -8,6 +8,7 @@ import { LOGIC_SECTION_IDS } from './constants/logic-modules';
 const tagsSchema = z
   .array(z.enum(CONTENT_TAGS))
   .min(1)
+  .max(3, "at most 3 tags allowed")
   .refine((tags) => new Set(tags).size === tags.length, "tags must be unique");
 
 const baseContentSchema = z.object({

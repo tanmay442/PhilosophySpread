@@ -40,7 +40,7 @@ const SAMPLE_ENTRIES: SearchIndexEntry[] = [
     title: 'The Trolley Problem',
     description: 'Is a life saved by turning a wheel different from pushing someone?',
     category: 'Trolley Problem',
-    tags: ['Ethics', 'Thought Experiments'],
+    tags: ['Ethics', 'Utilitarianism'],
     meta: 'Bit 01 · Trolley Problem',
     author: 'Tanmay Goel',
     headings: [],

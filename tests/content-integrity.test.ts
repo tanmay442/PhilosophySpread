@@ -81,7 +81,8 @@ test('all content collections maintain referential integrity, unique numbering, 
     assert.ok(AUTHORS_BY_ID.has(author), `Essay "${essay.id}" references unknown author "${author}"`);
 
     const tags = Array.isArray(essay.frontmatter.tags) ? essay.frontmatter.tags : [];
-    assert.ok(tags.length > 0, `Essay "${essay.id}" must define at least one tag`);
+    assert.ok(tags.length >= 1 && tags.length <= 3, `Essay "${essay.id}" must define 1 to 3 tags (found ${tags.length})`);
+    assert.equal(new Set(tags).size, tags.length, `Essay "${essay.id}" has duplicate tags`);
     for (const tag of tags) {
       assert.ok(validTagSet.has(tag), `Essay "${essay.id}" uses unlisted tag "${tag}"`);
     }
@@ -106,7 +107,8 @@ test('all content collections maintain referential integrity, unique numbering, 
     assert.ok(AUTHORS_BY_ID.has(author), `Bit "${bit.id}" references unknown author "${author}"`);
 
     const tags = Array.isArray(bit.frontmatter.tags) ? bit.frontmatter.tags : [];
-    assert.ok(tags.length > 0, `Bit "${bit.id}" must define at least one tag`);
+    assert.ok(tags.length >= 1 && tags.length <= 3, `Bit "${bit.id}" must define 1 to 3 tags (found ${tags.length})`);
+    assert.equal(new Set(tags).size, tags.length, `Bit "${bit.id}" has duplicate tags`);
     for (const tag of tags) {
       assert.ok(validTagSet.has(tag), `Bit "${bit.id}" uses unlisted tag "${tag}"`);
     }

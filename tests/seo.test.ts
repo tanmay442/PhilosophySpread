@@ -90,7 +90,7 @@ test('buildArticleStructuredData builds shared article schema with optional imag
     description: 'A thought experiment.',
     pubDate: new Date('2026-04-06T00:00:00.000Z'),
     category: 'Trolley Problem',
-    tags: ['Ethics', 'Thought Experiments'],
+    tags: ['Ethics', 'Utilitarianism'],
     author: 'Tanmay Goel',
     authorUrl: 'https://philosophyspread.live/authors/tanmay-goel/',
     authorSameAs: ['https://x.com/gtanmay442'],
