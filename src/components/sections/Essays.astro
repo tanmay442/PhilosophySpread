@@ -15,9 +15,12 @@ const { featuredEssay, trendingEssays } = Astro.props;
 
 <section id="essays" class="py-24 px-8 md:px-12 bg-surface-container-low border-t-2 border-secondary">
   <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-end mb-12">
-      <h2 class="font-headline text-5xl">Essays</h2>
-      <a href="/essays/" class="hidden md:flex font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors items-center group">
+    <div class="flex justify-between items-end mb-12 md:mb-16">
+      <div>
+        <h2 class="font-headline text-5xl mb-4">Essays</h2>
+        <p class="font-label text-sm text-secondary uppercase tracking-widest">Long-form explorations of contemporary issues through classical lenses.</p>
+      </div>
+      <a href="/essays/" class="hidden md:flex font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors items-center group no-underline hover:no-underline focus:no-underline shrink-0 ml-6">
         View All Essays 
         <Icon name="arrow_forward" class="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
       </a>

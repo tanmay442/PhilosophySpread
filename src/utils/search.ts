@@ -33,7 +33,7 @@ export const SEARCH_TYPE_LABELS: Readonly<Record<SearchTypeFilter, string>> = {
   all: 'All',
   essay: 'Essays',
   bit: 'Idea-Bits',
-  'logic-module': 'Logic Modules',
+  'logic-module': 'Logic and Reasoning',
 };
 
 const normalizeSearchQuery = (query: string): string =>

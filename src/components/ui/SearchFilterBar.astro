@@ -3,13 +3,13 @@ import type { SearchTypeFilter } from '../../utils/search';
 
 const tabs: ReadonlyArray<{ type: SearchTypeFilter; label: string }> = [
   { type: 'all', label: 'All' },
-  { type: 'essay', label: 'Essays' },
+  { type: 'logic-module', label: 'Logic and Reasoning' },
   { type: 'bit', label: 'Idea-Bits' },
-  { type: 'logic-module', label: 'Logic' },
+  { type: 'essay', label: 'Essays' },
 ];
 ---
 
-<div class="flex items-center gap-5" role="group" aria-label="Filter results by type">
+<div class="flex flex-wrap items-center gap-x-5 gap-y-1" role="group" aria-label="Filter results by type">
   {tabs.map(({ type, label }) => (
     <button
       type="button"

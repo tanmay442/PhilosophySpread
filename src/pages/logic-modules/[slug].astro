@@ -78,13 +78,13 @@ const components = {
 ---
 
 <BaseLayout
-  title={`${currentModule.data.title} | Logic Modules`}
+  title={`${currentModule.data.title} | Logic and Reasoning`}
   description={currentModule.data.description}
-  keywords={['logic module', 'reasoning', 'critical thinking', sectionLabel, currentModule.data.difficulty]}
+  keywords={['logic and reasoning', 'logic module', 'reasoning', 'critical thinking', sectionLabel, currentModule.data.difficulty]}
   modifiedTime={currentModule.data.updatedDate?.toISOString()}
   breadcrumbs={[
     { name: 'Home', url: '/' },
-    { name: 'Logic Modules', url: '/logic-modules/' },
+    { name: 'Logic and Reasoning', url: '/logic-modules/' },
     { name: sectionLabel, url: `/logic-modules/section/${currentModule.data.section}/` },
     { name: currentModule.data.title, url: moduleUrl },
   ]}
