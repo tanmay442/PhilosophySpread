@@ -9,11 +9,11 @@ interface Props {
 const { trendingEssays } = Astro.props;
 ---
 
-<div class="border-l-0 md:border-l-2 border-secondary md:pl-12 flex-grow">
-  <h2 class="font-label text-xs text-secondary mb-8 uppercase tracking-[0.4em]">Latest Essays</h2>
-  <div class="space-y-12 mb-16">
+<div class="border-t-2 border-secondary pt-7 md:border-t-0 md:pt-0 md:border-l-2 md:pl-12 flex-grow">
+  <h2 class="font-label text-xs text-secondary mb-5 md:mb-8 uppercase tracking-[0.3em] md:tracking-[0.4em]">Latest Essays</h2>
+  <div class="divide-y divide-secondary/20 md:divide-y-0 md:space-y-12 mb-8 md:mb-16">
     {trendingEssays.map((essay, index) => (
-      <a href={`/essays/${essay.id}/`} class="block group no-underline hover:no-underline focus:no-underline">
+      <a href={`/essays/${essay.id}/`} class="block py-4 first:pt-0 last:pb-0 md:py-0 group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         <TrendingArticle 
           number={`0${index + 1}`}
           category={essay.data.category.toUpperCase()}

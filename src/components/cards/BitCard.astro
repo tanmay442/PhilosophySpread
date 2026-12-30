@@ -11,6 +11,8 @@ interface Props {
   href?: string;
   bgClass?: string;
   icon?: IconName;
+  compactMobileLedger?: boolean;
+  inColumns?: boolean;
 }
 
 const {
@@ -22,23 +24,36 @@ const {
   href = '#',
   bgClass = 'bg-surface-container-lowest',
   icon,
+  compactMobileLedger = false,
+  inColumns = false,
 } = Astro.props;
 
 const Heading = headingLevel;
 const dateLabel = formatDate(date);
+
+const cardClass = compactMobileLedger
+  ? `block break-inside-avoid [content-visibility:auto] [contain-intrinsic-size:auto_150px] md:[contain-intrinsic-size:auto_260px] p-4 sm:p-5 md:p-8 border-0 md:border-2 md:border-secondary no-underline hover:no-underline focus:no-underline transition-[transform,box-shadow,background-color] duration-200 md:hard-offset-teal active:bg-tertiary-fixed/70 hover:bg-tertiary-fixed group md:mb-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] md:focus-visible:outline-offset-2 focus-visible:outline-primary ${bgClass}`
+  : `block break-inside-avoid [content-visibility:auto] [contain-intrinsic-size:auto_260px] border-2 border-secondary p-5 sm:p-6 md:p-8 no-underline hover:no-underline focus:no-underline transition-[transform,box-shadow,background-color] duration-200 hard-offset-teal hover:bg-tertiary-fixed group ${inColumns ? 'mb-5 md:mb-8' : ''} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${bgClass}`;
 ---
 
 <a
   href={href}
   aria-label={`Read ${title}`}
-  class={`block break-inside-avoid [content-visibility:auto] [contain-intrinsic-size:auto_260px] border-2 border-secondary p-8 no-underline hover:no-underline focus:no-underline transition-[transform,box-shadow,background-color] duration-200 hard-offset-teal hover:bg-tertiary-fixed group mb-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${bgClass}`}
+  class={cardClass}
 >
-  <div class="flex justify-between items-start border-b border-outline-variant pb-4 mb-4">
+  <div class={`flex justify-between items-start gap-3 ${compactMobileLedger ? 'mb-1.5 md:border-b md:border-outline-variant md:pb-4 md:mb-4' : 'border-b border-outline-variant pb-3 mb-3 md:pb-4 md:mb-4'}`}>
     <span class="font-label text-[10px] font-bold text-primary">{tag}</span>
-    <time datetime={date.toISOString()} class="font-label text-[10px] text-on-surface-variant">{dateLabel}</time>
+    <time datetime={date.toISOString()} class="font-label text-[10px] text-on-surface-variant shrink-0">{dateLabel}</time>
   </div>
-  <Heading class="font-headline text-2xl md:text-3xl font-bold leading-tight text-secondary mb-3">{title}</Heading>
-  <p class="font-body text-base leading-relaxed text-on-surface-variant">{description}</p>
+  <div class={compactMobileLedger ? 'flex items-start justify-between gap-3 md:block' : ''}>
+    <div class="min-w-0">
+      <Heading class={`font-headline font-bold leading-snug md:leading-tight text-secondary ${compactMobileLedger ? 'text-xl sm:text-2xl md:text-3xl mb-1.5 md:mb-3' : 'text-2xl md:text-3xl mb-2.5 md:mb-3'}`}>{title}</Heading>
+      <p class={`font-body leading-relaxed text-on-surface-variant ${compactMobileLedger ? 'text-[15px] md:text-base line-clamp-2 md:line-clamp-none' : 'text-base'}`}>{description}</p>
+    </div>
+    {compactMobileLedger && (
+      <Icon name="arrow_forward" class="h-4 w-4 shrink-0 text-primary/75 mt-1 md:hidden" />
+    )}
+  </div>
   {icon && (
     <div class="mt-6 flex justify-end">
       <Icon name={icon} class="h-5 w-5 text-secondary" />

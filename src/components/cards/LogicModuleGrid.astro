@@ -5,14 +5,23 @@ import LogicCard from './LogicCard.astro';
 interface Props {
   modules: CollectionEntry<'logicModules'>[];
   headingLevel?: 'h2' | 'h3';
+  mobileLayout?: 'stack' | 'rail';
 }
 
-const { modules, headingLevel = 'h3' } = Astro.props;
+const { modules, headingLevel = 'h3', mobileLayout = 'stack' } = Astro.props;
+
+const containerClass = mobileLayout === 'rail'
+  ? '-mx-5 px-5 scroll-pl-5 pb-3 flex overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:scroll-pl-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-8'
+  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8';
+
+const itemClass = mobileLayout === 'rail'
+  ? 'block w-[78vw] max-w-[288px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+  : 'block group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 ---
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+<div class={containerClass}>
   {modules.map((module) => (
-    <a href={`/logic-modules/${module.id}/`} class="block group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+    <a href={`/logic-modules/${module.id}/`} class={itemClass}>
       <LogicCard
         moduleNumber={module.data.moduleNumber}
         title={module.data.title}

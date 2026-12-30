@@ -239,7 +239,7 @@ const robotsContent = noindex
 <html lang="en" class="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     
     <title>{metaTitle}</title>
     <meta name="description" content={metaDescription} />
@@ -296,9 +296,15 @@ const robotsContent = noindex
         box-shadow: 4px 4px 0px 0px #1A1A1A;
         transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      .hard-offset-teal:hover {
-        transform: translateY(-4px);
-        box-shadow: 8px 8px 0px 0px #1A1A1A;
+      @media (hover: hover) {
+        .hard-offset-teal:hover {
+          transform: translateY(-4px);
+          box-shadow: 8px 8px 0px 0px #1A1A1A;
+        }
+      }
+      .hard-offset-teal:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px 0px #1A1A1A;
       }
 
       body {
@@ -306,6 +312,12 @@ const robotsContent = noindex
         background-color: #fdfcf0;
         color: #1a1a1a;
         line-height: 1.7;
+        overflow-x: clip;
+      }
+
+      a,
+      button {
+        touch-action: manipulation;
       }
 
       :where(h1, .h1) {

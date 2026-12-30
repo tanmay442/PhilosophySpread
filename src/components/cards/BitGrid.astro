@@ -16,14 +16,17 @@ interface Props {
   bits: readonly BitCardItem[];
   headingLevel?: 'h2' | 'h3';
   layout?: 'grid' | 'columns';
+  mobileLedger?: boolean;
   id?: string;
 }
 
-const { bits, headingLevel = 'h2', layout = 'grid', id } = Astro.props as Props;
+const { bits, headingLevel = 'h2', layout = 'grid', mobileLedger = false, id } = Astro.props as Props;
 
-const layoutClass = layout === 'columns'
-  ? 'columns-1 md:columns-2 lg:columns-3 gap-8'
-  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
+const layoutClass = mobileLedger
+  ? 'border-2 border-secondary bg-surface-container-lowest divide-y-2 divide-secondary shadow-[4px_4px_0px_#1A1A1A] md:border-0 md:bg-transparent md:divide-y-0 md:shadow-none md:columns-2 lg:columns-3 md:gap-8'
+  : layout === 'columns'
+    ? 'columns-1 md:columns-2 lg:columns-3 gap-5 md:gap-8'
+    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8';
 ---
 
 <div id={id} class={layoutClass}>
@@ -35,6 +38,8 @@ const layoutClass = layout === 'columns'
       description={bit.data.description}
       headingLevel={headingLevel}
       href={`/bits/${bit.id}/`}
+      compactMobileLedger={mobileLedger}
+      inColumns={layout === 'columns' && !mobileLedger}
     />
   ))}
 </div>

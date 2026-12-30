@@ -8,110 +8,142 @@ import SearchModal from '../ui/SearchModal.astro';
 
 // Resolve active-nav state client-side so pages using this header can be prerendered.
 const navigationLinks = [
-  { href: '/logic-modules/', label: 'Logic and Reasoning', segment: 'logic-modules' },
-  { href: '/bits/', label: 'Idea-Bits', segment: 'bits' },
-  { href: '/essays/', label: 'Essays', segment: 'essays' },
+  { href: '/logic-modules/', label: 'Logic and Reasoning', shortLabel: 'Logic', segment: 'logic-modules' },
+  { href: '/bits/', label: 'Idea-Bits', shortLabel: 'Idea-Bits', segment: 'bits' },
+  { href: '/essays/', label: 'Essays', shortLabel: 'Essays', segment: 'essays' },
 ];
 
 const desktopLinkBase =
   'font-label text-xs uppercase tracking-widest transition-colors text-secondary hover:text-primary';
 const desktopLinkActive = 'text-primary border-b-2 border-primary font-bold';
 
+const quickStripLinkBase =
+  'flex h-10 items-center justify-center px-2 font-label text-[11px] uppercase tracking-[0.14em] text-secondary no-underline hover:no-underline transition-colors active:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary';
+const quickStripLinkActive = 'bg-primary !text-on-primary font-bold';
+
 const mobileLinkBase =
-  'font-headline text-3xl uppercase tracking-widest border-b-2 border-secondary pb-4 transition-colors text-secondary hover:text-primary';
-const mobileLinkActive = 'text-primary italic';
+  'flex min-h-12 items-center font-headline text-2xl font-bold tracking-tight border-b last:border-b-0 border-secondary/20 py-3.5 transition-colors text-secondary no-underline hover:no-underline hover:text-primary';
+const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
 ---
 
-<header class="fixed top-0 z-50 w-full border-b-2 border-secondary bg-surface shadow-[1px_1px_0px_#1a1a1a]">
+<header id="site-header" class="fixed top-0 z-50 w-full bg-surface">
   <a
     href="#main-content"
     class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:text-on-primary focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-primary"
   >
     Skip to main content
   </a>
-  <div class="relative z-50 mx-auto flex w-full max-w-7xl items-center justify-between bg-surface px-4 py-2">
-    <a href="/" class="shrink-0 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Philosophy Spread home">
-      <span class="block h-10 w-[200px] sm:h-12 sm:w-[240px]">
-        <Image
-          src={logoRemoveBg}
-          alt="Philosophy Spread"
-          width={594}
-          height={109}
-          loading="eager"
-          fetchpriority="high"
-          class="h-full w-full object-contain"
-        />
-      </span>
-    </a>
+  <div class="relative z-50 w-full border-b-2 border-secondary bg-surface shadow-[0_1px_0px_#1a1a1a] lg:shadow-[1px_1px_0px_#1a1a1a]">
+    <div class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 lg:h-auto lg:py-2">
+      <a href="/" class="shrink-0 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Philosophy Spread home">
+        <span class="block h-9 w-[176px] sm:h-11 sm:w-[220px] lg:h-12 lg:w-[240px]">
+          <Image
+            src={logoRemoveBg}
+            alt="Philosophy Spread"
+            width={594}
+            height={109}
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-contain object-left"
+          />
+        </span>
+      </a>
 
-    <nav class="hidden items-center space-x-8 lg:flex">
-      {navigationLinks.map(({ href, label, segment }) => (
+      <nav class="hidden items-center space-x-8 lg:flex">
+        {navigationLinks.map(({ href, label, segment }) => (
+          <a
+            class={`${desktopLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            data-nav-segment={segment}
+            data-nav-active-class={desktopLinkActive}
+            href={href}>{label}</a>
+        ))}
+      </nav>
+
+      <div class="hidden items-center gap-4 lg:flex">
         <a
-          class={`${desktopLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-          data-nav-segment={segment}
-          data-nav-active-class={desktopLinkActive}
-          href={href}>{label}</a>
-      ))}
-    </nav>
-
-    <div class="hidden items-center gap-4 lg:flex">
-      <a
-        href="/search/"
-        data-search-trigger
-        aria-label="Search"
-        title="Search (/)"
-        class="inline-flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <Icon name="search" class="h-5 w-5" />
-      </a>
-      <Show when="signed-out" isStatic={true}>
-        <SignInButton asChild mode="modal">
-          <Button variant="primary">SUBSCRIBE</Button>
-        </SignInButton>
-      </Show>
-      <Show when="signed-in" isStatic={true}>
-        <div class="flex items-center gap-2">
-          <div class="flex w-[70px] flex-col items-end justify-center">
-            <span class="text-[9px] font-bold uppercase leading-tight tracking-widest text-primary">Thank you</span>
-            <span class="text-[10px] font-medium italic leading-tight text-secondary">for joining!</span>
+          href="/search/"
+          data-search-trigger
+          aria-label="Search"
+          title="Search (/)"
+          class="inline-flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon name="search" class="h-5 w-5" />
+        </a>
+        <Show when="signed-out" isStatic={true}>
+          <SignInButton asChild mode="modal">
+            <Button variant="primary">SUBSCRIBE</Button>
+          </SignInButton>
+        </Show>
+        <Show when="signed-in" isStatic={true}>
+          <div class="flex items-center gap-2">
+            <div class="flex w-[70px] flex-col items-end justify-center">
+              <span class="text-[9px] font-bold uppercase leading-tight tracking-widest text-primary">Thank you</span>
+              <span class="text-[10px] font-medium italic leading-tight text-secondary">for joining!</span>
+            </div>
+            <UserButton appearance={{ elements: { userButtonAvatarBox: 'w-8 h-8' } }} />
           </div>
-          <UserButton appearance={{ elements: { userButtonAvatarBox: 'w-8 h-8' } }} />
-        </div>
-      </Show>
-    </div>
+        </Show>
+      </div>
 
-    <div class="flex items-center gap-1 lg:hidden">
-      <a
-        href="/search/"
-        data-search-trigger
-        aria-label="Search"
-        class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <Icon name="search" class="h-5 w-5" />
-      </a>
-      <button
-        id="mobile-menu-toggle"
-        class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        type="button"
-      >
-        <Icon name="menu" class="menu-icon h-8 w-8" />
-        <Icon name="close" class="close-icon hidden h-8 w-8" />
-      </button>
+      <div class="flex items-center gap-0.5 lg:hidden">
+        <a
+          href="/search/"
+          data-search-trigger
+          aria-label="Search"
+          class="inline-flex h-11 w-11 items-center justify-center text-secondary transition-colors hover:text-primary active:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon name="search" class="h-5 w-5" />
+        </a>
+        <button
+          id="mobile-menu-toggle"
+          class="inline-flex h-11 w-11 items-center justify-center text-secondary transition-colors hover:text-primary active:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          type="button"
+        >
+          <Icon name="menu" class="menu-icon h-7 w-7" />
+          <Icon name="close" class="close-icon hidden h-7 w-7" />
+        </button>
+      </div>
     </div>
   </div>
 
-  <div id="mobile-menu-backdrop" class="fixed inset-0 z-30 hidden bg-primary/20 backdrop-blur-sm" aria-hidden="true"></div>
+  <div id="mobile-quick-nav" class="mobile-quick-nav relative z-30 lg:hidden">
+    <nav
+      aria-label="Primary sections"
+      class="overflow-hidden border-b-2 border-secondary bg-surface-container-lowest"
+    >
+      <div class="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-secondary/20">
+        {navigationLinks.map(({ href, shortLabel, segment }) => (
+          <a
+            href={href}
+            class={`${quickStripLinkBase} js-nav-link`}
+            data-nav-segment={segment}
+            data-nav-active-class={quickStripLinkActive}
+          >
+            {shortLabel}
+          </a>
+        ))}
+      </div>
+    </nav>
+  </div>
+
+  <div id="mobile-menu-backdrop" class="fixed inset-0 top-14 z-30 hidden bg-secondary/40 backdrop-blur-[2px]" aria-hidden="true"></div>
 
   <div
     id="mobile-menu"
-    class="fixed right-0 top-0 z-40 hidden h-full w-[85vw] flex-col overflow-y-auto border-l-2 border-secondary bg-surface px-6 pb-8 pt-24 shadow-2xl md:w-[60vw]"
+    class="fixed right-0 top-14 z-40 hidden h-[calc(100dvh-3.5rem)] w-[min(86vw,22rem)] flex-col overflow-y-auto border-l-2 border-secondary bg-surface px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[-4px_0_0_#1a1a1a]"
     aria-hidden="true"
     inert
   >
-    <nav class="mt-4 flex flex-grow flex-col space-y-6" aria-label="Mobile navigation">
+    <nav class="flex flex-col" aria-label="Mobile navigation">
+      <a
+        class={`${mobileLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+        data-nav-segment=""
+        data-nav-active-class={mobileLinkActive}
+        href="/"
+      >Home</a>
       {navigationLinks.map(({ href, label, segment }) => (
         <a
           class={`${mobileLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
@@ -119,18 +151,42 @@ const mobileLinkActive = 'text-primary italic';
           data-nav-active-class={mobileLinkActive}
           href={href}>{label}</a>
       ))}
-      <a
-        class={`${mobileLinkBase} js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-        data-nav-segment="search"
-        data-nav-active-class={mobileLinkActive}
-        href="/search/"
-      >Search</a>
     </nav>
 
-    <div class="mt-auto pt-8">
+    <div class="mt-6 flex flex-col border-t-2 border-secondary pt-4">
+      <a
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        data-nav-segment="authors"
+        data-nav-active-class="text-primary font-bold"
+        href="/authors/"
+      >
+        <span>Contributors</span>
+        <Icon name="arrow_forward" class="h-3.5 w-3.5 opacity-60" />
+      </a>
+      <a
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        data-nav-segment="contribute"
+        data-nav-active-class="text-primary font-bold"
+        href="/contribute/"
+      >
+        <span>How to Contribute</span>
+        <Icon name="arrow_forward" class="h-3.5 w-3.5 opacity-60" />
+      </a>
+      <a
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        data-nav-segment="search"
+        data-nav-active-class="text-primary font-bold"
+        href="/search/"
+      >
+        <span>Search Archive</span>
+        <Icon name="search" class="h-3.5 w-3.5 opacity-60" />
+      </a>
+    </div>
+
+    <div class="mt-auto pt-6">
       <Show when="signed-out" isStatic={true}>
         <SignInButton asChild mode="modal">
-          <Button variant="tertiary" class="flex w-full justify-center py-4 text-lg">SUBSCRIBE</Button>
+          <Button variant="tertiary" class="flex w-full min-h-12 items-center justify-center py-3.5 text-xs font-bold tracking-[0.2em]">SUBSCRIBE</Button>
         </SignInButton>
       </Show>
       <Show when="signed-in" isStatic={true}>
@@ -155,6 +211,26 @@ const mobileLinkActive = 'text-primary italic';
 </script>
 
 <style is:global>
+  .mobile-quick-nav {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mobile-quick-nav[data-collapsed='true'] {
+    grid-template-rows: 0fr;
+  }
+
+  .mobile-quick-nav[data-collapsed='true'] > nav {
+    border-bottom-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-quick-nav {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

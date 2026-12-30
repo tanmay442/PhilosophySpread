@@ -10,7 +10,7 @@ const { number, category, title, description } = Astro.props;
 ---
 
 <article class="group">
-  <span class="font-label text-[10px] text-primary">{number} / {category}</span>
-  <h3 class="font-headline text-2xl leading-tight mt-2 origin-left transition-[transform,color] duration-200 group-hover:[transform:skewX(-6deg)] group-hover:text-secondary">{title}</h3>
-  <p class="font-body text-lg opacity-70 mt-2 line-clamp-2 transition-opacity duration-200 group-hover:opacity-90">{description}</p>
+  <span class="font-label text-[10px] font-bold text-primary tracking-wider">{number} / {category}</span>
+  <h3 class="font-headline text-xl md:text-2xl font-bold md:font-semibold leading-snug md:leading-tight mt-1.5 md:mt-2 origin-left transition-[transform,color] duration-200 group-hover:[transform:skewX(-6deg)] group-hover:text-secondary">{title}</h3>
+  <p class="font-body text-[15px] md:text-lg opacity-75 md:opacity-70 mt-1.5 md:mt-2 line-clamp-2 transition-opacity duration-200 group-hover:opacity-90">{description}</p>
 </article>

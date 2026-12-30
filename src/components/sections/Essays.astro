@@ -13,12 +13,12 @@ interface Props {
 const { featuredEssay, trendingEssays } = Astro.props;
 ---
 
-<section id="essays" class="py-24 px-8 md:px-12 bg-surface-container-low border-t-2 border-secondary">
+<section id="essays" class="scroll-mt-14 py-12 px-5 sm:py-16 sm:px-6 md:py-24 md:px-12 bg-surface-container-low border-t-2 border-secondary">
   <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-end mb-12 md:mb-16">
+    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-end mb-7 md:mb-16">
       <div>
-        <h2 class="font-headline text-5xl mb-4">Essays</h2>
-        <p class="font-label text-sm text-secondary uppercase tracking-widest">Long-form explorations of contemporary issues through classical lenses.</p>
+        <h2 class="font-headline text-3xl sm:text-4xl md:text-5xl leading-tight mb-2 md:mb-4">Essays</h2>
+        <p class="font-label text-xs sm:text-sm leading-relaxed text-on-surface-variant md:text-secondary uppercase tracking-wider md:tracking-widest">Long-form explorations of contemporary issues through classical lenses.</p>
       </div>
       <a href="/essays/" class="hidden md:flex font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors items-center group no-underline hover:no-underline focus:no-underline shrink-0 ml-6">
         View All Essays 
@@ -26,7 +26,7 @@ const { featuredEssay, trendingEssays } = Astro.props;
       </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
       <FeaturedEssay essay={featuredEssay} />
       
       <div class="md:col-span-4 flex flex-col">
@@ -35,10 +35,10 @@ const { featuredEssay, trendingEssays } = Astro.props;
       </div>
     </div>
 
-    <div class="mt-12 flex md:hidden justify-center">
-      <a href="/essays/" class="font-label text-xs text-secondary uppercase tracking-[0.3em] hover:text-primary transition-colors flex items-center group">
-        View All Essays 
-        <Icon name="arrow_forward" class="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+    <div class="mt-8 flex md:hidden">
+      <a href="/essays/" class="inline-flex w-full min-h-11 items-center justify-center gap-2 border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-xs font-bold text-secondary uppercase tracking-[0.2em] hover:border-primary hover:bg-primary hover:text-on-primary transition-colors group no-underline hover:no-underline focus:no-underline">
+        <span>View All Essays</span>
+        <Icon name="arrow_forward" class="h-4 w-4 group-hover:translate-x-1 transition-transform" />
       </a>
     </div>
   </div>
