@@ -6,57 +6,180 @@ import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import AuthorLinks from '../../components/ui/AuthorLinks.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { AUTHORS } from '../../constants/authors';
+import { AUTHORS, type Author } from '../../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
+import { formatDate } from '../../utils/date';
+import { getTagCounts } from '../../utils/facets';
 import { getSortedBits, getSortedEssays } from '../../utils/latest';
 
 const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
 const groupedByAuthor = groupContentByAuthor(essays, bits);
+
+const contributorSummaries = AUTHORS.map((author) => {
+  const bio = (author as Author).bio;
+  const authored = groupedByAuthor.get(author.id);
+  const authorEssays = authored?.essays ?? [];
+  const authorBits = authored?.bits ?? [];
+  const topTopics = getTagCounts([...authorEssays, ...authorBits])
+    .slice(0, 4)
+    .map((item) => item.tag);
+
+  const latestEssay = authorEssays[0];
+  const latestBit = authorBits[0];
+  let latestWork: { title: string; href: string; kind: 'Essay' | 'Idea-Bit'; date: Date } | null = null;
+
+  if (latestEssay && latestBit) {
+    latestWork =
+      latestEssay.data.pubDate.valueOf() >= latestBit.data.pubDate.valueOf()
+        ? {
+            title: latestEssay.data.title,
+            href: `/essays/${latestEssay.id}/`,
+            kind: 'Essay',
+            date: latestEssay.data.pubDate,
+          }
+        : {
+            title: latestBit.data.title,
+            href: `/bits/${latestBit.id}/`,
+            kind: 'Idea-Bit',
+            date: latestBit.data.pubDate,
+          };
+  } else if (latestEssay) {
+    latestWork = {
+      title: latestEssay.data.title,
+      href: `/essays/${latestEssay.id}/`,
+      kind: 'Essay',
+      date: latestEssay.data.pubDate,
+    };
+  } else if (latestBit) {
+    latestWork = {
+      title: latestBit.data.title,
+      href: `/bits/${latestBit.id}/`,
+      kind: 'Idea-Bit',
+      date: latestBit.data.pubDate,
+    };
+  }
+
+  return {
+    author,
+    bio,
+    profilePath: getAuthorProfilePath(author.id),
+    essayCount: authorEssays.length,
+    bitCount: authorBits.length,
+    topTopics,
+    latestWork,
+  };
+});
 ---
 
 <BaseLayout
-  title="Authors | Philosophy Spread"
-  description="Browse the authors at Philosophy Spread and access their provided profile links."
-  keywords={['authors', 'philosophy spread', 'contributors']}
-  breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Authors', url: '/authors/' }]}
+  title="Contributors | Philosophy Spread"
+  description="Meet the contributors behind Philosophy Spread and explore their published essays and Idea-Bits."
+  keywords={['contributors', 'authors', 'philosophy spread']}
+  breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Contributors', url: '/authors/' }]}
 >
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-4xl mx-auto">
-    <header class="mb-12">
-      <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">Authors</h1>
-      <p class="text-on-surface-variant leading-relaxed font-body max-w-2xl">
-        Meet the voices behind Philosophy Spread. Select an author to see their essays and Idea-Bits, or follow their provided links.
-      </p>
-      <p class="text-on-surface-variant leading-relaxed font-body max-w-2xl mt-4">
-        If you would like to contribute your own writing, please visit our <a href="/contribute/" class="text-primary hover:text-secondary underline underline-offset-4">Contribute page</a>.
-      </p>
-    </header>
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
+    <div class="max-w-7xl mx-auto">
+      <header class="mb-14">
+        <h1 class="text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary mb-6">
+          Contributors
+        </h1>
+        <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
+          The writers and thinkers shaping Philosophy Spread. Explore each contributor's essays, Idea-Bits, and core areas of inquiry.
+        </p>
+        <div class="mt-8 border-b border-outline-variant/40 pb-4">
+          <div class="font-label text-xs uppercase tracking-[0.2em] text-primary tabular-nums">
+            {AUTHORS.length} {AUTHORS.length === 1 ? 'Contributor' : 'Contributors'} · {essays.length} {essays.length === 1 ? 'Essay' : 'Essays'} · {bits.length} Idea-{bits.length === 1 ? 'Bit' : 'Bits'}
+          </div>
+        </div>
+      </header>
 
-    <ul class="border-t-2 border-secondary">
-      {AUTHORS.map((author) => {
-        const authored = groupedByAuthor.get(author.id);
-        const essayCount = authored?.essays.length ?? 0;
-        const bitCount = authored?.bits.length ?? 0;
-        return (
-          <li class="border-b-2 border-secondary py-8">
-            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2 mb-3">
-              <a
-                href={getAuthorProfilePath(author.id)}
-                class="group inline-flex items-center gap-3 font-headline text-2xl md:text-3xl font-bold text-secondary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {author.name}
-                <Icon name="arrow_forward" class="h-6 w-6 transition-transform group-hover:translate-x-1" />
-              </a>
-              <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">
-                {essayCount} {essayCount === 1 ? 'Essay' : 'Essays'} · {bitCount} Idea-{bitCount === 1 ? 'Bit' : 'Bits'}
-              </span>
+      <ul class="divide-y-2 divide-secondary border-y-2 border-secondary">
+        {contributorSummaries.map(({ author, bio, profilePath, essayCount, bitCount, topTopics, latestWork }) => (
+          <li class="py-10 md:py-12">
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+                  <a
+                    href={profilePath}
+                    class="font-headline text-3xl md:text-4xl font-bold text-secondary no-underline hover:no-underline hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    {author.name}
+                  </a>
+                  <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant tabular-nums">
+                    {essayCount} {essayCount === 1 ? 'Essay' : 'Essays'} · {bitCount} Idea-{bitCount === 1 ? 'Bit' : 'Bits'}
+                  </span>
+                </div>
+
+                {bio && (
+                  <p class="max-w-2xl font-body text-base md:text-lg leading-relaxed text-on-surface-variant">
+                    {bio}
+                  </p>
+                )}
+
+                {topTopics.length > 0 && (
+                  <p class="font-label text-xs uppercase tracking-wider text-on-surface-variant">
+                    <span class="text-secondary/70">Focus:</span> {topTopics.join(' · ')}
+                  </p>
+                )}
+
+                {author.links.length > 0 && (
+                  <div class="pt-1">
+                    <AuthorLinks links={author.links} />
+                  </div>
+                )}
+              </div>
+
+              <div class="flex flex-col justify-between gap-6 border-t border-secondary/20 pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                {latestWork ? (
+                  <div class="space-y-1.5">
+                    <div class="font-label text-[11px] uppercase tracking-widest text-on-surface-variant">
+                      Latest {latestWork.kind} · {formatDate(latestWork.date)}
+                    </div>
+                    <a
+                      href={latestWork.href}
+                      class="block font-headline text-xl font-bold leading-snug text-secondary no-underline hover:underline underline-offset-4 hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {latestWork.title}
+                    </a>
+                  </div>
+                ) : (
+                  <p class="font-body text-sm text-on-surface-variant">No published work yet.</p>
+                )}
+
+                <div class="flex flex-wrap items-center gap-4">
+                  <a
+                    href={profilePath}
+                    class="inline-flex items-center gap-2 bg-primary px-4 py-2 font-label text-xs uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span>View All Works</span>
+                    <Icon name="arrow_forward" class="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
             </div>
-            <AuthorLinks links={author.links} />
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+
+      <section class="mt-16 border-2 border-secondary bg-surface-container-low p-8 md:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl space-y-2">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-secondary">
+            Write for Philosophy Spread
+          </h2>
+          <p class="font-body text-base leading-relaxed text-on-surface-variant">
+            Have an essay, an Idea-Bit, or feedback on Logic and Reasoning? Review our submission guidelines to publish alongside our contributors.
+          </p>
+        </div>
+        <a
+          href="/contribute/"
+          class="inline-flex shrink-0 items-center justify-center bg-primary px-5 py-3 font-label text-xs uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          How to Contribute
+        </a>
+      </section>
+    </div>
   </main>
 
   <Footer />

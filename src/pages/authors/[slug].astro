@@ -8,10 +8,13 @@ import Footer from '../../components/layout/Footer.astro';
 import EssayGrid from '../../components/cards/EssayGrid.astro';
 import BitGrid from '../../components/cards/BitGrid.astro';
 import AuthorContentSection from '../../components/authors/AuthorContentSection.astro';
-import { ESSAYS_PAGE_SIZE, BITS_PAGE_SIZE } from '../../constants/pagination';
 import AuthorLinks from '../../components/ui/AuthorLinks.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { ESSAYS_PAGE_SIZE, BITS_PAGE_SIZE } from '../../constants/pagination';
 import { AUTHORS, type Author } from '../../constants/authors';
 import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
+import { formatDate } from '../../utils/date';
+import { getTagCounts } from '../../utils/facets';
 import { getSortedBits, getSortedEssays } from '../../utils/latest';
 import { absoluteSiteUrl, buildPersonStructuredData } from '../../utils/seo';
 import { getSiteUrl } from '../../utils/site';
@@ -46,6 +49,16 @@ const profilePath = getAuthorProfilePath(author.id);
 const profileUrl = absoluteSiteUrl(profilePath, siteUrl);
 const authorSameAs = author.links.map((link) => link.url);
 
+const totalWorks = essays.length + bits.length;
+const hasBothSections = essays.length > 0 && bits.length > 0;
+const topTopics = getTagCounts([...essays, ...bits])
+  .slice(0, 5)
+  .map((item) => item.tag);
+
+const latestPubDate = [...essays, ...bits]
+  .map((entry) => entry.data.pubDate)
+  .sort((a, b) => b.valueOf() - a.valueOf())[0];
+
 const profileStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -69,50 +82,131 @@ const profileStructuredData = {
   authorSameAs={authorSameAs}
   breadcrumbs={[
     { name: 'Home', url: '/' },
-    { name: 'Authors', url: '/authors/' },
+    { name: 'Contributors', url: '/authors/' },
     { name: author.name, url: profilePath },
   ]}
   structuredData={profileStructuredData}
 >
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-6xl mx-auto">
-    <header class="mb-12">
-      <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">{author.name}</h1>
-      {author.bio && (
-        <p class="max-w-2xl font-body text-lg text-on-surface-variant leading-relaxed mb-6">{author.bio}</p>
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
+    <div class="max-w-7xl mx-auto">
+      <header class="mb-12">
+        <a
+          href="/authors/"
+          class="mb-8 inline-flex items-center gap-2 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>All Contributors</span>
+        </a>
+
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-8 space-y-5">
+            <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary leading-[0.95]">
+              {author.name}
+            </h1>
+
+            {author.bio && (
+              <p class="max-w-2xl font-body text-lg md:text-xl text-on-surface-variant leading-relaxed">
+                {author.bio}
+              </p>
+            )}
+
+            {topTopics.length > 0 && (
+              <p class="font-label text-xs uppercase tracking-wider text-on-surface-variant">
+                <span class="text-secondary/70">Writes on:</span> {topTopics.join(' · ')}
+              </p>
+            )}
+          </div>
+
+          <div class="flex flex-col items-start gap-4 lg:col-span-4 lg:items-end">
+            <div class="font-label text-xs uppercase tracking-[0.2em] text-secondary tabular-nums lg:text-right">
+              {essays.length} {essays.length === 1 ? 'Essay' : 'Essays'} · {bits.length} Idea-{bits.length === 1 ? 'Bit' : 'Bits'}
+              {latestPubDate && (
+                <span class="mt-1 block text-[11px] tracking-widest text-on-surface-variant">
+                  Latest published {formatDate(latestPubDate)}
+                </span>
+              )}
+            </div>
+            <AuthorLinks links={author.links} />
+          </div>
+        </div>
+
+        {hasBothSections && (
+          <div
+            data-author-tabs
+            role="group"
+            aria-label={`Filter works by ${author.name}`}
+            class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-secondary/25"
+          >
+            <button
+              type="button"
+              data-author-tab="all"
+              aria-pressed="true"
+              class="inline-flex items-baseline gap-2 border-b-2 border-primary -mb-px py-3 font-label text-xs font-bold uppercase tracking-widest text-primary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span>All Works</span>
+              <span class="text-[11px] tabular-nums opacity-70">{totalWorks}</span>
+            </button>
+            <button
+              type="button"
+              data-author-tab="essays"
+              aria-pressed="false"
+              class="inline-flex items-baseline gap-2 border-b-2 border-transparent -mb-px py-3 font-label text-xs uppercase tracking-widest text-on-surface-variant transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span>Essays</span>
+              <span class="text-[11px] tabular-nums opacity-70">{essays.length}</span>
+            </button>
+            <button
+              type="button"
+              data-author-tab="bits"
+              aria-pressed="false"
+              class="inline-flex items-baseline gap-2 border-b-2 border-transparent -mb-px py-3 font-label text-xs uppercase tracking-widest text-on-surface-variant transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span>Idea-Bits</span>
+              <span class="text-[11px] tabular-nums opacity-70">{bits.length}</span>
+            </button>
+          </div>
+        )}
+      </header>
+
+      {totalWorks === 0 && (
+        <p class="border-t-2 border-secondary pt-8 font-body text-on-surface-variant">
+          No published essays or Idea-Bits yet.
+        </p>
       )}
-      <AuthorLinks links={author.links} />
-    </header>
 
-    {essays.length === 0 && bits.length === 0 && (
-      <p class="font-body text-on-surface-variant">No published essays or Idea-Bits yet.</p>
-    )}
+      {essays.length > 0 && (
+        <AuthorContentSection
+          title="Essays"
+          count={essays.length}
+          gridId="author-essays-grid"
+          panelKey="essays"
+          initialCount={ESSAYS_PAGE_SIZE}
+        >
+          <EssayGrid id="author-essays-grid" essays={essays} headingLevel="h3" />
+        </AuthorContentSection>
+      )}
 
-    {essays.length > 0 && (
-      <AuthorContentSection
-        title="Essays"
-        count={essays.length}
-        gridId="author-essays-grid"
-        initialCount={ESSAYS_PAGE_SIZE}
-        open={true}
-      >
-        <EssayGrid id="author-essays-grid" essays={essays} headingLevel="h3" />
-      </AuthorContentSection>
-    )}
-
-    {bits.length > 0 && (
-      <AuthorContentSection
-        title="Idea-Bits"
-        count={bits.length}
-        gridId="author-bits-grid"
-        initialCount={BITS_PAGE_SIZE}
-        open={essays.length === 0}
-      >
-        <BitGrid id="author-bits-grid" bits={bits} headingLevel="h3" />
-      </AuthorContentSection>
-    )}
+      {bits.length > 0 && (
+        <AuthorContentSection
+          title="Idea-Bits"
+          count={bits.length}
+          gridId="author-bits-grid"
+          panelKey="bits"
+          initialCount={BITS_PAGE_SIZE}
+        >
+          <BitGrid id="author-bits-grid" bits={bits} headingLevel="h3" />
+        </AuthorContentSection>
+      )}
+    </div>
   </main>
 
   <Footer />
+
+  <script>
+    import { initAuthorTabs } from '../../utils/content-disclosure';
+
+    initAuthorTabs();
+  </script>
 </BaseLayout>

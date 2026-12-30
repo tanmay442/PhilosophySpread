@@ -1,3 +1,59 @@
+export function initAuthorTabs(): void {
+  document.querySelectorAll<HTMLElement>('[data-author-tabs]').forEach((tabGroup) => {
+    if (tabGroup.dataset.tabsReady === 'true') {
+      return;
+    }
+    tabGroup.dataset.tabsReady = 'true';
+
+    const buttons = Array.from(tabGroup.querySelectorAll<HTMLButtonElement>('[data-author-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-author-panel]'));
+    if (buttons.length === 0 || panels.length === 0) {
+      return;
+    }
+
+    const validTabs = new Set(buttons.map((button) => button.dataset.authorTab ?? 'all'));
+
+    const applyTab = (activeTab: string, syncUrl: boolean): void => {
+      const target = validTabs.has(activeTab) ? activeTab : 'all';
+
+      buttons.forEach((button) => {
+        const isActive = button.dataset.authorTab === target;
+        button.setAttribute('aria-pressed', String(isActive));
+        button.classList.toggle('border-primary', isActive);
+        button.classList.toggle('text-primary', isActive);
+        button.classList.toggle('font-bold', isActive);
+        button.classList.toggle('border-transparent', !isActive);
+        button.classList.toggle('text-on-surface-variant', !isActive);
+      });
+
+      panels.forEach((panel) => {
+        const panelKey = panel.dataset.authorPanel;
+        const visible = target === 'all' || panelKey === target;
+        panel.hidden = !visible;
+      });
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (target === 'all') {
+          url.searchParams.delete('tab');
+        } else {
+          url.searchParams.set('tab', target);
+        }
+        window.history.replaceState(null, '', url.toString());
+      }
+    };
+
+    const initialParam = new URLSearchParams(window.location.search).get('tab');
+    applyTab(initialParam && validTabs.has(initialParam) ? initialParam : 'all', false);
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        applyTab(button.dataset.authorTab ?? 'all', true);
+      });
+    });
+  });
+}
+
 export function initContentDisclosure(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-show-more]').forEach((button) => {
     if (button.dataset.disclosureReady) {
