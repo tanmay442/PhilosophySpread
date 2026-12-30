@@ -18,7 +18,7 @@ Never commit raw images under `src/assets/editorial/` or `src/assets/social/`. C
 
 1. Place your source images in a local folder outside Git (for example `./media/`):
    - Editorial cover: `./media/editorial/<slug>.png` (or `.jpg`, `.webp`, `.avif`)
-   - Social card (optional; if omitted, provide one before merging — CI requires both): `./media/social/<slug>.png`
+   - Social card (required by CI before merging): `./media/social/<slug>.png`
    - Use lowercase letters, numbers, and hyphens only for `<slug>` (`/^[a-z0-9-]+$/`).
 2. Optimize and upload to Cloudflare R2:
    ```bash
@@ -95,7 +95,7 @@ Never commit raw images under `src/assets/editorial/` or `src/assets/social/`. C
 Run the local validation checks before opening a pull request:
 
 ```bash
-pnpm sync:d1:local
+pnpm db:migrate:local && pnpm sync:d1:local
 pnpm lint && pnpm check && pnpm test && pnpm build
 ```
 
