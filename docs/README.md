@@ -15,10 +15,10 @@ Philosophy Spread uses a **hybrid Git/MDX + Cloudflare D1 & R2** architecture:
 
 | Layer | Source of Truth | How it is served |
 | --- | --- | --- |
-| Articles (`/essays/[slug]/`, `/bits/[slug]/`, `/logic-modules/[slug]/`) | Git MDX files under `src/content/` | Prerendered static HTML on Cloudflare Workers Assets |
-| Archives, Tags, Contributors (`/essays/`, `/bits/`, `/authors/`) | Cloudflare D1 (`philosophy-spread-db`) synced from Git | SSR cached at Cloudflare Edge (`caches.default` + `Cache-Control`) |
-| Full-Text Search (`/api/search/`) | Cloudflare D1 SQLite FTS5 (`search_fts`) | Rate-limited, edge-cached JSON API |
-| Editorial & Social Images | Cloudflare R2 (`philosophy-spread-media`) | Optimized AVIF/MozJPEG via `https://media.philosophyspread.live` (30-day edge TTL, 1-year browser TTL) |
+| Articles & Landing Roots (`/`, `/essays/`, `/bits/`, `/authors/`, `/essays/[slug]/`, `/bits/[slug]/`, `/logic-modules/**`) | Git MDX files under `src/content/` | Prerendered static HTML on Cloudflare Workers Assets (**0 Worker invocations, 0 D1 reads**) |
+| Deep Archives, Tags, Author Profiles (`/essays/page/2+`, `/essays/tag/**`, `/bits/page/2+`, `/bits/tag/**`, `/authors/[slug]/**`) | Cloudflare D1 (`philosophy-spread-db`) synced from Git | SSR with deploy-versioned 30-day edge caching (`caches.default`) |
+| Full-Text Search (`/api/search/`) | Cloudflare D1 SQLite FTS5 (`search_fts`, `prefix='2 3'`) | Rate-limited, 30-day deploy-versioned edge-cached JSON API |
+| Editorial & Social Images | Cloudflare R2 (`philosophy-spread-media`) | Optimized AVIF/MozJPEG via `https://media.philosophyspread.live` (`?v=<sha256_8>`, Smart Tiered Cache, 1-year `immutable` edge & browser TTL) |
 | Feeds (`/rss.xml`, `/llms.txt`, `/sitemap.xml`) | Git MDX collections | Prerendered static feeds (RSS and `llms.txt` capped at latest 50 items) |
 
 ## Repository Map
@@ -29,6 +29,7 @@ Philosophy Spread uses a **hybrid Git/MDX + Cloudflare D1 & R2** architecture:
 - `src/constants/media-manifest.json` — Verified manifest of optimized R2 images.
 - `cloudflare.config.ts` — Cloudflare `cf` 1.x Worker config, bindings (`DB`, `MEDIA`, `ASSETS`), and Clerk key selection. **Do not create `wrangler.jsonc` or `wrangler.toml`.**
 - `migrations/` — Ordered D1 SQL schema migrations.
+- `scripts/compute-content-version.ts` — Deterministic SHA-256 fingerprint shared between build time (`__EXPECTED_CONTENT_VERSION__`) and D1 sync (`site_meta.sync_version`).
 - `scripts/sync-media-r2.ts` — Sharp image optimizer and R2 uploader.
 - `scripts/sync-content-d1.ts` — Incremental SHA-256 hash-diffed Git-to-D1 sync script.
 - `src/utils/d1-content.ts` — Batched D1 queries with local fallback.

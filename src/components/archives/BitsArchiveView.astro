@@ -1,0 +1,44 @@
+---
+import ArchivePageLayout from '../../layouts/ArchivePageLayout.astro';
+import BitGrid from '../cards/BitGrid.astro';
+import FacetDropdown from '../ui/FacetDropdown.astro';
+import type { ArchivePageInfo } from '../../utils/d1-content';
+import type { TagCount } from '../../utils/facets';
+
+interface Props {
+  items: Parameters<typeof BitGrid>[0]['bits'];
+  page: ArchivePageInfo;
+  allCount: number;
+  tagCounts: TagCount[];
+}
+
+const { items, page, allCount, tagCounts } = Astro.props as Props;
+---
+
+<ArchivePageLayout
+  heading="Idea-Bits"
+  intro="Unfiltered philosophical fragments, paradoxes, and observations."
+  description={`Browse page ${page.currentPage} of Idea-Bits: short philosophical reflections, paradoxes, and thought-provoking prompts.`}
+  keywords={['philosophy bits', 'short philosophy', 'paradoxes', 'thought experiments']}
+  archivePath="/bits/"
+  searchType="bit"
+  page={page}
+  prevLabel="Newer"
+  nextLabel="Older"
+>
+  <Fragment slot="filters">
+    <FacetDropdown
+      panelId="bits-tag-panel"
+      ariaLabel="Filter Idea-Bits by tag"
+      allHref="/bits/"
+      allCount={allCount}
+      allActive={true}
+      items={tagCounts.map(({ tag, slug, count }) => ({
+        label: tag,
+        href: `/bits/tag/${slug}/`,
+        count,
+      }))}
+    />
+  </Fragment>
+  <BitGrid bits={items} />
+</ArchivePageLayout>

@@ -1,7 +1,6 @@
-import { clerkMiddleware } from '@clerk/astro/server';
 import type { MiddlewareHandler } from 'astro';
+import { resolveCacheVersion } from './utils/d1-content';
 import {
-  buildCacheControlHeader,
   getWaitUntil,
   isResponseCacheable,
   matchEdgeCache,
@@ -11,23 +10,11 @@ import {
 import {
   isAuthorProfileRoute,
   isPublicEdgeCachedRoute,
-  shouldSkipClerkMiddleware,
+  needsTrailingSlashRedirect,
 } from './utils/middleware';
 
-const ARCHIVE_EDGE_CACHE_OPTIONS: EdgeCacheOptions = {
-  maxAge: 300,
-  sMaxAge: 3600,
-  staleWhileRevalidate: 86400,
-  varyQueryParams: [],
-};
-
-const AUTHOR_EDGE_CACHE_OPTIONS: EdgeCacheOptions = {
-  maxAge: 300,
-  sMaxAge: 3600,
-  staleWhileRevalidate: 86400,
-  varyQueryParams: ['tab'],
-  normalizeParam: (_key, value) => (value === 'essays' || value === 'bits' ? value : null),
-};
+const THIRTY_DAYS_SECONDS = 30 * 86_400;
+const DEPLOY_RACE_TTL_SECONDS = 30;
 
 const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -56,9 +43,6 @@ const isLocalHost = (hostname: string): boolean =>
   hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
 
 const redirectHttpToHttps = (context: Parameters<MiddlewareHandler>[0]): Response | undefined => {
-  // Cloudflare forwards the original protocol in this header. Only redirect
-  // explicit production HTTP requests; absent headers and local development
-  // must remain usable over plain HTTP.
   if (context.isPrerendered) {
     return undefined;
   }
@@ -73,64 +57,78 @@ const redirectHttpToHttps = (context: Parameters<MiddlewareHandler>[0]): Respons
   return Response.redirect(location, 308);
 };
 
-// Astro has no middleware matcher export, so static/non-HTML routes skip
-// Clerk inline.
-const clerk = clerkMiddleware();
+const redirectMissingTrailingSlash = (
+  context: Parameters<MiddlewareHandler>[0],
+): Response | undefined => {
+  if (
+    context.isPrerendered ||
+    (context.request.method !== 'GET' && context.request.method !== 'HEAD') ||
+    !needsTrailingSlashRedirect(context.url.pathname)
+  ) {
+    return undefined;
+  }
 
+  const location = new URL(context.request.url);
+  location.pathname = `${location.pathname}/`;
+  return Response.redirect(location, 308);
+};
+
+const buildArchiveCacheOptions = (
+  pathname: string,
+  cacheVersion: string,
+  locked: boolean,
+): EdgeCacheOptions => ({
+  browserMaxAge: 300,
+  browserStaleWhileRevalidate: 3600,
+  browserStaleIfError: 86400,
+  edgeTtlSeconds: locked ? THIRTY_DAYS_SECONDS : DEPLOY_RACE_TTL_SECONDS,
+  cacheVersion,
+  ...(isAuthorProfileRoute(pathname)
+    ? {
+        varyQueryParams: ['tab'],
+        normalizeParam: (_key: string, value: string) =>
+          value === 'essays' || value === 'bits' ? value : null,
+      }
+    : { varyQueryParams: [] }),
+});
+
+/**
+ * Zero-auth-overhead middleware:
+ * - Clerk is used exclusively client-side (`<Show isStatic={true}>` + modal `<SignInButton>`)
+ *   for mailing-list signup, so server-side `clerkMiddleware()` is intentionally omitted
+ *   across all routes (0 auth latency, 0 risk of leaking session data into edge caches).
+ * - Public SSR archive/tag/author routes use deploy-versioned `caches.default` (30-day TTL).
+ */
 export const onRequest: MiddlewareHandler = async (context, next) => {
   const httpsRedirect = redirectHttpToHttps(context);
   if (httpsRedirect) {
     return addSecurityHeaders(httpsRedirect);
   }
 
+  const slashRedirect = redirectMissingTrailingSlash(context);
+  if (slashRedirect) {
+    return addSecurityHeaders(slashRedirect);
+  }
+
   const canEdgeCache =
     !context.isPrerendered &&
     context.request.method === 'GET' &&
-    isPublicEdgeCachedRoute(context.url.pathname) &&
-    !context.request.headers.has('authorization') &&
-    ![...context.url.searchParams.keys()].some((key) => key.startsWith('__clerk'));
+    isPublicEdgeCachedRoute(context.url.pathname);
 
-  const cacheOptions = isAuthorProfileRoute(context.url.pathname)
-    ? AUTHOR_EDGE_CACHE_OPTIONS
-    : ARCHIVE_EDGE_CACHE_OPTIONS;
-
+  let cacheOptions: EdgeCacheOptions | undefined;
   if (canEdgeCache) {
+    const { version, locked } = await resolveCacheVersion();
+    cacheOptions = buildArchiveCacheOptions(context.url.pathname, version, locked);
     const cached = await matchEdgeCache(context.url, cacheOptions);
     if (cached) {
       return addSecurityHeaders(cached);
     }
   }
 
-  let nextResponse: Response | undefined;
-  const runNext = async (): Promise<Response> => {
-    nextResponse ??= await next();
-    return nextResponse;
-  };
-
-  const skipClerkInLocalDevWithoutSecret =
-    import.meta.env.DEV && !import.meta.env.CLERK_SECRET_KEY;
-
-  // Public edge-cached SSR archives/authors use client-side <Show isStatic={true}>
-  // in Header.astro (identical to prerendered pages). Skipping Clerk middleware on
-  // those routes guarantees user session payloads (<meta name="clerk-astro-data">)
-  // can never be injected into shared edge-cached HTML or duplicated on Astro.rewrite().
-  let response: Response;
-  if (
-    canEdgeCache ||
-    shouldSkipClerkMiddleware(context.url.pathname) ||
-    skipClerkInLocalDevWithoutSecret
-  ) {
-    response = await runNext();
-  } else {
-    // Clerk may invoke next() instead of returning a response; cache it so
-    // rendering runs once.
-    const result = await clerk(context, runNext);
-    response = result instanceof Response ? result : await runNext();
-  }
-
+  const response = await next();
   const secured = addSecurityHeaders(response);
-  if (canEdgeCache && isResponseCacheable(secured)) {
-    secured.headers.set('Cache-Control', buildCacheControlHeader(cacheOptions));
+
+  if (canEdgeCache && cacheOptions && isResponseCacheable(secured)) {
     storeEdgeCache(context.url, secured, cacheOptions, getWaitUntil(context.locals));
   }
 

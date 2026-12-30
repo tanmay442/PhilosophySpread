@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildFts5MatchQuery } from '../src/utils/fts-query.ts';
+import { buildFts5MatchQuery, buildTypedFts5MatchQuery } from '../src/utils/fts-query.ts';
 
 test('buildFts5MatchQuery quotes and prefixes safe tokens', () => {
   const result = buildFts5MatchQuery('Logical Fallacies');
   assert.equal(result.matchQuery, '"logical"* "fallacies"*');
   assert.deepEqual(result.tokens, ['logical', 'fallacies']);
+  assert.equal(result.tooShort, false);
 });
 
 test('buildFts5MatchQuery folds diacritics and strips FTS5 operators/punctuation', () => {
@@ -15,6 +16,7 @@ test('buildFts5MatchQuery folds diacritics and strips FTS5 operators/punctuation
     result.matchQuery,
     '"godel"* "not"* "incompleteness"* "or"* "near"* "2"* "title"*',
   );
+  assert.equal(result.tooShort, false);
 });
 
 test('buildFts5MatchQuery deduplicates tokens and enforces max 8 tokens', () => {
@@ -23,7 +25,19 @@ test('buildFts5MatchQuery deduplicates tokens and enforces max 8 tokens', () => 
   assert.deepEqual(result.tokens, ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']);
 });
 
-test('buildFts5MatchQuery returns empty output for blank or symbol-only input', () => {
-  assert.deepEqual(buildFts5MatchQuery('   '), { matchQuery: '', tokens: [] });
-  assert.deepEqual(buildFts5MatchQuery('*** "" () : ^'), { matchQuery: '', tokens: [] });
+test('buildFts5MatchQuery rejects blank, symbol-only, and 1-char queries to avoid full-corpus scans', () => {
+  assert.deepEqual(buildFts5MatchQuery('   '), { matchQuery: '', tokens: [], tooShort: false });
+  assert.deepEqual(buildFts5MatchQuery('*** "" () : ^'), { matchQuery: '', tokens: [], tooShort: false });
+  assert.deepEqual(buildFts5MatchQuery('a'), { matchQuery: '', tokens: [], tooShort: true });
+  assert.deepEqual(buildFts5MatchQuery('  z  '), { matchQuery: '', tokens: [], tooShort: true });
+  assert.equal(buildFts5MatchQuery('ai').tooShort, false);
+});
+
+test('buildTypedFts5MatchQuery intersects with indexed type_token column', () => {
+  assert.equal(buildTypedFts5MatchQuery('"logic"*', 'essay'), 'type_token : "essay" AND ("logic"*)');
+  assert.equal(buildTypedFts5MatchQuery('"logic"*', 'bit'), 'type_token : "bit" AND ("logic"*)');
+  assert.equal(
+    buildTypedFts5MatchQuery('"logic"*', 'logic-module'),
+    'type_token : "logic_module" AND ("logic"*)',
+  );
 });

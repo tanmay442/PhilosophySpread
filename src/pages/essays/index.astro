@@ -1,5 +1,27 @@
 ---
-export const prerender = false;
+export const prerender = true;
 
-return Astro.rewrite('/essays/page/1/');
+import EssaysArchiveView from '../../components/archives/EssaysArchiveView.astro';
+import { ESSAYS_PAGE_SIZE } from '../../constants/pagination';
+import { getTagCounts } from '../../utils/facets';
+import { getSortedEssays } from '../../utils/latest';
+
+const allEssays = await getSortedEssays();
+const tagCounts = getTagCounts(allEssays);
+const lastPage = Math.max(1, Math.ceil(allEssays.length / ESSAYS_PAGE_SIZE));
+const page = {
+  currentPage: 1,
+  lastPage,
+  url: {
+    prev: undefined,
+    next: lastPage > 1 ? '/essays/page/2/' : undefined,
+  },
+};
 ---
+
+<EssaysArchiveView
+  items={allEssays.slice(0, ESSAYS_PAGE_SIZE)}
+  page={page}
+  allCount={allEssays.length}
+  tagCounts={tagCounts}
+/>

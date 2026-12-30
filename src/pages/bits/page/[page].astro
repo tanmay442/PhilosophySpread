@@ -1,10 +1,12 @@
 ---
 export const prerender = false;
 
-import ArchivePageLayout from '../../../layouts/ArchivePageLayout.astro';
-import BitGrid from '../../../components/cards/BitGrid.astro';
-import FacetDropdown from '../../../components/ui/FacetDropdown.astro';
+import BitsArchiveView from '../../../components/archives/BitsArchiveView.astro';
 import { loadPaginatedBits, resolveArchiveRoute } from '../../../utils/d1-content';
+
+if (Astro.params.page === '1') {
+  return Astro.redirect('/bits/', 301);
+}
 
 const resolved = await resolveArchiveRoute(Astro.params.page, undefined, loadPaginatedBits);
 if (resolved instanceof Response) return resolved;
@@ -13,30 +15,4 @@ if (!resolved) return Astro.rewrite('/404/');
 const { items, page, allCount, tagCounts } = resolved;
 ---
 
-<ArchivePageLayout
-  heading="Idea-Bits"
-  intro="Unfiltered philosophical fragments, paradoxes, and observations."
-  description={`Browse page ${page.currentPage} of Idea-Bits: short philosophical reflections, paradoxes, and thought-provoking prompts.`}
-  keywords={['philosophy bits', 'short philosophy', 'paradoxes', 'thought experiments']}
-  archivePath="/bits/"
-  searchType="bit"
-  page={page}
-  prevLabel="Newer"
-  nextLabel="Older"
->
-  <Fragment slot="filters">
-    <FacetDropdown
-      panelId="bits-tag-panel"
-      ariaLabel="Filter Idea-Bits by tag"
-      allHref="/bits/"
-      allCount={allCount}
-      allActive={true}
-      items={tagCounts.map(({ tag, slug, count }) => ({
-        label: tag,
-        href: `/bits/tag/${slug}/`,
-        count,
-      }))}
-    />
-  </Fragment>
-  <BitGrid bits={items} />
-</ArchivePageLayout>
+<BitsArchiveView items={items} page={page} allCount={allCount} tagCounts={tagCounts} />

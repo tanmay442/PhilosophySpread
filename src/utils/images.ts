@@ -26,6 +26,7 @@ interface ManifestAsset {
   width: number;
   height: number;
   format: string;
+  sha256?: string;
   optimized?: boolean;
 }
 
@@ -38,12 +39,15 @@ const SOCIAL_SAFE_FORMATS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const MEDIA_BASE_URL = mediaManifest.mediaBaseUrl.replace(/\/+$/, '');
 const MANIFEST_ITEMS: Readonly<Record<string, ManifestStem>> = mediaManifest.items;
 
-const toResolvedImage = (asset: ManifestAsset): ResolvedMediaImage => ({
-  src: `${MEDIA_BASE_URL}/${asset.key.replace(/^\/+/, '')}`,
-  width: asset.width,
-  height: asset.height,
-  format: asset.format,
-});
+const toResolvedImage = (asset: ManifestAsset): ResolvedMediaImage => {
+  const versionSuffix = asset.sha256 ? `?v=${asset.sha256.slice(0, 8)}` : '';
+  return {
+    src: `${MEDIA_BASE_URL}/${asset.key.replace(/^\/+/, '')}${versionSuffix}`,
+    width: asset.width,
+    height: asset.height,
+    format: asset.format,
+  };
+};
 
 export function resolveEditorialImage(src: string): ResolvedMediaImage | undefined {
   if (/^https?:\/\//i.test(src)) {

@@ -1,26 +1,63 @@
 ---
-export const prerender = false;
+export const prerender = true;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import AuthorLinks from '../../components/ui/AuthorLinks.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { createBudgetBlockedResponse } from '../../utils/cf-budget';
-import { BudgetExceededError, loadAuthorsDirectory } from '../../utils/d1-content';
+import { AUTHORS, type Author } from '../../constants/authors';
+import { getAuthorProfilePath, groupContentByAuthor } from '../../utils/authors';
 import { formatDate } from '../../utils/date';
+import { getTagCounts } from '../../utils/facets';
+import { getSortedBits, getSortedEssays } from '../../utils/latest';
 
-let directory;
-try {
-  directory = await loadAuthorsDirectory();
-} catch (error) {
-  if (error instanceof BudgetExceededError) {
-    return createBudgetBlockedResponse(error.check, false);
+const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
+const grouped = groupContentByAuthor(essays, bits);
+const totalEssays = essays.length;
+const totalBits = bits.length;
+
+const contributors = AUTHORS.map((rawAuthor) => {
+  const author = rawAuthor as Author;
+  const authored = grouped.get(rawAuthor.id);
+  const authorEssays = authored?.essays ?? [];
+  const authorBits = authored?.bits ?? [];
+  const latestCandidates: Array<{
+    title: string;
+    href: string;
+    kind: 'Essay' | 'Idea-Bit';
+    date: Date;
+  }> = [];
+
+  if (authorEssays[0]) {
+    latestCandidates.push({
+      title: authorEssays[0].data.title,
+      href: `/essays/${authorEssays[0].id}/`,
+      kind: 'Essay',
+      date: authorEssays[0].data.pubDate,
+    });
   }
-  throw error;
-}
+  if (authorBits[0]) {
+    latestCandidates.push({
+      title: authorBits[0].data.title,
+      href: `/bits/${authorBits[0].id}/`,
+      kind: 'Idea-Bit',
+      date: authorBits[0].data.pubDate,
+    });
+  }
+  latestCandidates.sort((a, b) => b.date.valueOf() - a.date.valueOf());
 
-const { contributors, totalEssays, totalBits } = directory;
+  return {
+    author,
+    profilePath: getAuthorProfilePath(author.id),
+    essayCount: authorEssays.length,
+    bitCount: authorBits.length,
+    topTopics: getTagCounts([...authorEssays, ...authorBits])
+      .slice(0, 4)
+      .map((t) => t.tag),
+    latestWork: latestCandidates[0] ?? null,
+  };
+});
 ---
 
 <BaseLayout

@@ -3,6 +3,9 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import clerk from '@clerk/astro';
 import cloudflare from '@astrojs/cloudflare';
+import { computeContentVersion } from './scripts/compute-content-version.ts';
+
+const expectedContentVersion = computeContentVersion();
 
 export default defineConfig({
   site: 'https://philosophyspread.live',
@@ -36,6 +39,9 @@ export default defineConfig({
     port: 3000,
   },
   vite: {
+    define: {
+      __EXPECTED_CONTENT_VERSION__: JSON.stringify(expectedContentVersion),
+    },
     plugins: [tailwindcss()],
   },
 });

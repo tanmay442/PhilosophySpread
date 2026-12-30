@@ -11,6 +11,7 @@ on:
       - 'src/utils/facets.ts'
       - 'src/utils/reading.ts'
       - 'migrations/**'
+      - 'scripts/compute-content-version.ts'
       - 'scripts/sync-content-d1.ts'
   workflow_dispatch:
 
