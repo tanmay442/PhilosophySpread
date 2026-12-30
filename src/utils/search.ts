@@ -1,4 +1,4 @@
-export type SearchItemType = 'essay' | 'bit' | 'logic-module';
+type SearchItemType = 'essay' | 'bit' | 'logic-module';
 
 export type SearchTypeFilter = SearchItemType | 'all';
 

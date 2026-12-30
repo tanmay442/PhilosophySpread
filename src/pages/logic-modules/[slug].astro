@@ -2,7 +2,7 @@
 export const prerender = true;
 
 import { render, type CollectionEntry } from 'astro:content';
-import { getAllContentGraphNodes, getSortedLogicModules } from '../../utils/latest';
+import { getSortedLogicModules } from '../../utils/latest';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReadingProgressBar from '../../components/ui/ReadingProgressBar.astro';
 import Header from '../../components/layout/Header.astro';
@@ -13,18 +13,13 @@ import InteractiveQuiz from '../../components/mdx/InteractiveQuiz.astro';
 import Blockquote from '../../components/mdx/Blockquote.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Prose from '../../components/ui/Prose.astro';
-import RelatedContent from '../../components/ui/RelatedContent.astro';
 import { absoluteSiteUrl, SITE_NAME } from '../../utils/seo';
 import { getLogicSectionLabel } from '../../constants/logic-modules';
 import { estimateReadingTime } from '../../utils/reading';
-import { getRelatedContent, type ContentGraphNode } from '../../utils/related-content';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
-  const [sortedModules, allNodes] = await Promise.all([
-    getSortedLogicModules(),
-    getAllContentGraphNodes(),
-  ]);
+  const sortedModules = await getSortedLogicModules();
   const moduleByNumber = Object.fromEntries(
     sortedModules.map((m) => [m.data.moduleNumber, { id: m.id }]),
   ) as Record<string, { id: string }>;
@@ -36,29 +31,21 @@ export async function getStaticPaths() {
       prevModule: index > 0 ? sortedModules[index - 1] : null,
       nextModule: index < sortedModules.length - 1 ? sortedModules[index + 1] : null,
       moduleByNumber,
-      allNodes,
     },
   }));
 }
 
-const { currentModule, prevModule, nextModule, moduleByNumber, allNodes } =
+const { currentModule, prevModule, nextModule, moduleByNumber } =
   Astro.props as {
     currentModule: CollectionEntry<'logicModules'>;
     prevModule: CollectionEntry<'logicModules'> | null;
     nextModule: CollectionEntry<'logicModules'> | null;
     moduleByNumber: Record<string, { id: string }>;
-    allNodes: ContentGraphNode[];
   };
 
 const { Content } = await render(currentModule);
 const readingTime = estimateReadingTime(currentModule.body);
 const sectionLabel = getLogicSectionLabel(currentModule.data.section);
-const relatedItems = getRelatedContent(
-  `/logic-modules/${currentModule.id}/`,
-  allNodes,
-  3,
-  { excludeTypes: ['logic-module'] },
-);
 
 const siteUrl = getSiteUrl(Astro.site);
 const moduleUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
@@ -153,8 +140,6 @@ const components = {
       <Prose variant="logicModule">
         <Content components={components} />
       </Prose>
-
-      <RelatedContent items={relatedItems} heading="Related Essays & Idea-Bits" />
 
       <nav class="mt-20 md:mt-24 pt-8 border-t-2 border-secondary flex gap-3 sm:gap-4 md:gap-8" aria-label="Module sequence">
         {prevModule ? (

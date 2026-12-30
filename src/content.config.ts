@@ -10,8 +10,6 @@ const tagsSchema = z
   .min(1)
   .refine((tags) => new Set(tags).size === tags.length, "tags must be unique");
 
-const relatedSchema = z.array(z.string().trim().min(1)).default([]);
-
 const baseContentSchema = z.object({
   title: z.string().trim().min(1),
   description: z.string().trim().min(1),
@@ -21,7 +19,6 @@ const baseContentSchema = z.object({
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
   draft: z.boolean().default(false),
-  related: relatedSchema,
 });
 
 const essays = defineCollection({
@@ -44,7 +41,6 @@ const logicModules = defineCollection({
     prerequisites: z.array(z.string().trim().min(1)).default([]),
     updatedDate: z.coerce.date().optional(),
     draft: z.boolean().default(false),
-    related: relatedSchema,
   }),
 });
 

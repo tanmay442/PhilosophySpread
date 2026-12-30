@@ -6,30 +6,11 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Icon from '../components/ui/Icon.astro';
 import SearchFilterBar from '../components/ui/SearchFilterBar.astro';
-import { getSortedBits, getSortedEssays, getSortedLogicModules } from '../utils/latest';
-
-const [essays, bits, logicModules] = await Promise.all([
-  getSortedEssays(),
-  getSortedBits(),
-  getSortedLogicModules(),
-]);
-
-const totalCount = essays.length + bits.length + logicModules.length;
-const starterQueries = [
-  'fallacies',
-  'truth tables',
-  'consciousness',
-  'metaphysics',
-  'trolley problem',
-  'deduction',
-  'boredom',
-  'groupthink',
-];
 ---
 
 <BaseLayout
   title="Search | Philosophy Spread"
-  description="Search across all Philosophy Spread essays, Idea-Bits, and logic modules."
+  description="Search across Philosophy Spread essays, Idea-Bits, and logic modules."
   keywords={['search', 'philosophy spread', 'logic modules', 'essays', 'idea bits']}
   canonical="/search/"
   noindex
@@ -40,38 +21,24 @@ const starterQueries = [
 >
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-5xl mx-auto">
-    <header class="mb-12">
-      <div class="font-label text-xs text-primary mb-4 tracking-[0.2em] uppercase">[ Unified Index ]</div>
-      <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-4">Search</h1>
-      <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
-        Explore {totalCount} published pieces across essays, Idea-Bits, and logic modules by keyword, concept, tag, or module number.
-      </p>
-    </header>
+  <main id="main-content" class="pt-32 px-6 md:px-12 pb-24 max-w-3xl mx-auto min-h-[70vh]">
+    <h1 class="text-5xl md:text-6xl font-bold italic tracking-tighter text-secondary mb-8">Search</h1>
 
     <section data-search-page data-search-sync-url="true" aria-label="Site search">
-      <div class="border-2 border-secondary bg-surface-container-lowest p-5 md:p-6 shadow-[4px_4px_0px_0px_#1a1a1a] mb-8 space-y-4">
-        <div class="relative flex items-center">
-          <Icon name="search" class="pointer-events-none absolute left-4 h-5 w-5 text-primary" />
-          <label for="page-search-input" class="sr-only">Search essays, Idea-Bits, and logic modules</label>
-          <input
-            id="page-search-input"
-            data-search-input
-            type="search"
-            autocomplete="off"
-            placeholder="Try 'modus ponens', 'fallacy', 'metaphysics', 'L-04'..."
-            class="w-full border-2 border-secondary bg-surface pl-12 pr-20 py-3.5 font-body text-xl text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none"
-          />
-          <button
-            type="button"
-            data-search-clear
-            hidden
-            class="absolute right-3 px-2.5 py-1.5 font-label text-xs uppercase tracking-widest text-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            Clear
-          </button>
-        </div>
+      <div class="relative flex items-center border-b-2 border-secondary pb-2">
+        <Icon name="search" class="h-5 w-5 shrink-0 text-on-surface-variant mr-3" />
+        <label for="page-search-input" class="sr-only">Search</label>
+        <input
+          id="page-search-input"
+          data-search-input
+          type="search"
+          autocomplete="off"
+          placeholder="Search essays, Idea-Bits, logic…"
+          class="w-full bg-transparent font-body text-xl text-on-surface placeholder:text-on-surface-variant/65 focus:outline-none"
+        />
+      </div>
 
+      <div class="mt-2 border-b border-secondary/15">
         <SearchFilterBar />
       </div>
 
@@ -79,71 +46,32 @@ const starterQueries = [
         data-search-status
         role="status"
         aria-live="polite"
-        class="font-label text-xs uppercase tracking-[0.2em] text-primary mb-6"
-      >
-        Search across {totalCount} essays, Idea-Bits, and logic modules.
-      </p>
+        hidden
+        class="py-8 text-base text-on-surface-variant"
+      ></p>
 
-      <div data-search-empty class="border-2 border-secondary/30 bg-surface-container-low p-6 md:p-8 space-y-6">
-        <div>
-          <h2 class="font-label text-xs uppercase tracking-[0.2em] text-secondary mb-3">
-            Suggested Inquiries
-          </h2>
-          <div class="flex flex-wrap gap-2.5">
-            {starterQueries.map((term) => (
-              <button
-                type="button"
-                data-search-suggestion={term}
-                class="border-2 border-secondary bg-surface-container-lowest px-3.5 py-2 font-label text-xs uppercase tracking-widest text-secondary hover:border-primary hover:bg-primary-container transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {term}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-outline-variant/40">
-          <a href="/logic-modules/" class="border-2 border-secondary bg-surface-container-lowest p-4 no-underline hover:no-underline hover:bg-primary-container transition-colors">
-            <span class="font-label text-[10px] uppercase tracking-widest text-primary block mb-1">
-              {logicModules.length} Modules
-            </span>
-            <span class="font-headline text-xl font-bold text-secondary">Logic & Reasoning -&gt;</span>
-          </a>
-          <a href="/bits/" class="border-2 border-secondary bg-surface-container-lowest p-4 no-underline hover:no-underline hover:bg-tertiary-fixed transition-colors">
-            <span class="font-label text-[10px] uppercase tracking-widest text-primary block mb-1">
-              {bits.length} Fragments
-            </span>
-            <span class="font-headline text-xl font-bold text-secondary">Idea-Bits -&gt;</span>
-          </a>
-          <a href="/essays/" class="border-2 border-secondary bg-surface-container-lowest p-4 no-underline hover:no-underline hover:bg-surface-container transition-colors">
-            <span class="font-label text-[10px] uppercase tracking-widest text-primary block mb-1">
-              {essays.length} Essays
-            </span>
-            <span class="font-headline text-xl font-bold text-secondary">Essays -&gt;</span>
-          </a>
-        </div>
-      </div>
-
-      <ul data-search-results class="space-y-6"></ul>
+      <ul data-search-results class="divide-y divide-secondary/15"></ul>
 
       <noscript>
-        <div class="mt-8 border-2 border-secondary bg-surface-container-low p-6">
-          <p class="font-body text-base text-on-surface mb-4">
-            Interactive search requires JavaScript. You can still browse every section directly:
-          </p>
-          <ul class="flex flex-wrap gap-4 font-label text-xs uppercase tracking-widest">
-            <li><a href="/logic-modules/" class="underline">Logic Modules ({logicModules.length})</a></li>
-            <li><a href="/bits/" class="underline">Idea-Bits ({bits.length})</a></li>
-            <li><a href="/essays/" class="underline">Essays ({essays.length})</a></li>
-            <li><a href="/authors/" class="underline">Authors</a></li>
-          </ul>
-        </div>
+        <p class="mt-8 text-base text-on-surface-variant">
+          JavaScript is required for search. Browse directly:
+          <a href="/logic-modules/" class="underline ml-1">Logic Modules</a>,
+          <a href="/bits/" class="underline ml-1">Idea-Bits</a>,
+          <a href="/essays/" class="underline ml-1">Essays</a>.
+        </p>
       </noscript>
     </section>
   </main>
 
   <Footer />
 </BaseLayout>
+
+<style>
+  [data-search-input]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+</style>
 
 <script>
   import { initSearchExperience } from '../utils/search-client';

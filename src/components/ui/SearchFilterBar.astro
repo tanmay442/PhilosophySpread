@@ -1,27 +1,24 @@
 ---
-import { SEARCH_TYPE_LABELS, type SearchTypeFilter } from '../../utils/search';
+import type { SearchTypeFilter } from '../../utils/search';
 
-interface Props {
-  compact?: boolean;
-}
-
-const { compact = false } = Astro.props as Props;
-const filterOrder: SearchTypeFilter[] = ['all', 'essay', 'bit', 'logic-module'];
-const buttonSizeClass = compact
-  ? 'px-2.5 py-1 text-[10px]'
-  : 'min-h-10 px-3.5 py-1.5 text-xs';
+const tabs: ReadonlyArray<{ type: SearchTypeFilter; label: string }> = [
+  { type: 'all', label: 'All' },
+  { type: 'essay', label: 'Essays' },
+  { type: 'bit', label: 'Idea-Bits' },
+  { type: 'logic-module', label: 'Logic' },
+];
 ---
 
-<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter results by content type">
-  {filterOrder.map((type) => (
+<div class="flex items-center gap-5" role="group" aria-label="Filter results by type">
+  {tabs.map(({ type, label }) => (
     <button
       type="button"
       data-search-filter={type}
       aria-pressed={type === 'all' ? 'true' : 'false'}
-      class={`inline-flex items-center gap-1.5 border-2 border-secondary font-label uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${buttonSizeClass}`}
+      class="inline-flex items-baseline gap-1.5 border-b-2 border-transparent py-2 text-xs tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      <span>{SEARCH_TYPE_LABELS[type]}</span>
-      <span data-search-filter-count class="tabular-nums opacity-80"></span>
+      <span>{label}</span>
+      <span data-search-filter-count class="text-[11px] tabular-nums opacity-60"></span>
     </button>
   ))}
 </div>

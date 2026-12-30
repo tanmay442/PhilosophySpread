@@ -134,7 +134,7 @@ test('all content collections maintain referential integrity, unique numbering, 
     }
   }
 
-  // Verify all internal content links and explicit related refs resolve to real entries
+  // Verify all internal content links resolve to real entries
   const validUrls = new Set<string>([
     ...essays.map((e) => `/essays/${e.id}/`),
     ...bits.map((b) => `/bits/${b.id}/`),
@@ -146,14 +146,6 @@ test('all content collections maintain referential integrity, unique numbering, 
       assert.ok(
         validUrls.has(internalLink),
         `Broken internal link "${internalLink}" in ${entry.collection}/${entry.id}.mdx`,
-      );
-    }
-    const related = Array.isArray(entry.frontmatter.related) ? entry.frontmatter.related : [];
-    for (const ref of related) {
-      const normalized = `/${ref.replace(/^\/+|\/+$/g, '')}/`;
-      assert.ok(
-        validUrls.has(normalized),
-        `Broken related ref "${ref}" in ${entry.collection}/${entry.id}.mdx`,
       );
     }
   }

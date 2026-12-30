@@ -3,13 +3,6 @@
 @config "../tailwind.config.mjs";
 
 @layer base {
-  body {
-    font-family: var(--font-newsreader), serif;
-    background-color: #fdfcf0;
-    color: #1a1a1a;
-    line-height: 1.7;
-  }
-
   a {
     color: #0f5132;
     text-decoration: none;
@@ -18,55 +11,5 @@
   a:hover {
     color: #ff8c5a;
     text-decoration: underline;
-  }
-
-  :where(h1, .h1) {
-    color: #1a1a1a;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  :where(h2, .h2) {
-    color: #1a1a1a;
-    font-weight: 600;
-  }
-
-  :where(h3, .h3) {
-    color: #1a1a1a;
-    font-weight: 600;
-  }
-
-  :where(p, article) {
-    color: #1a1a1a;
-  }
-
-  ::selection {
-    background-color: #e6d0ff;
-    color: #1a1a1a;
-  }
-
-  :where(.card, .quiz-container, blockquote, pre, code) {
-    background-color: #fffdf6;
-  }
-
-  :where(hr, .border) {
-    border-color: #1a1a1a;
-  }
-}
-
-@layer components {
-  .hard-offset-teal {
-    box-shadow: 4px 4px 0px 0px #1a1a1a;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .hard-offset-teal:hover {
-    transform: translateY(-4px);
-    box-shadow: 8px 8px 0px 0px #1a1a1a;
-  }
-
-  [data-search-input]::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
   }
 }

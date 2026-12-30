@@ -10,27 +10,24 @@ import Callout from '../../components/mdx/Callout.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Prose from '../../components/ui/Prose.astro';
 import TagList from '../../components/ui/TagList.astro';
-import RelatedContent from '../../components/ui/RelatedContent.astro';
 import siteLogoImage from '../../assets/logo.png';
 import { formatDate } from '../../utils/date';
 import { absoluteSiteUrl, buildArticleStructuredData } from '../../utils/seo';
 import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
-import { getAllContentGraphNodes, getSortedBits } from '../../utils/latest';
+import { getSortedBits } from '../../utils/latest';
 import { estimateReadingTime } from '../../utils/reading';
-import { getRelatedContent, type ContentGraphNode } from '../../utils/related-content';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
-  const [bits, allNodes] = await Promise.all([getSortedBits(), getAllContentGraphNodes()]);
+  const bits = await getSortedBits();
   return bits.map((bit: CollectionEntry<'bits'>) => ({
     params: { slug: bit.id },
-    props: { bit, allNodes },
+    props: { bit },
   }));
 }
 
-const { bit: currentBit, allNodes } = Astro.props as {
+const { bit: currentBit } = Astro.props as {
   bit: CollectionEntry<'bits'>;
-  allNodes: ContentGraphNode[];
 };
 
 const { Content } = await render(currentBit);
@@ -40,7 +37,6 @@ const author = getAuthorById(currentBit.data.author);
 const authorProfilePath = getAuthorProfilePath(author.id);
 const authorProps = getAuthorSeoProps(author, siteUrl);
 const readingTime = estimateReadingTime(currentBit.body);
-const relatedItems = getRelatedContent(`/bits/${currentBit.id}/`, allNodes, 3);
 
 const bitStructuredData = buildArticleStructuredData({
   siteUrl,
@@ -117,8 +113,6 @@ const bitStructuredData = buildArticleStructuredData({
       </Prose>
 
       <TagList tags={currentBit.data.tags} basePath="/bits/tag/" />
-
-      <RelatedContent items={relatedItems} />
 
       <div class="mt-12 flex justify-center">
         <a href="/bits/" class="font-label text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors flex items-center group">

@@ -32,6 +32,13 @@ function loadSearchIndex(): Promise<SearchIndexEntry[]> {
 const isValidTypeFilter = (value: string | null): value is SearchTypeFilter =>
   value !== null && VALID_TYPE_FILTERS.has(value as SearchTypeFilter);
 
+const getShortTypeLabel = (entry: SearchIndexEntry): string => {
+  if (entry.type === 'logic-module') {
+    return entry.meta.split('·')[0]?.trim() || 'Logic';
+  }
+  return entry.type === 'essay' ? 'Essay' : 'Idea-Bit';
+};
+
 function appendHighlightedText(
   container: HTMLElement,
   text: string,
@@ -40,10 +47,10 @@ function appendHighlightedText(
   const segments = splitHighlightSegments(text, tokens);
   for (const segment of segments) {
     if (segment.match) {
-      const mark = document.createElement('mark');
-      mark.className = 'bg-primary-container text-secondary px-0.5 font-semibold';
-      mark.textContent = segment.text;
-      container.appendChild(mark);
+      const strong = document.createElement('strong');
+      strong.className = 'font-semibold text-primary';
+      strong.textContent = segment.text;
+      container.appendChild(strong);
     } else {
       container.appendChild(document.createTextNode(segment.text));
     }
@@ -58,52 +65,33 @@ function createResultItem(result: SearchResult, compact: boolean): HTMLLIElement
   link.href = entry.url;
   link.dataset.searchResultLink = 'true';
   link.className = compact
-    ? 'block border-b border-secondary/25 px-4 py-3.5 no-underline hover:no-underline focus:no-underline hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary transition-colors group'
-    : 'block border-2 border-secondary bg-surface-container-lowest p-6 no-underline hover:no-underline focus:no-underline hover:bg-surface-container-low transition-colors hard-offset-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group';
+    ? 'block px-4 py-3 no-underline hover:no-underline focus:no-underline hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary transition-colors group'
+    : 'block py-5 no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group';
 
-  const topRow = document.createElement('div');
-  topRow.className = 'flex flex-wrap items-center justify-between gap-2 mb-1.5';
+  const row = document.createElement('div');
+  row.className = 'flex items-baseline justify-between gap-4';
 
-  const metaSpan = document.createElement('span');
-  metaSpan.className = 'font-label text-[10px] font-bold uppercase tracking-widest text-primary';
-  metaSpan.textContent = `[ ${entry.meta} ]`;
-
-  const rightMeta = document.createElement('span');
-  rightMeta.className = 'font-label text-[10px] uppercase tracking-widest text-on-surface-variant';
-  rightMeta.textContent = entry.readingTimeLabel;
-
-  topRow.appendChild(metaSpan);
-  topRow.appendChild(rightMeta);
-
-  const heading = document.createElement('div');
+  const heading = document.createElement('span');
   heading.className = compact
-    ? 'font-headline text-xl font-bold text-secondary group-hover:text-primary transition-colors'
-    : 'font-headline text-2xl md:text-3xl font-bold text-secondary group-hover:text-primary transition-colors mb-2';
+    ? 'font-headline text-lg text-secondary group-hover:text-primary transition-colors'
+    : 'font-headline text-2xl text-secondary group-hover:text-primary transition-colors';
   appendHighlightedText(heading, entry.title, matchedTokens);
+
+  const kind = document.createElement('span');
+  kind.className = 'shrink-0 font-label text-[11px] text-on-surface-variant';
+  kind.textContent = getShortTypeLabel(entry);
+
+  row.appendChild(heading);
+  row.appendChild(kind);
 
   const desc = document.createElement('p');
   desc.className = compact
-    ? 'font-body text-sm text-on-surface-variant line-clamp-2 mt-1'
-    : 'font-body text-base text-on-surface-variant leading-relaxed mb-3';
+    ? 'font-body text-sm text-on-surface-variant line-clamp-1 mt-0.5'
+    : 'font-body text-base text-on-surface-variant line-clamp-2 mt-1.5';
   appendHighlightedText(desc, snippet, matchedTokens);
 
-  link.appendChild(topRow);
-  link.appendChild(heading);
+  link.appendChild(row);
   link.appendChild(desc);
-
-  if (!compact && entry.tags.length > 0) {
-    const tagsRow = document.createElement('div');
-    tagsRow.className = 'flex flex-wrap gap-1.5 pt-2 border-t border-outline-variant/40';
-    for (const tag of entry.tags.slice(0, 4)) {
-      const chip = document.createElement('span');
-      chip.className =
-        'font-label text-[10px] uppercase tracking-widest text-on-surface-variant';
-      chip.textContent = `#${tag}`;
-      tagsRow.appendChild(chip);
-    }
-    link.appendChild(tagsRow);
-  }
-
   li.appendChild(link);
   return li;
 }
@@ -118,16 +106,15 @@ function updateFilterButtonStyles(
     if (!type) return;
     const isActive = type === activeType;
     button.setAttribute('aria-pressed', String(isActive));
-    button.classList.toggle('bg-primary', isActive);
-    button.classList.toggle('text-on-primary', isActive);
+    button.classList.toggle('text-primary', isActive);
     button.classList.toggle('border-primary', isActive);
-    button.classList.toggle('bg-surface-container-lowest', !isActive);
-    button.classList.toggle('text-secondary', !isActive);
-    button.classList.toggle('border-secondary', !isActive);
+    button.classList.toggle('font-semibold', isActive);
+    button.classList.toggle('text-on-surface-variant', !isActive);
+    button.classList.toggle('border-transparent', !isActive);
 
     const countEl = button.querySelector<HTMLElement>('[data-search-filter-count]');
     if (countEl) {
-      countEl.textContent = counts ? `(${counts[type]})` : '';
+      countEl.textContent = counts ? String(counts[type]) : '';
     }
   });
 }
@@ -140,13 +127,10 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
   root.dataset.searchReady = 'true';
 
   const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+  const bodyEl = root.querySelector<HTMLElement>('[data-search-body]');
   const resultsList = root.querySelector<HTMLUListElement>('[data-search-results]');
   const statusEl = root.querySelector<HTMLElement>('[data-search-status]');
-  const emptyPrompt = root.querySelector<HTMLElement>('[data-search-empty]');
-  const viewAllLink = root.querySelector<HTMLAnchorElement>('[data-search-view-all]');
-  const clearButton = root.querySelector<HTMLButtonElement>('[data-search-clear]');
   const filterButtons = root.querySelectorAll<HTMLButtonElement>('[data-search-filter]');
-  const suggestionButtons = root.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]');
 
   if (!input || !resultsList || !statusEl) {
     return null;
@@ -154,7 +138,7 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
 
   const syncUrl = root.dataset.searchSyncUrl === 'true';
   const compact = root.dataset.searchCompact === 'true';
-  const maxResults = compact ? 8 : 50;
+  const maxResults = compact ? 7 : 50;
 
   let activeType: SearchTypeFilter = 'all';
   let entries: SearchIndexEntry[] | null = null;
@@ -192,38 +176,27 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
   const render = (): void => {
     const query = input.value.trim();
     syncQueryToUrl(query);
-
-    if (clearButton) {
-      clearButton.hidden = query.length === 0;
-    }
-
-    if (viewAllLink) {
-      const targetUrl = new URL('/search/', window.location.origin);
-      if (query) targetUrl.searchParams.set('q', query);
-      if (activeType !== 'all') targetUrl.searchParams.set('type', activeType);
-      viewAllLink.href = `${targetUrl.pathname}${targetUrl.search}`;
-    }
-
     resultsList.replaceChildren();
 
     if (!query) {
       updateFilterButtonStyles(filterButtons, activeType, null);
-      statusEl.textContent = entries
-        ? `Search across ${entries.length} essays, Idea-Bits, and logic modules.`
-        : 'Type to search essays, Idea-Bits, and logic modules.';
-      if (emptyPrompt) emptyPrompt.hidden = false;
+      if (bodyEl) bodyEl.hidden = true;
+      statusEl.hidden = true;
+      statusEl.textContent = '';
       return;
     }
 
-    if (emptyPrompt) emptyPrompt.hidden = true;
+    if (bodyEl) bodyEl.hidden = false;
 
     if (loadError) {
-      statusEl.textContent = 'Unable to load the search index right now. Please try again.';
+      statusEl.hidden = false;
+      statusEl.textContent = 'Search is temporarily unavailable.';
       return;
     }
 
     if (!entries) {
-      statusEl.textContent = 'Loading search index…';
+      statusEl.hidden = false;
+      statusEl.textContent = 'Searching…';
       return;
     }
 
@@ -232,19 +205,17 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
     const matches = searchEntries(entries, query, activeType);
 
     if (matches.length === 0) {
-      const scopeLabel = activeType === 'all' ? 'archive' : SEARCH_TYPE_LABELS[activeType];
-      statusEl.textContent = `No matches for "${query}" in ${scopeLabel}.`;
+      const scope = activeType === 'all' ? '' : ` in ${SEARCH_TYPE_LABELS[activeType]}`;
+      statusEl.hidden = false;
+      statusEl.textContent = `No results for "${query}"${scope}.`;
       return;
     }
 
-    const shown = matches.slice(0, maxResults);
-    statusEl.textContent =
-      matches.length === 1
-        ? `1 result for "${query}".`
-        : `${matches.length} results for "${query}".`;
+    statusEl.hidden = true;
+    statusEl.textContent = '';
 
     const fragment = document.createDocumentFragment();
-    for (const match of shown) {
+    for (const match of matches.slice(0, maxResults)) {
       fragment.appendChild(createResultItem(match, compact));
     }
     resultsList.appendChild(fragment);
@@ -270,13 +241,9 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
   });
 
   input.addEventListener('focus', () => {
-    void ensureLoaded();
-  });
-
-  clearButton?.addEventListener('click', () => {
-    input.value = '';
-    render();
-    input.focus();
+    if (input.value.trim()) {
+      void ensureLoaded();
+    }
   });
 
   filterButtons.forEach((button) => {
@@ -286,15 +253,6 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
         activeType = nextType as SearchTypeFilter;
         void ensureLoaded();
       }
-    });
-  });
-
-  suggestionButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const term = button.dataset.searchSuggestion ?? '';
-      input.value = term;
-      void ensureLoaded();
-      input.focus();
     });
   });
 
@@ -324,7 +282,7 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
   });
 
   updateFilterButtonStyles(filterButtons, activeType, null);
-  if (input.value.trim().length > 0 || !compact) {
+  if (input.value.trim().length > 0) {
     void ensureLoaded();
   } else {
     render();
@@ -332,7 +290,6 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void } | null 
 
   return {
     focusInput: () => {
-      void ensureLoaded();
       input.focus();
       input.select();
     },
@@ -380,7 +337,6 @@ export function initSearchExperience(): void {
     if (trigger.dataset.searchTriggerReady === 'true') return;
     trigger.dataset.searchTriggerReady = 'true';
     trigger.addEventListener('click', (event) => {
-      // Preserve normal link behavior for modified clicks (new tab, etc.).
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
         return;
       }

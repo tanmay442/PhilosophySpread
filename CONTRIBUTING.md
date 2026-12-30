@@ -24,11 +24,10 @@ Content lives in git-backed MDX collections under `src/content/` and is validate
 - **Shared optional frontmatter fields** (all collections):
   - `updatedDate`: optional revision date (`YYYY-MM-DD`). Automatically updates JSON-LD `dateModified`, `article:modified_time`, and sitemap `<lastmod>`.
   - `draft`: optional boolean (default `false`). Draft entries are automatically excluded from archives, search, RSS, sitemap, and `llms.txt`.
-  - `related`: optional list of cross-collection paths (for example `["essays/architecture-of-thought", "logic-modules/module01-propositions"]`) to pin items into **Connected Reading**. Automatic backlinks and tag/topic matching also populate Connected Reading without manual configuration.
 - **Essay images (automatic discovery)**:
   - Drop an editorial image in `src/assets/editorial/<slug>.avif` (or `.webp`/`.png`/`.jpg`) and optionally a 1200×630 JPEG in `src/assets/social/<slug>.jpg`.
   - Set `imageSrc: "/<slug>.avif"` and `imageAlt` in essay frontmatter. `src/utils/images.ts` resolves both editorial and social images automatically by filename stem — no component edits required.
-- **Automatic outputs**: Adding a published MDX file automatically updates archives, tag/section facets, author profiles, Connected Reading, unified search (`/search-index.json`), `/rss.xml`, `/llms.txt`, and `/sitemap.xml`.
+- **Automatic outputs**: Adding a published MDX file automatically updates archives, tag/section facets, author profiles, unified search (`/search-index.json`), `/rss.xml`, `/llms.txt`, and `/sitemap.xml`.
 
 ## Adding an author
 

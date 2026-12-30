@@ -52,19 +52,18 @@ const mobileLinkActive = 'text-primary italic';
           data-nav-active-class={desktopLinkActive}
           href={href}>{label}</a>
       ))}
-    </nav>
-
-    <div class="hidden items-center space-x-3 lg:flex">
       <a
         href="/search/"
         data-search-trigger
-        aria-label="Search site"
-        class="inline-flex items-center gap-2 border-2 border-secondary bg-surface-container-lowest px-3 py-2 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        aria-label="Search"
+        title="Search (/)"
+        class="inline-flex items-center justify-center p-1 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Icon name="search" class="h-4 w-4" />
-        <span>Search</span>
-        <kbd class="hidden xl:inline-block border border-secondary/40 bg-surface-container-low px-1.5 py-0.5 font-label text-[10px] leading-none text-on-surface-variant">/</kbd>
       </a>
+    </nav>
+
+    <div class="hidden items-center space-x-3 lg:flex">
       <Show when="signed-out" isStatic={true}>
         <SignInButton asChild mode="modal">
           <Button variant="primary">SUBSCRIBE</Button>
@@ -85,10 +84,10 @@ const mobileLinkActive = 'text-primary italic';
       <a
         href="/search/"
         data-search-trigger
-        aria-label="Search site"
+        aria-label="Search"
         class="flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        <Icon name="search" class="h-6 w-6" />
+        <Icon name="search" class="h-5 w-5" />
       </a>
       <button
         id="mobile-menu-toggle"

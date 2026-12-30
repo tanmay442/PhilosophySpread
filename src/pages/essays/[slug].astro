@@ -12,7 +12,6 @@ import { formatDate } from '../../utils/date';
 import Prose from '../../components/ui/Prose.astro';
 import EditorialImage from '../../components/ui/EditorialImage.astro';
 import TagList from '../../components/ui/TagList.astro';
-import RelatedContent from '../../components/ui/RelatedContent.astro';
 import siteLogoImage from '../../assets/logo.png';
 import {
   absoluteSiteUrl,
@@ -21,21 +20,19 @@ import {
 } from '../../utils/seo';
 import { resolveSocialImage } from '../../utils/images';
 import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
-import { getAllContentGraphNodes, getSortedEssays } from '../../utils/latest';
+import { getSortedEssays } from '../../utils/latest';
 import { estimateReadingTime } from '../../utils/reading';
-import { getRelatedContent, type ContentGraphNode } from '../../utils/related-content';
 
 export async function getStaticPaths() {
-  const [essays, allNodes] = await Promise.all([getSortedEssays(), getAllContentGraphNodes()]);
+  const essays = await getSortedEssays();
   return essays.map((essay: CollectionEntry<'essays'>) => ({
     params: { slug: essay.id },
-    props: { essay, allNodes },
+    props: { essay },
   }));
 }
 
-const { essay, allNodes } = Astro.props as {
+const { essay } = Astro.props as {
   essay: CollectionEntry<'essays'>;
-  allNodes: ContentGraphNode[];
 };
 
 const { Content } = await render(essay);
@@ -54,7 +51,6 @@ const author = getAuthorById(essay.data.author);
 const authorProfilePath = getAuthorProfilePath(author.id);
 const authorProps = getAuthorSeoProps(author, siteUrl);
 const readingTime = estimateReadingTime(essay.body);
-const relatedItems = getRelatedContent(`/essays/${essay.id}/`, allNodes, 3);
 
 const articleStructuredData = buildArticleStructuredData({
   siteUrl,
@@ -151,8 +147,6 @@ const components = {
       </Prose>
 
       <TagList tags={essay.data.tags} basePath="/essays/tag/" />
-
-      <RelatedContent items={relatedItems} />
 
       <div class="mt-12 text-center">
         <a href="/essays/" class="font-label text-xs text-primary uppercase tracking-widest hover:text-secondary transition-colors">
