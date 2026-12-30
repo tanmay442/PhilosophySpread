@@ -8,18 +8,14 @@ import SearchModal from '../ui/SearchModal.astro';
 
 // Resolve active-nav state client-side so pages using this header can be prerendered.
 const navigationLinks = [
-  { href: '/logic-modules/', label: 'Logic and Reasoning', shortLabel: 'Logic', segment: 'logic-modules' },
-  { href: '/bits/', label: 'Idea-Bits', shortLabel: 'Idea-Bits', segment: 'bits' },
-  { href: '/essays/', label: 'Essays', shortLabel: 'Essays', segment: 'essays' },
+  { href: '/logic-modules/', label: 'Logic and Reasoning', segment: 'logic-modules' },
+  { href: '/bits/', label: 'Idea-Bits', segment: 'bits' },
+  { href: '/essays/', label: 'Essays', segment: 'essays' },
 ];
 
 const desktopLinkBase =
   'font-label text-xs uppercase tracking-widest transition-colors text-secondary hover:text-primary';
 const desktopLinkActive = 'text-primary border-b-2 border-primary font-bold';
-
-const quickStripLinkBase =
-  'flex h-10 items-center justify-center px-2 font-label text-[11px] uppercase tracking-[0.14em] text-secondary no-underline hover:no-underline transition-colors active:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary';
-const quickStripLinkActive = 'bg-primary !text-on-primary font-bold';
 
 const mobileLinkBase =
   'flex min-h-12 items-center font-headline text-2xl font-bold tracking-tight border-b last:border-b-0 border-secondary/20 py-3.5 transition-colors text-secondary no-underline hover:no-underline hover:text-primary';
@@ -33,7 +29,7 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
   >
     Skip to main content
   </a>
-  <div class="relative z-50 w-full border-b-2 border-secondary bg-surface shadow-[0_1px_0px_#1a1a1a] lg:shadow-[1px_1px_0px_#1a1a1a]">
+  <div class="relative z-50 w-full border-b-2 border-secondary bg-surface shadow-[1px_1px_0px_#1a1a1a]">
     <div class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 lg:h-auto lg:py-2">
       <a href="/" class="shrink-0 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Philosophy Spread home">
         <span class="block h-9 w-[176px] sm:h-11 sm:w-[220px] lg:h-12 lg:w-[240px]">
@@ -107,26 +103,6 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
         </button>
       </div>
     </div>
-  </div>
-
-  <div id="mobile-quick-nav" class="mobile-quick-nav relative z-30 lg:hidden">
-    <nav
-      aria-label="Primary sections"
-      class="overflow-hidden border-b-2 border-secondary bg-surface-container-lowest"
-    >
-      <div class="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-secondary/20">
-        {navigationLinks.map(({ href, shortLabel, segment }) => (
-          <a
-            href={href}
-            class={`${quickStripLinkBase} js-nav-link`}
-            data-nav-segment={segment}
-            data-nav-active-class={quickStripLinkActive}
-          >
-            {shortLabel}
-          </a>
-        ))}
-      </div>
-    </nav>
   </div>
 
   <div id="mobile-menu-backdrop" class="fixed inset-0 top-14 z-30 hidden bg-secondary/40 backdrop-blur-[2px]" aria-hidden="true"></div>
@@ -211,26 +187,6 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
 </script>
 
 <style is:global>
-  .mobile-quick-nav {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .mobile-quick-nav[data-collapsed='true'] {
-    grid-template-rows: 0fr;
-  }
-
-  .mobile-quick-nav[data-collapsed='true'] > nav {
-    border-bottom-width: 0;
-  }
-
-  @media (min-width: 1024px) {
-    .mobile-quick-nav {
-      display: none;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

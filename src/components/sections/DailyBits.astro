@@ -20,7 +20,7 @@ const { bits } = Astro.props;
       <a href="/bits/" class="hidden md:inline-block font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-3.5 py-1.5 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline shrink-0 ml-6">ALL BITS</a>
     </div>
     
-    <BitGrid bits={bits} headingLevel="h3" layout="columns" mobileLedger={true} />
+    <BitGrid bits={bits} headingLevel="h3" layout="columns" compactMobile={true} />
 
     <div class="mt-6 flex md:hidden">
       <a href="/bits/" class="inline-flex w-full min-h-11 items-center justify-center gap-2 border-2 border-secondary bg-primary text-on-primary px-4 py-2.5 font-label text-xs font-bold uppercase tracking-widest hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline">

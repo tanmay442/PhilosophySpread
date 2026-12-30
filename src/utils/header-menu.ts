@@ -156,61 +156,6 @@ function activateNavLink(link: HTMLAnchorElement, pathname: string): void {
   link.setAttribute('aria-current', 'page');
 }
 
-function initQuickNavScrollBehavior(quickNav: HTMLElement | null, isDrawerOpen: () => boolean): void {
-  if (!quickNav) {
-    return;
-  }
-
-  const desktopQuery = window.matchMedia('(min-width: 1024px)');
-  let lastScrollY = window.scrollY;
-  let ticking = false;
-
-  const setCollapsed = (collapsed: boolean): void => {
-    quickNav.dataset.collapsed = String(collapsed);
-    quickNav.toggleAttribute('inert', collapsed);
-    quickNav.setAttribute('aria-hidden', String(collapsed));
-  };
-
-  const updateOnScroll = (): void => {
-    ticking = false;
-    if (desktopQuery.matches || isDrawerOpen()) {
-      setCollapsed(false);
-      lastScrollY = window.scrollY;
-      return;
-    }
-
-    const currentY = Math.max(0, window.scrollY);
-    const delta = currentY - lastScrollY;
-
-    if (currentY <= 80) {
-      setCollapsed(false);
-    } else if (delta > 10 && currentY > 140) {
-      setCollapsed(true);
-    } else if (delta < -10) {
-      setCollapsed(false);
-    }
-
-    lastScrollY = currentY;
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateOnScroll);
-      }
-    },
-    { passive: true },
-  );
-
-  desktopQuery.addEventListener('change', () => {
-    if (desktopQuery.matches) {
-      setCollapsed(false);
-    }
-  });
-}
-
 function applyActiveNavLinks(links: Iterable<HTMLAnchorElement>, pathname: string): void {
   for (const link of links) {
     activateNavLink(link, pathname);
@@ -226,8 +171,6 @@ export function initHeaderNavigation(): void {
   }
 
   const setMenuOpen = createMenuSetter(elements);
-  const quickNav = document.getElementById('mobile-quick-nav');
-  initQuickNavScrollBehavior(quickNav, () => isMenuOpen(elements));
 
   elements.toggleButton.addEventListener('click', () => toggleMenu(elements, setMenuOpen));
   elements.backdrop.addEventListener('click', () => setMenuOpen(false));
