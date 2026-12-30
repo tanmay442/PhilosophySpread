@@ -313,7 +313,7 @@ async function runBatchedD1(
       throw new BudgetExceededError(isolateBudgetGuard.checkD1Budget(workerEnv));
     }
     const msg = error instanceof Error ? error.message : String(error ?? '');
-    if (/no such (?:table|column)|wrong number of arguments/i.test(msg)) {
+    if (/no such (?:table|column)|wrong number of arguments|column index out of range/i.test(msg)) {
       return null;
     }
     throw error;
