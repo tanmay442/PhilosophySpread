@@ -12,7 +12,6 @@ import { formatDate } from '../../utils/date';
 import Prose from '../../components/ui/Prose.astro';
 import EditorialImage from '../../components/ui/EditorialImage.astro';
 import TagList from '../../components/ui/TagList.astro';
-import TableOfContents from '../../components/ui/TableOfContents.astro';
 import RelatedContent from '../../components/ui/RelatedContent.astro';
 import siteLogoImage from '../../assets/logo.png';
 import {
@@ -39,7 +38,7 @@ const { essay, allNodes } = Astro.props as {
   allNodes: ContentGraphNode[];
 };
 
-const { Content, headings } = await render(essay);
+const { Content } = await render(essay);
 const siteUrl = getSiteUrl(Astro.site);
 const essayUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
 const sourceImagePath = essay.data.imageSrc;
@@ -134,7 +133,7 @@ const components = {
         </div>
       </header>
 
-      <div class="max-w-3xl mx-auto mb-12 group">
+      <div class="max-w-3xl mx-auto mb-16 group">
         <div class="aspect-video overflow-hidden border-2 border-secondary bg-surface-container-lowest">
           <EditorialImage
             src={sourceImagePath}
@@ -146,8 +145,6 @@ const components = {
           />
         </div>
       </div>
-
-      <TableOfContents headings={headings} />
 
       <Prose variant="essay">
         <Content components={components} />

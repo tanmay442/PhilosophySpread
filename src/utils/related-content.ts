@@ -116,22 +116,3 @@ export function getRelatedContent(
     .sort((a, b) => b.score - a.score || a.node.title.localeCompare(b.node.title))
     .slice(0, limit);
 }
-
-interface ModuleNodeLike {
-  id: string;
-  data: {
-    moduleNumber: string;
-    title: string;
-    prerequisites: readonly string[];
-  };
-}
-
-export function getUnlockingModules<T extends ModuleNodeLike>(
-  moduleNumber: string,
-  allModules: readonly T[],
-): T[] {
-  const target = moduleNumber.trim().toUpperCase();
-  return allModules.filter((module) =>
-    module.data.prerequisites.some((prereq) => prereq.trim().toUpperCase() === target),
-  );
-}

@@ -13,16 +13,11 @@ import InteractiveQuiz from '../../components/mdx/InteractiveQuiz.astro';
 import Blockquote from '../../components/mdx/Blockquote.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Prose from '../../components/ui/Prose.astro';
-import TableOfContents from '../../components/ui/TableOfContents.astro';
 import RelatedContent from '../../components/ui/RelatedContent.astro';
 import { absoluteSiteUrl, SITE_NAME } from '../../utils/seo';
 import { getLogicSectionLabel } from '../../constants/logic-modules';
 import { estimateReadingTime } from '../../utils/reading';
-import {
-  getRelatedContent,
-  getUnlockingModules,
-  type ContentGraphNode,
-} from '../../utils/related-content';
+import { getRelatedContent, type ContentGraphNode } from '../../utils/related-content';
 import { getSiteUrl } from '../../utils/site';
 
 export async function getStaticPaths() {
@@ -31,8 +26,8 @@ export async function getStaticPaths() {
     getAllContentGraphNodes(),
   ]);
   const moduleByNumber = Object.fromEntries(
-    sortedModules.map((m) => [m.data.moduleNumber, { id: m.id, title: m.data.title }]),
-  ) as Record<string, { id: string; title: string }>;
+    sortedModules.map((m) => [m.data.moduleNumber, { id: m.id }]),
+  ) as Record<string, { id: string }>;
 
   return sortedModules.map((module: CollectionEntry<'logicModules'>, index: number) => ({
     params: { slug: module.id },
@@ -40,24 +35,22 @@ export async function getStaticPaths() {
       currentModule: module,
       prevModule: index > 0 ? sortedModules[index - 1] : null,
       nextModule: index < sortedModules.length - 1 ? sortedModules[index + 1] : null,
-      unlocksModules: getUnlockingModules(module.data.moduleNumber, sortedModules),
       moduleByNumber,
       allNodes,
     },
   }));
 }
 
-const { currentModule, prevModule, nextModule, unlocksModules, moduleByNumber, allNodes } =
+const { currentModule, prevModule, nextModule, moduleByNumber, allNodes } =
   Astro.props as {
     currentModule: CollectionEntry<'logicModules'>;
     prevModule: CollectionEntry<'logicModules'> | null;
     nextModule: CollectionEntry<'logicModules'> | null;
-    unlocksModules: CollectionEntry<'logicModules'>[];
-    moduleByNumber: Record<string, { id: string; title: string }>;
+    moduleByNumber: Record<string, { id: string }>;
     allNodes: ContentGraphNode[];
   };
 
-const { Content, headings } = await render(currentModule);
+const { Content } = await render(currentModule);
 const readingTime = estimateReadingTime(currentModule.body);
 const sectionLabel = getLogicSectionLabel(currentModule.data.section);
 const relatedItems = getRelatedContent(
@@ -142,47 +135,20 @@ const components = {
           {currentModule.data.description}
         </p>
 
-        {(currentModule.data.prerequisites.length > 0 || unlocksModules.length > 0) && (
-          <div class={`mt-8 grid grid-cols-1 gap-4 ${currentModule.data.prerequisites.length > 0 && unlocksModules.length > 0 ? 'sm:grid-cols-2' : ''}`}>
-            {currentModule.data.prerequisites.length > 0 && (
-              <div class="p-4 bg-surface-container-low border-l-4 border-secondary">
-                <h2 class="font-label text-xs uppercase tracking-widest text-secondary mb-2">Prerequisites:</h2>
-                <ul class="flex flex-wrap gap-x-4 gap-y-1.5">
-                  {currentModule.data.prerequisites.map((prereq: string) => {
-                    const prereqModule = moduleByNumber[prereq];
-                    return prereqModule
-                      ? (
-                          <li class="font-body text-sm italic">
-                            <a href={`/logic-modules/${prereqModule.id}/`} class="underline hover:text-primary transition-colors">
-                              {prereq}: {prereqModule.title}
-                            </a>
-                          </li>
-                        )
-                      : <li class="font-body text-sm italic">{prereq}</li>;
-                  })}
-                </ul>
-              </div>
-            )}
-
-            {unlocksModules.length > 0 && (
-              <div class="p-4 bg-surface-container-low border-l-4 border-primary">
-                <h2 class="font-label text-xs uppercase tracking-widest text-primary mb-2">Builds Toward:</h2>
-                <ul class="flex flex-wrap gap-x-4 gap-y-1.5">
-                  {unlocksModules.map((mod) => (
-                    <li class="font-body text-sm italic">
-                      <a href={`/logic-modules/${mod.id}/`} class="underline hover:text-primary transition-colors">
-                        {mod.data.moduleNumber}: {mod.data.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {currentModule.data.prerequisites.length > 0 && (
+          <div class="mt-8 p-4 bg-surface-container-low border-l-4 border-secondary">
+            <h2 class="font-label text-xs uppercase tracking-widest text-secondary mb-2">Prerequisites:</h2>
+            <ul class="flex flex-wrap gap-4">
+              {currentModule.data.prerequisites.map((prereq: string) => {
+                const prereqModule = moduleByNumber[prereq];
+                return prereqModule
+                  ? <li class="font-body text-sm italic"><a href={`/logic-modules/${prereqModule.id}/`} class="underline hover:text-primary transition-colors">{prereq}</a></li>
+                  : <li class="font-body text-sm italic">{prereq}</li>;
+              })}
+            </ul>
           </div>
         )}
       </header>
-
-      <TableOfContents headings={headings} title="Module Contents" />
 
       <Prose variant="logicModule">
         <Content components={components} />

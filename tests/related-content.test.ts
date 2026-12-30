@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getRelatedContent,
-  getUnlockingModules,
   type ContentGraphNode,
 } from '../src/utils/related-content.ts';
 
@@ -65,21 +64,4 @@ test('getRelatedContent prioritizes explicit related refs, backlinks, and shared
   });
   assert.equal(fromModule[0]?.node.id, 'architecture-of-thought');
   assert.equal(fromModule.some((item) => item.node.id === 'science-is-organized-knowledge'), true);
-});
-
-test('getUnlockingModules finds reverse prerequisite dependencies', () => {
-  const modules = [
-    { id: 'm1', data: { moduleNumber: 'L-01', title: 'One', prerequisites: [] } },
-    { id: 'm2', data: { moduleNumber: 'L-02', title: 'Two', prerequisites: ['L-01'] } },
-    { id: 'm3', data: { moduleNumber: 'L-03', title: 'Three', prerequisites: ['L-01', 'L-02'] } },
-  ];
-
-  assert.deepEqual(
-    getUnlockingModules('L-01', modules).map((m) => m.data.moduleNumber),
-    ['L-02', 'L-03'],
-  );
-  assert.deepEqual(
-    getUnlockingModules('L-03', modules).map((m) => m.data.moduleNumber),
-    [],
-  );
 });
