@@ -32,8 +32,13 @@ export function resolveEditorialImage(src: string): ImageMetadata | undefined {
   return stem ? EDITORIAL_BY_STEM.get(stem) : undefined;
 }
 
+const SOCIAL_SAFE_FORMATS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+
 export function resolveSocialImage(src: string): ImageMetadata | undefined {
   const stem = extractImageStem(src);
   if (!stem) return undefined;
-  return SOCIAL_BY_STEM.get(stem) ?? EDITORIAL_BY_STEM.get(stem);
+  const dedicated = SOCIAL_BY_STEM.get(stem);
+  if (dedicated) return dedicated;
+  const editorial = EDITORIAL_BY_STEM.get(stem);
+  return editorial && SOCIAL_SAFE_FORMATS.has(editorial.format) ? editorial : undefined;
 }

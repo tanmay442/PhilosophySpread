@@ -148,6 +148,7 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
   let activeType: SearchTypeFilter = 'all';
   let entries: SearchIndexEntry[] | null = null;
   let loadError = false;
+  let isLoading = false;
 
   if (syncUrl) {
     const params = new URLSearchParams(window.location.search);
@@ -223,20 +224,43 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     for (const match of matches.slice(0, maxResults)) {
       fragment.appendChild(createResultItem(match, compact));
     }
+    if (compact && matches.length > maxResults) {
+      const moreLi = document.createElement('li');
+      const moreLink = document.createElement('a');
+      const params = new URLSearchParams({ q: query });
+      if (activeType !== 'all') {
+        params.set('type', activeType);
+      }
+      moreLink.href = `/search/?${params.toString()}`;
+      moreLink.dataset.searchResultLink = 'true';
+      moreLink.className =
+        'block px-4 py-2.5 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary transition-colors';
+      moreLink.textContent = `View all ${matches.length} results →`;
+      moreLi.appendChild(moreLink);
+      fragment.appendChild(moreLi);
+    }
     resultsList.appendChild(fragment);
   };
 
   const ensureLoaded = async (): Promise<void> => {
-    if (entries || loadError) {
+    if (entries) {
       render();
       return;
     }
+    if (isLoading) {
+      render();
+      return;
+    }
+    isLoading = true;
+    loadError = false;
     render();
     try {
       entries = await loadSearchIndex();
       loadError = false;
     } catch {
       loadError = true;
+    } finally {
+      isLoading = false;
     }
     render();
   };
@@ -327,9 +351,10 @@ export function initSearchExperience(): void {
   });
 
   const modal = document.getElementById('search-modal') as HTMLDialogElement | null;
-  if (!modal) {
+  if (!modal || modal.dataset.searchModalReady === 'true') {
     return;
   }
+  modal.dataset.searchModalReady = 'true';
 
   const modalWidget = bindSearchWidget(modal);
   if (!modalWidget) {

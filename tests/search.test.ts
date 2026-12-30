@@ -87,3 +87,22 @@ test('splitHighlightSegments splits text without losing characters', () => {
     { text: 'logic', match: true },
   ]);
 });
+
+test('searchEntries matches diacritic-folded philosophical names', () => {
+  const entries: SearchIndexEntry[] = [
+    {
+      id: 'essay:godel',
+      type: 'essay',
+      url: '/essays/godel/',
+      title: 'Gödel and Completeness',
+      description: 'Formal systems and incompleteness.',
+      category: 'Logic',
+      tags: ['Logic'],
+      meta: 'Essay · Logic',
+      headings: [],
+      excerpt: 'Kurt Gödel proved the incompleteness theorems.',
+    },
+  ];
+  assert.equal(searchEntries(entries, 'godel').length, 1);
+  assert.equal(searchEntries(entries, 'Gödel').length, 1);
+});

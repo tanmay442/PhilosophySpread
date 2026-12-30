@@ -29,6 +29,7 @@ export function initFacetDropdowns(): void {
     button.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
+        event.stopPropagation();
         setOpen(true, true);
       }
     });

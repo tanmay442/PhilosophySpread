@@ -1,36 +1,130 @@
+const stripFrontmatterAndFences = (source: string): string =>
+  source
+    .replace(/^---[\s\S]*?---\s*/, '')
+    .replace(/```[\s\S]*?```/g, ' ');
+
 const stripEsmBlocks = (source: string): string => {
   const lines = source.split('\n');
   const kept: string[] = [];
-  let inExportBlock = false;
+  let inBlock: 'import' | 'export' | null = null;
   let braceDepth = 0;
   let bracketDepth = 0;
+  let parenDepth = 0;
+
+  const updateDepths = (line: string): void => {
+    for (const ch of line) {
+      if (ch === '{') braceDepth++;
+      else if (ch === '}') braceDepth--;
+      else if (ch === '[') bracketDepth++;
+      else if (ch === ']') bracketDepth--;
+      else if (ch === '(') parenDepth++;
+      else if (ch === ')') parenDepth--;
+    }
+  };
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!inExportBlock && /^import\s+/.test(trimmed)) {
-      continue;
-    }
-    if (!inExportBlock && /^export\s+(?:const|let|var|function|default)\b/.test(trimmed)) {
-      inExportBlock = true;
+    if (!inBlock && /^import\s+/.test(trimmed)) {
       braceDepth = 0;
       bracketDepth = 0;
-    }
-    if (inExportBlock) {
-      for (const ch of line) {
-        if (ch === '{') braceDepth++;
-        else if (ch === '}') braceDepth--;
-        else if (ch === '[') bracketDepth++;
-        else if (ch === ']') bracketDepth--;
-      }
-      if (braceDepth <= 0 && bracketDepth <= 0 && (trimmed.endsWith(';') || trimmed.endsWith(']') || trimmed.endsWith('}'))) {
-        inExportBlock = false;
+      parenDepth = 0;
+      updateDepths(line);
+      const isComplete =
+        braceDepth <= 0 &&
+        (/(?:from\s+)?['"][^'"]+['"];?$/.test(trimmed) || trimmed.endsWith(';'));
+      if (!isComplete) {
+        inBlock = 'import';
       }
       continue;
     }
+
+    if (inBlock === 'import') {
+      updateDepths(line);
+      if (braceDepth <= 0 && (/(?:from\s+)?['"][^'"]+['"];?$/.test(trimmed) || trimmed.endsWith(';'))) {
+        inBlock = null;
+      }
+      continue;
+    }
+
+    if (!inBlock && /^export\s+(?:const|let|var|function|default)\b/.test(trimmed)) {
+      braceDepth = 0;
+      bracketDepth = 0;
+      parenDepth = 0;
+      updateDepths(line);
+      const continues =
+        braceDepth > 0 ||
+        bracketDepth > 0 ||
+        parenDepth > 0 ||
+        trimmed.endsWith('=') ||
+        trimmed.endsWith(',');
+      if (continues) {
+        inBlock = 'export';
+      }
+      continue;
+    }
+
+    if (inBlock === 'export') {
+      updateDepths(line);
+      if (braceDepth <= 0 && bracketDepth <= 0 && parenDepth <= 0 && !trimmed.endsWith(',')) {
+        inBlock = null;
+      }
+      continue;
+    }
+
     kept.push(line);
   }
 
   return kept.join('\n');
+};
+
+const stripJsxAndHtmlTags = (source: string): string => {
+  let out = '';
+  let i = 0;
+  const len = source.length;
+
+  while (i < len) {
+    if (source[i] === '<' && /[A-Za-z/]/.test(source[i + 1] ?? '')) {
+      let j = i + 1;
+      let braceDepth = 0;
+      let quote: string | null = null;
+      let closed = false;
+
+      while (j < len) {
+        const ch = source[j];
+        if (quote) {
+          if (ch === '\\') {
+            j += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === '`') {
+          quote = ch;
+        } else if (ch === '{') {
+          braceDepth++;
+        } else if (ch === '}' && braceDepth > 0) {
+          braceDepth--;
+        } else if (ch === '>' && braceDepth === 0) {
+          closed = true;
+          j++;
+          break;
+        } else if (braceDepth === 0 && ch === '\n' && source[j + 1] === '\n') {
+          break;
+        }
+        j++;
+      }
+
+      if (closed) {
+        out += ' ';
+        i = j;
+        continue;
+      }
+    }
+
+    out += source[i];
+    i++;
+  }
+
+  return out;
 };
 
 export function stripMdxToPlainText(markdown: string | undefined): string {
@@ -38,13 +132,11 @@ export function stripMdxToPlainText(markdown: string | undefined): string {
     return '';
   }
 
-  return stripEsmBlocks(markdown)
-    .replace(/^---[\s\S]*?---\s*/, '')
-    .replace(/```[\s\S]*?```/g, ' ')
+  const cleaned = stripEsmBlocks(stripFrontmatterAndFences(markdown))
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>\n]+\/>/g, ' ')
-    .replace(/<\/?[A-Za-z][^>\n]*>/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ');
+
+  return stripJsxAndHtmlTags(cleaned)
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
@@ -62,9 +154,7 @@ export function extractHeadingsFromMdx(markdown: string | undefined): string[] {
   }
 
   const headings: string[] = [];
-  const withoutFrontmatter = stripEsmBlocks(markdown)
-    .replace(/^---[\s\S]*?---\s*/, '')
-    .replace(/```[\s\S]*?```/g, '');
+  const withoutFrontmatter = stripEsmBlocks(stripFrontmatterAndFences(markdown));
 
   for (const line of withoutFrontmatter.split('\n')) {
     const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line.trim());

@@ -36,6 +36,38 @@ Inside the callout.
   assert.equal(text.includes('Inside the callout.'), true);
 });
 
+test('stripMdxToPlainText handles multi-line JSX, multi-line imports, and semicolon-less exports', () => {
+  const mdx = `---
+title: "Truth Tables"
+---
+
+import {
+  TruthTable,
+  FormalProof
+} from '../../components/mdx/index.ts'
+
+export const label = 'No semicolon here'
+
+Real prose remains intact after the export.
+
+<TruthTable
+  variables={['P', 'Q']}
+  rows={[
+    ['T', 'T', 'T'],
+    ['T', 'F', 'F'],
+  ]}
+/>
+
+Final sentence stays visible.
+`;
+
+  const text = stripMdxToPlainText(mdx);
+  assert.equal(text.includes('TruthTable'), false);
+  assert.equal(text.includes('No semicolon here'), false);
+  assert.equal(text.includes('Real prose remains intact after the export.'), true);
+  assert.equal(text.includes('Final sentence stays visible.'), true);
+});
+
 test('extractHeadingsFromMdx returns h2 and h3 text without markdown punctuation', () => {
   const mdx = `
 # Ignored H1

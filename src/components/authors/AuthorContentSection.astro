@@ -32,7 +32,7 @@ const { title, count, gridId, panelKey, initialCount } = Astro.props as Props;
         data-initial-count={initialCount}
         aria-expanded="false"
         aria-controls={gridId}
-        class="inline-flex items-center border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-xs uppercase tracking-widest text-secondary hover:border-primary hover:bg-primary hover:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default"
+        class="inline-flex items-center border-2 border-secondary bg-surface-container-lowest px-4 py-2.5 font-label text-xs uppercase tracking-widest text-secondary hover:border-primary hover:bg-primary hover:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:cursor-default"
       >
         Show more {title}
       </button>

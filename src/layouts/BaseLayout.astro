@@ -262,11 +262,11 @@ const robotsContent = noindex
     <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={resolvedImageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
-    {articleSection && <meta property="article:section" content={articleSection} />}
-    {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
-    {author && <meta property="article:author" content={authorUrl ?? author} />}
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {type === 'article' && articleSection && <meta property="article:section" content={articleSection} />}
+    {type === 'article' && articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {type === 'article' && author && <meta property="article:author" content={authorUrl ?? author} />}
     {resolvedPrevUrl && <link rel="prev" href={resolvedPrevUrl} />}
     {resolvedNextUrl && <link rel="next" href={resolvedNextUrl} />}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS Feed`} href="/rss.xml" />

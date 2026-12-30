@@ -6,15 +6,26 @@ interface Props {
 
 const { type = 'example', title } = Astro.props as Props;
 
+const decodeHtmlEntities = (value: string): string =>
+  value
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&apos;', "'");
+
 const slotHtml = await Astro.slots.render('default');
-const trimmedText = slotHtml.replace(/<[^>]+>/g, '').trim();
+const trimmedText = decodeHtmlEntities(slotHtml.replace(/<[^>]+>/g, '')).trim();
+const candidateSymbols =
+  !title && type === 'example' && !trimmedText.includes('\n') && /\s{2,}/.test(trimmedText) && trimmedText.length <= 80
+    ? trimmedText.split(/\s{2,}/).filter(Boolean)
+    : [];
 const isSymbolScale =
-  !title &&
-  type === 'example' &&
-  !trimmedText.includes('\n') &&
-  /\s{2,}/.test(trimmedText) &&
-  trimmedText.length <= 80;
-const scaleSymbols = isSymbolScale ? trimmedText.split(/\s{2,}/).filter(Boolean) : [];
+  candidateSymbols.length >= 2 &&
+  candidateSymbols.length <= 8 &&
+  candidateSymbols.every((token) => token.length <= 3 && !/[a-zA-Z]{2,}/.test(token));
+const scaleSymbols = isSymbolScale ? candidateSymbols : [];
 
 const containerClassByType = {
   example: 'bg-surface-container-low border-2 border-secondary',

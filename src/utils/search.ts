@@ -36,8 +36,11 @@ export const SEARCH_TYPE_LABELS: Readonly<Record<SearchTypeFilter, string>> = {
   'logic-module': 'Logic and Reasoning',
 };
 
+const foldText = (value: string): string =>
+  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 const normalizeSearchQuery = (query: string): string =>
-  query.trim().toLowerCase().replace(/\s+/g, ' ');
+  foldText(query).trim().replace(/\s+/g, ' ');
 
 const tokenizeQuery = (query: string): string[] => {
   const normalized = normalizeSearchQuery(query);
@@ -45,7 +48,7 @@ const tokenizeQuery = (query: string): string[] => {
     return [];
   }
   const tokens = normalized
-    .split(/[^a-z0-9-]+/)
+    .split(/[\s,.;:!?()[\]{}"'/\\|]+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 0);
   return [...new Set(tokens)];
@@ -56,7 +59,7 @@ const findWordPrefixIndex = (haystack: string, token: string): number => {
   while (offset <= haystack.length) {
     const index = haystack.indexOf(token, offset);
     if (index === -1) return -1;
-    if (index === 0 || /[^a-z0-9]/.test(haystack[index - 1])) {
+    if (index === 0 || /[\s,.;:!?()[\]{}"'/\\|-]/.test(haystack[index - 1])) {
       return index;
     }
     offset = index + 1;
@@ -72,14 +75,14 @@ const scoreEntry = (
   normalizedQuery: string,
   tokens: readonly string[],
 ): { score: number; matchedTokens: string[] } => {
-  const titleLower = entry.title.toLowerCase();
-  const descLower = entry.description.toLowerCase();
-  const categoryLower = entry.category.toLowerCase();
-  const metaLower = entry.meta.toLowerCase();
-  const authorLower = (entry.author ?? '').toLowerCase();
-  const tagsLower = entry.tags.map((tag) => tag.toLowerCase());
-  const headingsLower = entry.headings.map((heading) => heading.toLowerCase());
-  const excerptLower = entry.excerpt.toLowerCase();
+  const titleLower = foldText(entry.title);
+  const descLower = foldText(entry.description);
+  const categoryLower = foldText(entry.category);
+  const metaLower = foldText(entry.meta);
+  const authorLower = foldText(entry.author ?? '');
+  const tagsLower = entry.tags.map((tag) => foldText(tag));
+  const headingsLower = entry.headings.map((heading) => foldText(heading));
+  const excerptLower = foldText(entry.excerpt);
 
   let score = 0;
   const matchedTokens: string[] = [];
@@ -138,13 +141,13 @@ const scoreEntry = (
 
 const buildSnippet = (entry: SearchIndexEntry, tokens: readonly string[]): string => {
   const maxSnippetLength = 190;
-  const descLower = entry.description.toLowerCase();
+  const descLower = foldText(entry.description);
 
   if (tokens.some((token) => descLower.includes(token)) || !entry.excerpt) {
     return entry.description;
   }
 
-  const excerptLower = entry.excerpt.toLowerCase();
+  const excerptLower = foldText(entry.excerpt);
   let earliestMatch = -1;
   for (const token of tokens) {
     const idx = findWordPrefixIndex(excerptLower, token);

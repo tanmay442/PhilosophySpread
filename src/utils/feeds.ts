@@ -88,7 +88,7 @@ export function buildLlmsTxt(input: {
     `- [Logic and Reasoning](${absoluteSiteUrl('/logic-modules/', siteUrl)}): Structured curriculum in formal logic and informal reasoning.`,
     `- [Essays](${absoluteSiteUrl('/essays/', siteUrl)}): Long-form philosophical essays.`,
     `- [Idea-Bits](${absoluteSiteUrl('/bits/', siteUrl)}): Concise philosophical fragments, paradoxes, and thought experiments.`,
-    `- [Authors](${absoluteSiteUrl('/authors/', siteUrl)}): Contributors and their published works.`,
+    `- [Contributors](${absoluteSiteUrl('/authors/', siteUrl)}): Contributors and their published works.`,
     `- [RSS Feed](${new URL('/rss.xml', siteUrl).toString()}): Syndication feed for Essays and Idea-Bits.`,
     `- [Sitemap](${new URL('/sitemap.xml', siteUrl).toString()}): Complete XML sitemap.`,
     '',
