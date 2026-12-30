@@ -14,9 +14,9 @@ interface Props {
 
 const { steps, showScope = false } = Astro.props;
 
-const SCOPE_COLUMN_WIDTH_PX = 28;
+const SCOPE_COLUMN_WIDTH_PX = 22;
 const SCOPE_TEXT_GAP_PX = 10;
-const SCOPE_LINE_OFFSET_PX = 14;
+const SCOPE_LINE_OFFSET_PX = 10;
 
 const getScopeDepth = (step: Step) => {
   if (!showScope || step.scopeDepth === undefined) return 0;
@@ -31,39 +31,48 @@ const getScopePaddingStyle = (depth: number) => {
 const getScopeLineStyle = (scopeIndex: number) => `left: ${scopeIndex * SCOPE_COLUMN_WIDTH_PX + SCOPE_LINE_OFFSET_PX}px;`;
 ---
 
-<div class="my-8 overflow-x-auto bg-surface-container-low border-2 border-secondary p-4 md:p-6">
-  <table class="w-full text-left">
+<div class="formal-proof-wrap not-prose my-6 sm:my-8 overflow-x-auto bg-surface-container-low border-2 border-secondary p-3 sm:p-5">
+  <table class="w-full min-w-[300px] text-left border-collapse">
     <caption class="sr-only">Formal proof</caption>
     <thead>
       <tr class="border-b-2 border-secondary">
-        <th scope="col" class="p-2 md:p-3 font-label text-xs uppercase tracking-widest text-primary w-16">Line</th>
-        <th scope="col" class="p-2 md:p-3 font-label text-xs uppercase tracking-widest text-primary">Statement</th>
-        <th scope="col" class="p-2 md:p-3 font-label text-xs uppercase tracking-widest text-primary">Justification</th>
+        <th scope="col" class="px-2 py-2 sm:px-3 font-label text-[11px] uppercase tracking-widest text-primary w-10 sm:w-14 text-right">Line</th>
+        <th scope="col" class="px-3 py-2 sm:px-4 font-label text-[11px] uppercase tracking-widest text-primary">Statement</th>
+        <th scope="col" class="px-2 py-2 sm:px-3 font-label text-[11px] uppercase tracking-widest text-primary">Justification</th>
       </tr>
     </thead>
     <tbody>
-      {steps.map((step) => (
-        <tr class={`border-b border-secondary/30 ${step.isConclusion ? 'bg-primary-container/50' : ''}`}>
-          <td class="p-2 md:p-3 font-label text-sm text-secondary">{step.line}</td>
-          <td class={`p-2 md:p-3 font-mono text-lg ${step.isConclusion ? 'text-secondary font-bold' : 'text-on-surface'}`}>
-            {showScope ? (
-              <div class="relative" style={getScopePaddingStyle(getScopeDepth(step))}>
-                {Array.from({ length: getScopeDepth(step) }).map((_, scopeIndex) => (
-                  <span
-                    aria-hidden="true"
-                    class="absolute -top-3 -bottom-3 w-[2px] bg-primary/70"
-                    style={getScopeLineStyle(scopeIndex)}
-                  ></span>
-                ))}
-                <span class="relative z-10">{step.formula}</span>
-              </div>
-            ) : (
-              step.formula
-            )}
-          </td>
-          <td class="p-2 md:p-3 font-body text-sm text-on-surface-variant italic">{step.justification}</td>
-        </tr>
-      ))}
+      {steps.map((step) => {
+        const depth = getScopeDepth(step);
+        return (
+          <tr class={`border-b border-secondary/20 last:border-b-0 ${step.isConclusion ? 'bg-primary-container/50 border-t-2 border-t-secondary' : ''}`}>
+            <td class="px-2 py-2 sm:px-3 sm:py-2.5 font-label text-xs sm:text-sm text-on-surface-variant text-right tabular-nums align-middle">
+              {step.line}.
+            </td>
+            <td class={`relative px-3 py-2 sm:px-4 sm:py-2.5 font-mono text-sm sm:text-base whitespace-nowrap align-middle ${step.isConclusion ? 'text-secondary font-bold' : 'text-on-surface'}`}>
+              {showScope && depth > 0 ? (
+                <>
+                  {Array.from({ length: depth }).map((_, scopeIndex) => (
+                    <span
+                      aria-hidden="true"
+                      class="absolute inset-y-0 w-[2px] bg-primary/75"
+                      style={getScopeLineStyle(scopeIndex)}
+                    ></span>
+                  ))}
+                  <span class="relative z-10 inline-block" style={getScopePaddingStyle(depth)}>
+                    {step.formula}
+                  </span>
+                </>
+              ) : (
+                step.formula
+              )}
+            </td>
+            <td class="px-2 py-2 sm:px-3 sm:py-2.5 font-body text-xs sm:text-sm text-on-surface-variant italic align-middle whitespace-nowrap">
+              {step.justification}
+            </td>
+          </tr>
+        );
+      })}
     </tbody>
   </table>
 </div>
