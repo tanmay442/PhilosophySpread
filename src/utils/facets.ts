@@ -29,7 +29,7 @@ export const createTagSlugMap = (tags: readonly string[]): ReadonlyMap<string, s
   return slugByTag;
 };
 
-interface TagCount {
+export interface TagCount {
   tag: string;
   slug: string;
   count: number;

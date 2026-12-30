@@ -1,17 +1,10 @@
 ---
-export const prerender = true;
-
-import { getEssaysByTag } from '../../../../utils/latest';
-import { slugifyTag } from '../../../../utils/facets';
-
-export async function getStaticPaths() {
-  const essaysByTag = await getEssaysByTag();
-  return [...essaysByTag.keys()].map((tag) => ({
-    params: { tag: slugifyTag(tag) },
-  }));
-}
+export const prerender = false;
 
 const { tag } = Astro.params as { tag: string };
+if (!tag || !/^[a-z0-9-]+$/.test(tag)) {
+  return Astro.rewrite('/404/');
+}
 
 return Astro.rewrite(`/essays/tag/${tag}/page/1/`);
 ---

@@ -1,17 +1,10 @@
 ---
-export const prerender = true;
-
-import { getBitsByTag } from '../../../../utils/latest';
-import { slugifyTag } from '../../../../utils/facets';
-
-export async function getStaticPaths() {
-  const bitsByTag = await getBitsByTag();
-  return [...bitsByTag.keys()].map((tag) => ({
-    params: { tag: slugifyTag(tag) },
-  }));
-}
+export const prerender = false;
 
 const { tag } = Astro.params as { tag: string };
+if (!tag || !/^[a-z0-9-]+$/.test(tag)) {
+  return Astro.rewrite('/404/');
+}
 
 return Astro.rewrite(`/bits/tag/${tag}/page/1/`);
 ---

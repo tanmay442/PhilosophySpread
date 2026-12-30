@@ -61,9 +61,25 @@ export default defineConfig(({ mode, isPreview }) => {
       entrypoint: '@astrojs/cloudflare/entrypoints/server',
       observability: {
         enabled: true,
+        headSamplingRate: 0.1,
+        traces: {
+          enabled: true,
+          headSamplingRate: 0.05,
+        },
       },
       env: {
         PUBLIC_CLERK_PUBLISHABLE_KEY: bindings.text(clerkPublishableKey),
+        FREE_TIER_GUARD_ENABLED: bindings.text('true'),
+        D1_ISOLATE_ROW_READ_CAP: bindings.text('250000'),
+        SEARCH_RATE_LIMIT_PER_MIN: bindings.text('30'),
+        DB: bindings.d1({
+          id: '9d7f65b3-d1bf-495c-893f-120545f5da60',
+          name: 'philosophy-spread-db',
+        }),
+        // Bound for local `cf r2` tooling and future media management; public reads serve via media.philosophyspread.live.
+        MEDIA: bindings.r2({
+          name: 'philosophy-spread-media',
+        }),
         ASSETS: bindings.assets(),
       },
     },

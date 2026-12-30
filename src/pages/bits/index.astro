@@ -1,6 +1,27 @@
 ---
 export const prerender = true;
 
-// Serve page one at the canonical archive root without redirecting.
-return Astro.rewrite('/bits/page/1/');
+import BitsArchiveView from '../../components/archives/BitsArchiveView.astro';
+import { BITS_PAGE_SIZE } from '../../constants/pagination';
+import { getTagCounts } from '../../utils/facets';
+import { getSortedBits } from '../../utils/latest';
+
+const allBits = await getSortedBits();
+const tagCounts = getTagCounts(allBits);
+const lastPage = Math.max(1, Math.ceil(allBits.length / BITS_PAGE_SIZE));
+const page = {
+  currentPage: 1,
+  lastPage,
+  url: {
+    prev: undefined,
+    next: lastPage > 1 ? '/bits/page/2/' : undefined,
+  },
+};
 ---
+
+<BitsArchiveView
+  items={allBits.slice(0, BITS_PAGE_SIZE)}
+  page={page}
+  allCount={allBits.length}
+  tagCounts={tagCounts}
+/>

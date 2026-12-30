@@ -7,7 +7,9 @@
     "node_modules/**"
   ],
   "supportEntry": [
-    "cloudflare.config.ts"
+    "cloudflare.config.ts",
+    "scripts/sync-media-r2.ts",
+    "scripts/sync-content-d1.ts"
   ],
   "rules": {
     "unused-files": "error",

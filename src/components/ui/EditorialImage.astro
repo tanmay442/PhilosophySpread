@@ -1,5 +1,4 @@
 ---
-import { Picture } from 'astro:assets';
 import { resolveEditorialImage } from '../../utils/images';
 
 interface Props {
@@ -11,36 +10,24 @@ interface Props {
   fetchpriority?: 'high' | 'low' | 'auto';
 }
 
-const { src, alt, class: className = '', sizes = '100vw', loading = 'lazy', fetchpriority } = Astro.props as Props;
+const { src, alt, class: className = '', loading = 'lazy', fetchpriority } = Astro.props as Props;
 
 const image = resolveEditorialImage(src);
-const widths = image
-  ? [320, 640, 960, 1280].filter((width) => width < image.width).concat(image.width)
-  : [];
+if (!image) {
+  throw new Error(
+    `Unoptimized or missing editorial image "${src}". Optimize and upload it via \`pnpm sync:media\` before serving.`,
+  );
+}
 ---
 
-{image ? (
-  <Picture
-    src={image}
-    alt={alt}
-    class={className}
-    pictureAttributes={{ class: 'block h-full w-full' }}
-    widths={widths}
-    sizes={sizes}
-    formats={['avif', 'webp']}
-    loading={loading}
-    decoding="async"
-    referrerpolicy="no-referrer"
-    fetchpriority={fetchpriority}
-  />
-) : (
-  <img
-    src={src}
-    alt={alt}
-    class={className}
-    loading={loading}
-    decoding="async"
-    referrerpolicy="no-referrer"
-    fetchpriority={fetchpriority}
-  />
-)}
+<img
+  src={image.src}
+  alt={alt}
+  width={image.width}
+  height={image.height}
+  class={className}
+  loading={loading}
+  decoding="async"
+  referrerpolicy="no-referrer"
+  fetchpriority={fetchpriority}
+/>

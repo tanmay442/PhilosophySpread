@@ -1,6 +1,5 @@
+import { MIN_SEARCH_QUERY_LENGTH } from './fts-query';
 import {
-  countResultsByType,
-  searchEntries,
   SEARCH_TYPE_LABELS,
   splitHighlightSegments,
   type SearchIndexEntry,
@@ -8,25 +7,90 @@ import {
   type SearchTypeFilter,
 } from './search';
 
+interface SearchApiPayload {
+  query: string;
+  type: SearchTypeFilter;
+  counts: Record<SearchTypeFilter, number>;
+  results: SearchResult[];
+  totalMatches: number;
+  error?: string;
+}
+
 const VALID_TYPE_FILTERS = new Set<SearchTypeFilter>(['all', 'essay', 'bit', 'logic-module']);
+const DEBOUNCE_MS = 220;
+const MAX_CLIENT_CACHE_ENTRIES = 60;
+const SESSION_CACHE_TTL_MS = 15 * 60_000;
+const SESSION_CACHE_KEY = `ps-search-v1:${typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'}-${typeof __EXPECTED_CONTENT_VERSION__ === 'string' ? __EXPECTED_CONTENT_VERSION__ : 'dev'}`;
 
-let cachedIndexPromise: Promise<SearchIndexEntry[]> | null = null;
+interface CachedClientEntry {
+  data: SearchApiPayload;
+  storedAtMs: number;
+}
 
-function loadSearchIndex(): Promise<SearchIndexEntry[]> {
-  if (!cachedIndexPromise) {
-    cachedIndexPromise = fetch('/search-index.json')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Search index request failed (${response.status})`);
-        }
-        return response.json() as Promise<SearchIndexEntry[]>;
-      })
-      .catch((error) => {
-        cachedIndexPromise = null;
-        throw error;
-      });
+// Per-tab cache backed by sessionStorage so Back-button navigation & tab switches avoid /api/search/ calls.
+const responseCache = new Map<string, CachedClientEntry>();
+let sessionHydrated = false;
+
+const normalizeClientQuery = (raw: string): string => raw.trim().toLowerCase().replace(/\s+/g, ' ');
+const buildCacheKey = (type: SearchTypeFilter, normalizedQuery: string): string =>
+  `${type}|${normalizedQuery}`;
+
+function hydrateSessionCache(): void {
+  if (sessionHydrated) return;
+  sessionHydrated = true;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Array<[string, CachedClientEntry]>;
+    if (!Array.isArray(parsed)) return;
+    const now = Date.now();
+    for (const [key, entry] of parsed) {
+      if (entry && typeof entry.storedAtMs === 'number' && now - entry.storedAtMs < SESSION_CACHE_TTL_MS) {
+        responseCache.set(key, entry);
+      }
+    }
+  } catch {
+    // Ignore private-mode / quota errors
   }
-  return cachedIndexPromise;
+}
+
+function persistSessionCache(): void {
+  try {
+    window.sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify([...responseCache.entries()]));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getCachedPayload(type: SearchTypeFilter, normalizedQuery: string): SearchApiPayload | null {
+  hydrateSessionCache();
+  const now = Date.now();
+  const directKey = buildCacheKey(type, normalizedQuery);
+  const direct = responseCache.get(directKey);
+  if (direct && now - direct.storedAtMs < SESSION_CACHE_TTL_MS) {
+    return direct.data;
+  }
+
+  // Zero-request local tab filtering: when `all` is already cached and contains every match
+  // (or when the target tab's count is 0), derive the filtered payload locally without hitting D1.
+  if (type !== 'all') {
+    const allEntry = responseCache.get(buildCacheKey('all', normalizedQuery));
+    if (allEntry && now - allEntry.storedAtMs < SESSION_CACHE_TTL_MS) {
+      const allData = allEntry.data;
+      const targetCount = allData.counts[type] ?? 0;
+      if (targetCount === 0 || allData.results.length >= allData.counts.all) {
+        const filteredResults = allData.results.filter((item) => item.entry.type === type);
+        return {
+          query: allData.query,
+          type,
+          counts: allData.counts,
+          results: filteredResults,
+          totalMatches: targetCount,
+        };
+      }
+    }
+  }
+  return null;
 }
 
 const isValidTypeFilter = (value: string | null): value is SearchTypeFilter =>
@@ -38,6 +102,49 @@ const getShortTypeLabel = (entry: SearchIndexEntry): string => {
   }
   return entry.type === 'essay' ? 'Essay' : 'Idea-Bit';
 };
+
+async function fetchSearchResults(
+  query: string,
+  type: SearchTypeFilter,
+  signal: AbortSignal,
+): Promise<{ ok: true; data: SearchApiPayload } | { ok: false; message: string }> {
+  const normalizedQuery = normalizeClientQuery(query);
+  const cached = getCachedPayload(type, normalizedQuery);
+  if (cached) {
+    return { ok: true, data: cached };
+  }
+
+  // Omit default limit (50) and default type ('all') so modal & /search/ share identical edge cache keys.
+  const params = new URLSearchParams({ q: query });
+  if (type !== 'all') params.set('type', type);
+  const response = await fetch(`/api/search/?${params.toString()}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+
+  if (response.status === 429) {
+    return { ok: false, message: 'Too many searches right now. Please wait a moment.' };
+  }
+  if (!response.ok) {
+    let errorMsg = 'Search is temporarily unavailable.';
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) errorMsg = errBody.error;
+    } catch {
+      // Ignore JSON parse errors on error pages
+    }
+    return { ok: false, message: errorMsg };
+  }
+
+  const data = (await response.json()) as SearchApiPayload;
+  if (responseCache.size >= MAX_CLIENT_CACHE_ENTRIES) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey) responseCache.delete(oldestKey);
+  }
+  responseCache.set(buildCacheKey(type, normalizedQuery), { data, storedAtMs: Date.now() });
+  persistSessionCache();
+  return { ok: true, data };
+}
 
 function appendHighlightedText(
   container: HTMLElement,
@@ -146,71 +253,41 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
   const maxResults = compact ? 7 : 50;
 
   let activeType: SearchTypeFilter = 'all';
-  let entries: SearchIndexEntry[] | null = null;
-  let loadError = false;
-  let isLoading = false;
+  let debounceTimer: number | null = null;
+  let activeController: AbortController | null = null;
 
   if (syncUrl) {
     const params = new URLSearchParams(window.location.search);
     const initialQuery = params.get('q') ?? '';
     const initialType = params.get('type');
-    if (initialQuery) {
-      input.value = initialQuery;
-    }
-    if (isValidTypeFilter(initialType)) {
-      activeType = initialType;
-    }
+    if (initialQuery) input.value = initialQuery;
+    if (isValidTypeFilter(initialType)) activeType = initialType;
   }
 
   const syncQueryToUrl = (query: string): void => {
     if (!syncUrl) return;
     const url = new URL(window.location.href);
     const trimmed = query.trim();
-    if (trimmed) {
-      url.searchParams.set('q', trimmed);
-    } else {
-      url.searchParams.delete('q');
-    }
-    if (activeType !== 'all') {
-      url.searchParams.set('type', activeType);
-    } else {
-      url.searchParams.delete('type');
-    }
+    if (trimmed) url.searchParams.set('q', trimmed);
+    else url.searchParams.delete('q');
+    if (activeType !== 'all') url.searchParams.set('type', activeType);
+    else url.searchParams.delete('type');
     window.history.replaceState(null, '', url.toString());
   };
 
-  const render = (): void => {
-    const query = input.value.trim();
-    syncQueryToUrl(query);
+  const clearDisplay = (): void => {
     resultsList.replaceChildren();
+    updateFilterButtonStyles(filterButtons, activeType, null);
+    if (bodyEl) bodyEl.hidden = true;
+    statusEl.hidden = true;
+    statusEl.textContent = '';
+  };
 
-    if (!query) {
-      updateFilterButtonStyles(filterButtons, activeType, null);
-      if (bodyEl) bodyEl.hidden = true;
-      statusEl.hidden = true;
-      statusEl.textContent = '';
-      return;
-    }
+  const renderPayload = (query: string, payload: SearchApiPayload): void => {
+    resultsList.replaceChildren();
+    updateFilterButtonStyles(filterButtons, activeType, payload.counts);
 
-    if (bodyEl) bodyEl.hidden = false;
-
-    if (loadError) {
-      statusEl.hidden = false;
-      statusEl.textContent = 'Search is temporarily unavailable.';
-      return;
-    }
-
-    if (!entries) {
-      statusEl.hidden = false;
-      statusEl.textContent = 'Searching…';
-      return;
-    }
-
-    const counts = countResultsByType(entries, query);
-    updateFilterButtonStyles(filterButtons, activeType, counts);
-    const matches = searchEntries(entries, query, activeType);
-
-    if (matches.length === 0) {
+    if (payload.results.length === 0) {
       const scope = activeType === 'all' ? '' : ` in ${SEARCH_TYPE_LABELS[activeType]}`;
       statusEl.hidden = false;
       statusEl.textContent = `No results for "${query}"${scope}.`;
@@ -221,66 +298,104 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
     statusEl.textContent = '';
 
     const fragment = document.createDocumentFragment();
-    for (const match of matches.slice(0, maxResults)) {
+    for (const match of payload.results.slice(0, maxResults)) {
       fragment.appendChild(createResultItem(match, compact));
     }
-    if (compact && matches.length > maxResults) {
+
+    if (compact && payload.totalMatches > maxResults) {
       const moreLi = document.createElement('li');
       const moreLink = document.createElement('a');
       const params = new URLSearchParams({ q: query });
-      if (activeType !== 'all') {
-        params.set('type', activeType);
-      }
+      if (activeType !== 'all') params.set('type', activeType);
       moreLink.href = `/search/?${params.toString()}`;
       moreLink.dataset.searchResultLink = 'true';
       moreLink.className =
         'block px-4 py-2.5 font-label text-xs uppercase tracking-widest text-primary no-underline hover:no-underline hover:bg-surface-container-low focus-visible:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary transition-colors';
-      moreLink.textContent = `View all ${matches.length} results →`;
+      moreLink.textContent = `View all ${payload.totalMatches} results →`;
       moreLi.appendChild(moreLink);
       fragment.appendChild(moreLi);
     }
+
     resultsList.appendChild(fragment);
   };
 
-  const ensureLoaded = async (): Promise<void> => {
-    if (entries) {
-      render();
+  const executeSearch = async (): Promise<void> => {
+    const query = input.value.trim();
+    const normalizedQuery = normalizeClientQuery(query);
+    syncQueryToUrl(query);
+
+    if (!normalizedQuery) {
+      activeController?.abort();
+      activeController = null;
+      clearDisplay();
       return;
     }
-    if (isLoading) {
-      render();
+
+    if (normalizedQuery.length < MIN_SEARCH_QUERY_LENGTH) {
+      activeController?.abort();
+      activeController = null;
+      if (bodyEl) bodyEl.hidden = false;
+      resultsList.replaceChildren();
+      updateFilterButtonStyles(filterButtons, activeType, null);
+      statusEl.hidden = false;
+      statusEl.textContent = `Type at least ${MIN_SEARCH_QUERY_LENGTH} characters…`;
       return;
     }
-    isLoading = true;
-    loadError = false;
-    render();
+
+    if (bodyEl) bodyEl.hidden = false;
+
+    activeController?.abort();
+    const controller = new AbortController();
+    activeController = controller;
+
+    if (resultsList.children.length === 0) {
+      statusEl.hidden = false;
+      statusEl.textContent = 'Searching…';
+    }
+
     try {
-      entries = await loadSearchIndex();
-      loadError = false;
-    } catch {
-      loadError = true;
-    } finally {
-      isLoading = false;
+      const res = await fetchSearchResults(query, activeType, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!res.ok) {
+        resultsList.replaceChildren();
+        statusEl.hidden = false;
+        statusEl.textContent = res.message;
+        return;
+      }
+      renderPayload(query, res.data);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (controller.signal.aborted) return;
+      resultsList.replaceChildren();
+      statusEl.hidden = false;
+      statusEl.textContent = 'Search is temporarily unavailable.';
     }
-    render();
   };
 
-  input.addEventListener('input', () => {
-    void ensureLoaded();
-  });
-
-  input.addEventListener('focus', () => {
-    if (input.value.trim()) {
-      void ensureLoaded();
+  const scheduleSearch = (immediate = false): void => {
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = null;
     }
-  });
+    if (immediate || !input.value.trim()) {
+      void executeSearch();
+      return;
+    }
+    debounceTimer = window.setTimeout(() => {
+      debounceTimer = null;
+      void executeSearch();
+    }, DEBOUNCE_MS);
+  };
+
+  input.addEventListener('input', () => scheduleSearch(false));
 
   filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const nextType = button.dataset.searchFilter;
-      if (isValidTypeFilter(nextType ?? null)) {
+      if (isValidTypeFilter(nextType ?? null) && nextType !== activeType) {
         activeType = nextType as SearchTypeFilter;
-        void ensureLoaded();
+        updateFilterButtonStyles(filterButtons, activeType, null);
+        scheduleSearch(true);
       }
     });
   });
@@ -312,9 +427,9 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
 
   updateFilterButtonStyles(filterButtons, activeType, null);
   if (input.value.trim().length > 0) {
-    void ensureLoaded();
+    scheduleSearch(true);
   } else {
-    render();
+    clearDisplay();
   }
 
   return {
@@ -323,10 +438,11 @@ function bindSearchWidget(root: HTMLElement): { focusInput: () => void; setType:
       input.select();
     },
     setType: (nextType: SearchTypeFilter) => {
+      if (nextType === activeType) return;
       activeType = nextType;
-      updateFilterButtonStyles(filterButtons, activeType, entries && input.value.trim() ? countResultsByType(entries, input.value.trim()) : null);
+      updateFilterButtonStyles(filterButtons, activeType, null);
       if (input.value.trim()) {
-        void ensureLoaded();
+        scheduleSearch(true);
       }
     },
   };
@@ -382,7 +498,6 @@ export function initSearchExperience(): void {
         return;
       }
       event.preventDefault();
-      // Pointer clicks have detail > 0; keyboard activation (Enter/Space) has detail === 0.
       const keyboardInitiated = event.detail === 0;
       if (!keyboardInitiated) {
         trigger.blur();
@@ -412,7 +527,6 @@ export function initSearchExperience(): void {
     if (shouldRestore && previous?.isConnected) {
       previous.focus({ preventScroll: true });
     } else if (previous?.isConnected) {
-      // Clear any browser-restored focus on pointer-activated search triggers so no stray focus box persists.
       previous.blur();
       window.requestAnimationFrame(() => {
         if (document.activeElement === previous) {

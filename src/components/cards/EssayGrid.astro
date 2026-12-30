@@ -1,9 +1,19 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import EssayCard from './EssayCard.astro';
 
+interface EssayCardItem {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    pubDate: Date;
+    imageSrc: string;
+    imageAlt: string;
+  };
+}
+
 interface Props {
-  essays: readonly CollectionEntry<'essays'>[];
+  essays: readonly EssayCardItem[];
   headingLevel?: 'h2' | 'h3';
   id?: string;
 }

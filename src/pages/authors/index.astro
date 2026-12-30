@@ -13,18 +13,22 @@ import { getTagCounts } from '../../utils/facets';
 import { getSortedBits, getSortedEssays } from '../../utils/latest';
 
 const [essays, bits] = await Promise.all([getSortedEssays(), getSortedBits()]);
-const groupedByAuthor = groupContentByAuthor(essays, bits);
+const grouped = groupContentByAuthor(essays, bits);
+const totalEssays = essays.length;
+const totalBits = bits.length;
 
-const contributorSummaries = AUTHORS.map((author) => {
-  const bio = (author as Author).bio;
-  const authored = groupedByAuthor.get(author.id);
+const contributors = AUTHORS.map((rawAuthor) => {
+  const author = rawAuthor as Author;
+  const authored = grouped.get(rawAuthor.id);
   const authorEssays = authored?.essays ?? [];
   const authorBits = authored?.bits ?? [];
-  const topTopics = getTagCounts([...authorEssays, ...authorBits])
-    .slice(0, 4)
-    .map((item) => item.tag);
+  const latestCandidates: Array<{
+    title: string;
+    href: string;
+    kind: 'Essay' | 'Idea-Bit';
+    date: Date;
+  }> = [];
 
-  const latestCandidates: { title: string; href: string; kind: 'Essay' | 'Idea-Bit'; date: Date }[] = [];
   if (authorEssays[0]) {
     latestCandidates.push({
       title: authorEssays[0].data.title,
@@ -42,16 +46,16 @@ const contributorSummaries = AUTHORS.map((author) => {
     });
   }
   latestCandidates.sort((a, b) => b.date.valueOf() - a.date.valueOf());
-  const latestWork = latestCandidates[0] ?? null;
 
   return {
     author,
-    bio,
     profilePath: getAuthorProfilePath(author.id),
     essayCount: authorEssays.length,
     bitCount: authorBits.length,
-    topTopics,
-    latestWork,
+    topTopics: getTagCounts([...authorEssays, ...authorBits])
+      .slice(0, 4)
+      .map((t) => t.tag),
+    latestWork: latestCandidates[0] ?? null,
   };
 });
 ---
@@ -75,13 +79,13 @@ const contributorSummaries = AUTHORS.map((author) => {
         </p>
         <div class="mt-8 border-b border-outline-variant/40 pb-4">
           <div class="font-label text-xs uppercase tracking-[0.2em] text-primary tabular-nums">
-            {AUTHORS.length} {AUTHORS.length === 1 ? 'Contributor' : 'Contributors'} · {essays.length} {essays.length === 1 ? 'Essay' : 'Essays'} · {bits.length} Idea-{bits.length === 1 ? 'Bit' : 'Bits'}
+            {contributors.length} {contributors.length === 1 ? 'Contributor' : 'Contributors'} · {totalEssays} {totalEssays === 1 ? 'Essay' : 'Essays'} · {totalBits} Idea-{totalBits === 1 ? 'Bit' : 'Bits'}
           </div>
         </div>
       </header>
 
       <ul class="divide-y-2 divide-secondary border-y-2 border-secondary">
-        {contributorSummaries.map(({ author, bio, profilePath, essayCount, bitCount, topTopics, latestWork }) => (
+        {contributors.map(({ author, profilePath, essayCount, bitCount, topTopics, latestWork }) => (
           <li class="py-10 md:py-12">
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               <div class="lg:col-span-7 space-y-4">
@@ -99,9 +103,9 @@ const contributorSummaries = AUTHORS.map((author) => {
                   </span>
                 </div>
 
-                {bio && (
+                {author.bio && (
                   <p class="max-w-2xl font-body text-base md:text-lg leading-relaxed text-on-surface-variant">
-                    {bio}
+                    {author.bio}
                   </p>
                 )}
 

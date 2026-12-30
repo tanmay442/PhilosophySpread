@@ -24,17 +24,24 @@ export const sortByDateDescThenNumericDesc = <T>(
       getValue(b).localeCompare(getValue(a), 'en'),
   );
 
-export const sortEssaysByPubDateDesc = <T extends { data: { pubDate: Date } }>(
+const compareSlugAsc = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+export const sortEssaysByPubDateDesc = <T extends { id: string; data: { pubDate: Date } }>(
   essays: readonly T[],
-): T[] => sortByDateDesc([...essays], (essay) => essay.data.pubDate);
+): T[] =>
+  [...essays].sort(
+    (a, b) =>
+      b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || compareSlugAsc(a.id, b.id),
+  );
 
 export const sortBitsByPubDateDesc = <
-  T extends { data: { pubDate: Date; bitNumber: string } },
+  T extends { id: string; data: { pubDate: Date; bitNumber: string } },
 >(
   bits: readonly T[],
 ): T[] =>
-  sortByDateDescThenNumericDesc(
-    [...bits],
-    (bit) => bit.data.pubDate,
-    (bit) => bit.data.bitNumber,
+  [...bits].sort(
+    (a, b) =>
+      b.data.pubDate.valueOf() - a.data.pubDate.valueOf() ||
+      (Number.parseInt(b.data.bitNumber, 10) || 0) - (Number.parseInt(a.data.bitNumber, 10) || 0) ||
+      compareSlugAsc(a.id, b.id),
   );

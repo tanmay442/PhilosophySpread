@@ -1,0 +1,135 @@
+{
+  "bucket": "philosophy-spread-media",
+  "mediaBaseUrl": "https://media.philosophyspread.live",
+  "optimizationPolicy": {
+    "editorialMaxWidth": 1280,
+    "editorialMaxBytes": 184320,
+    "editorialFormat": "avif",
+    "socialWidth": 1200,
+    "socialHeight": 630,
+    "socialMaxBytes": 122880,
+    "socialFormat": "jpeg"
+  },
+  "items": {
+    "boredom": {
+      "editorial": {
+        "key": "editorial/boredom.avif",
+        "width": 1024,
+        "height": 732,
+        "format": "avif",
+        "bytes": 10965,
+        "sha256": "ffb7efac82e95d2665c8c67184f6c87f20e71cdf2425fb7426101c843dc08abc",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/boredom.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 17730,
+        "sha256": "89aa5beebd897d8358c78c7f32ef279a72436d28498375cb76e557df57c4c4d4",
+        "optimized": true
+      }
+    },
+    "choice": {
+      "editorial": {
+        "key": "editorial/choice.avif",
+        "width": 500,
+        "height": 333,
+        "format": "avif",
+        "bytes": 58245,
+        "sha256": "1bfd6c67aa706596bc23a17b46227bceb921594ca6fbd504f66acb7b7f88b4d9",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/choice.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 117690,
+        "sha256": "7e5340a027511d0a587edfbc0c0305e004ab25f8d0e128c6f09309bb8ff6c0cd",
+        "optimized": true
+      }
+    },
+    "consciousness": {
+      "editorial": {
+        "key": "editorial/consciousness.avif",
+        "width": 1024,
+        "height": 766,
+        "format": "avif",
+        "bytes": 40474,
+        "sha256": "406f709cacbdd09af93d086077643bd1729784fbc7163d03cd1f9e1f0883dd16",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/consciousness.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 45967,
+        "sha256": "39216b3dd6a11963c5feec10cd6ed2631eec76f6608fa80af5f60a74193a52a3",
+        "optimized": true
+      }
+    },
+    "logic": {
+      "editorial": {
+        "key": "editorial/logic.avif",
+        "width": 1045,
+        "height": 718,
+        "format": "avif",
+        "bytes": 39724,
+        "sha256": "edb7bb6e33ec2392e1990dc875f4dd4b422a8eabc830531bd3dc7367422fe26e",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/logic.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 64209,
+        "sha256": "1e09d5d5f95f5153577a6f12f62bcabe361d4461c32326ecf52690bcfb95b485",
+        "optimized": true
+      }
+    },
+    "metaphysics": {
+      "editorial": {
+        "key": "editorial/metaphysics.avif",
+        "width": 736,
+        "height": 414,
+        "format": "avif",
+        "bytes": 64618,
+        "sha256": "036125e625faba74959aeb2f40cdcc5001f58a7cbfb9f5c4cb622c3610637e2b",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/metaphysics.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 101469,
+        "sha256": "18e733f3659e3a996b87c4946c413f17a9b89fc4e44b72227bc03cf0ba654f54",
+        "optimized": true
+      }
+    },
+    "morality": {
+      "editorial": {
+        "key": "editorial/morality.avif",
+        "width": 960,
+        "height": 1088,
+        "format": "avif",
+        "bytes": 76613,
+        "sha256": "3a17637fc00488fce0b952f78101292d8c27b41ba2afa415b88b61270c5d683a",
+        "optimized": true
+      },
+      "social": {
+        "key": "social/morality.jpg",
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg",
+        "bytes": 66629,
+        "sha256": "906b1d7a59f7726ad738ced855db74ddedb797de6fe8902c1fb59ec46960642d",
+        "optimized": true
+      }
+    }
+  }
+}

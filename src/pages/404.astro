@@ -20,6 +20,8 @@ const [logicModules, bits, essays] = await Promise.all([
 const { latestLogic, latestBit, latestEssay } = await getLatestContent(logicModules, bits, essays);
 
 const requestedPath = Astro.url.pathname;
+Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 <BaseLayout
