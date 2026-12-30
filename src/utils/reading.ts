@@ -3,125 +3,111 @@ const stripFrontmatterAndFences = (source: string): string =>
     .replace(/^---[\s\S]*?---\s*/, '')
     .replace(/```[\s\S]*?```/g, ' ');
 
+const countDelimiterDelta = (line: string, openChar: string, closeChar: string): number => {
+  let delta = 0;
+  for (const ch of line) {
+    if (ch === openChar) delta++;
+    else if (ch === closeChar) delta--;
+  }
+  return delta;
+};
+
+const isImportEnd = (trimmed: string, braceDepth: number): boolean =>
+  braceDepth <= 0 && (/(?:from\s+)?['"][^'"]+['"];?$/.test(trimmed) || trimmed.endsWith(';'));
+
 const stripEsmBlocks = (source: string): string => {
-  const lines = source.split('\n');
   const kept: string[] = [];
   let inBlock: 'import' | 'export' | null = null;
-  let braceDepth = 0;
-  let bracketDepth = 0;
-  let parenDepth = 0;
+  let braces = 0;
+  let brackets = 0;
+  let parens = 0;
 
-  const updateDepths = (line: string): void => {
-    for (const ch of line) {
-      if (ch === '{') braceDepth++;
-      else if (ch === '}') braceDepth--;
-      else if (ch === '[') bracketDepth++;
-      else if (ch === ']') bracketDepth--;
-      else if (ch === '(') parenDepth++;
-      else if (ch === ')') parenDepth--;
+  const trackLine = (line: string, reset: boolean): void => {
+    if (reset) {
+      braces = 0;
+      brackets = 0;
+      parens = 0;
     }
+    braces += countDelimiterDelta(line, '{', '}');
+    brackets += countDelimiterDelta(line, '[', ']');
+    parens += countDelimiterDelta(line, '(', ')');
   };
 
-  for (const line of lines) {
+  for (const line of source.split('\n')) {
     const trimmed = line.trim();
     if (!inBlock && /^import\s+/.test(trimmed)) {
-      braceDepth = 0;
-      bracketDepth = 0;
-      parenDepth = 0;
-      updateDepths(line);
-      const isComplete =
-        braceDepth <= 0 &&
-        (/(?:from\s+)?['"][^'"]+['"];?$/.test(trimmed) || trimmed.endsWith(';'));
-      if (!isComplete) {
-        inBlock = 'import';
-      }
+      trackLine(line, true);
+      if (!isImportEnd(trimmed, braces)) inBlock = 'import';
       continue;
     }
-
     if (inBlock === 'import') {
-      updateDepths(line);
-      if (braceDepth <= 0 && (/(?:from\s+)?['"][^'"]+['"];?$/.test(trimmed) || trimmed.endsWith(';'))) {
-        inBlock = null;
-      }
+      trackLine(line, false);
+      if (isImportEnd(trimmed, braces)) inBlock = null;
       continue;
     }
-
     if (!inBlock && /^export\s+(?:const|let|var|function|default)\b/.test(trimmed)) {
-      braceDepth = 0;
-      bracketDepth = 0;
-      parenDepth = 0;
-      updateDepths(line);
-      const continues =
-        braceDepth > 0 ||
-        bracketDepth > 0 ||
-        parenDepth > 0 ||
-        trimmed.endsWith('=') ||
-        trimmed.endsWith(',');
-      if (continues) {
+      trackLine(line, true);
+      if (braces > 0 || brackets > 0 || parens > 0 || /[=,]$/.test(trimmed)) {
         inBlock = 'export';
       }
       continue;
     }
-
     if (inBlock === 'export') {
-      updateDepths(line);
-      if (braceDepth <= 0 && bracketDepth <= 0 && parenDepth <= 0 && !trimmed.endsWith(',')) {
+      trackLine(line, false);
+      if (braces <= 0 && brackets <= 0 && parens <= 0 && !trimmed.endsWith(',')) {
         inBlock = null;
       }
       continue;
     }
-
     kept.push(line);
   }
 
   return kept.join('\n');
 };
 
+const findJsxTagEnd = (source: string, start: number): number => {
+  let j = start + 1;
+  let braceDepth = 0;
+  let quote: string | null = null;
+
+  while (j < source.length) {
+    const ch = source[j];
+    if (quote) {
+      j += ch === '\\' ? 2 : 1;
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+    } else if (ch === '{') {
+      braceDepth++;
+    } else if (ch === '}' && braceDepth > 0) {
+      braceDepth--;
+    } else if (ch === '>' && braceDepth === 0) {
+      return j + 1;
+    } else if (braceDepth === 0 && ch === '\n' && source[j + 1] === '\n') {
+      return -1;
+    }
+    j++;
+  }
+
+  return -1;
+};
+
 const stripJsxAndHtmlTags = (source: string): string => {
   let out = '';
   let i = 0;
-  const len = source.length;
 
-  while (i < len) {
+  while (i < source.length) {
     if (source[i] === '<' && /[A-Za-z/]/.test(source[i + 1] ?? '')) {
-      let j = i + 1;
-      let braceDepth = 0;
-      let quote: string | null = null;
-      let closed = false;
-
-      while (j < len) {
-        const ch = source[j];
-        if (quote) {
-          if (ch === '\\') {
-            j += 2;
-            continue;
-          }
-          if (ch === quote) quote = null;
-        } else if (ch === '"' || ch === "'" || ch === '`') {
-          quote = ch;
-        } else if (ch === '{') {
-          braceDepth++;
-        } else if (ch === '}' && braceDepth > 0) {
-          braceDepth--;
-        } else if (ch === '>' && braceDepth === 0) {
-          closed = true;
-          j++;
-          break;
-        } else if (braceDepth === 0 && ch === '\n' && source[j + 1] === '\n') {
-          break;
-        }
-        j++;
-      }
-
-      if (closed) {
+      const end = findJsxTagEnd(source, i);
+      if (end !== -1) {
         out += ' ';
-        i = j;
+        i = end;
         continue;
       }
     }
-
-    out += source[i];
-    i++;
+    out += source[i++];
   }
 
   return out;
@@ -143,7 +129,8 @@ export function stripMdxToPlainText(markdown: string | undefined): string {
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/[*_~]+/g, '')
-    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/(?<!\\)\{[^}]*\}/g, ' ')
+    .replace(/\\([{}])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -174,8 +161,10 @@ export function extractHeadingsFromMdx(markdown: string | undefined): string[] {
   return headings;
 }
 
-const INTERNAL_CONTENT_LINK_PATTERN =
-  /\]\((\/(?:essays|bits|logic-modules)\/[a-z0-9-]+(?:\/)?)(?:#[^)\s]*)?\)/gi;
+const INTERNAL_CONTENT_LINK_PATTERNS = [
+  /\]\((\/(?:essays|bits|logic-modules)\/[a-z0-9-]+(?:\/)?)(?:#[^)\s]*)?\)/gi,
+  /<a\b[^>]*\bhref=["'](\/(?:essays|bits|logic-modules)\/[a-z0-9-]+(?:\/)?)(?:#[^"'\s]*)?["']/gi,
+] as const;
 
 export function extractInternalLinks(markdown: string | undefined): string[] {
   if (!markdown) {
@@ -183,12 +172,13 @@ export function extractInternalLinks(markdown: string | undefined): string[] {
   }
 
   const links = new Set<string>();
-  let match: RegExpExecArray | null;
-  INTERNAL_CONTENT_LINK_PATTERN.lastIndex = 0;
-
-  while ((match = INTERNAL_CONTENT_LINK_PATTERN.exec(markdown)) !== null) {
-    const rawPath = match[1].toLowerCase();
-    links.add(rawPath.endsWith('/') ? rawPath : `${rawPath}/`);
+  for (const pattern of INTERNAL_CONTENT_LINK_PATTERNS) {
+    pattern.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(markdown)) !== null) {
+      const rawPath = match[1].toLowerCase();
+      links.add(rawPath.endsWith('/') ? rawPath : `${rawPath}/`);
+    }
   }
 
   return [...links];

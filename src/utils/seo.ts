@@ -3,15 +3,6 @@ export const SITE_DESCRIPTION =
   'Philosophy Spread explores timeless wisdom, logic modules, and philosophical insights. Join our community of thinkers.';
 export const SITE_LOCALE = 'en_US';
 
-const CONTENT_IMAGE_DIMENSIONS: Readonly<Record<string, { width: number; height: number }>> = {
-  '/choice.avif': { width: 500, height: 333 },
-  '/consciousness.avif': { width: 1024, height: 766 },
-  '/boredom.png': { width: 1024, height: 732 },
-  '/logic.avif': { width: 1045, height: 718 },
-  '/metaphysics.avif': { width: 736, height: 414 },
-  '/morality.avif': { width: 960, height: 1088 },
-};
-
 export function extractImageStem(pathname: string): string {
   try {
     const cleanPath = pathname.includes('://')
@@ -21,14 +12,6 @@ export function extractImageStem(pathname: string): string {
     return baseName.replace(/\.[^.]+$/, '').trim().toLowerCase();
   } catch {
     return '';
-  }
-}
-
-export function getImageDimensions(pathname: string): { width: number; height: number } | undefined {
-  try {
-    return CONTENT_IMAGE_DIMENSIONS[new URL(pathname, 'https://philosophyspread.live').pathname];
-  } catch {
-    return undefined;
   }
 }
 

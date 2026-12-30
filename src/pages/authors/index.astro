@@ -24,40 +24,25 @@ const contributorSummaries = AUTHORS.map((author) => {
     .slice(0, 4)
     .map((item) => item.tag);
 
-  const latestEssay = authorEssays[0];
-  const latestBit = authorBits[0];
-  let latestWork: { title: string; href: string; kind: 'Essay' | 'Idea-Bit'; date: Date } | null = null;
-
-  if (latestEssay && latestBit) {
-    latestWork =
-      latestEssay.data.pubDate.valueOf() >= latestBit.data.pubDate.valueOf()
-        ? {
-            title: latestEssay.data.title,
-            href: `/essays/${latestEssay.id}/`,
-            kind: 'Essay',
-            date: latestEssay.data.pubDate,
-          }
-        : {
-            title: latestBit.data.title,
-            href: `/bits/${latestBit.id}/`,
-            kind: 'Idea-Bit',
-            date: latestBit.data.pubDate,
-          };
-  } else if (latestEssay) {
-    latestWork = {
-      title: latestEssay.data.title,
-      href: `/essays/${latestEssay.id}/`,
+  const latestCandidates: { title: string; href: string; kind: 'Essay' | 'Idea-Bit'; date: Date }[] = [];
+  if (authorEssays[0]) {
+    latestCandidates.push({
+      title: authorEssays[0].data.title,
+      href: `/essays/${authorEssays[0].id}/`,
       kind: 'Essay',
-      date: latestEssay.data.pubDate,
-    };
-  } else if (latestBit) {
-    latestWork = {
-      title: latestBit.data.title,
-      href: `/bits/${latestBit.id}/`,
-      kind: 'Idea-Bit',
-      date: latestBit.data.pubDate,
-    };
+      date: authorEssays[0].data.pubDate,
+    });
   }
+  if (authorBits[0]) {
+    latestCandidates.push({
+      title: authorBits[0].data.title,
+      href: `/bits/${authorBits[0].id}/`,
+      kind: 'Idea-Bit',
+      date: authorBits[0].data.pubDate,
+    });
+  }
+  latestCandidates.sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  const latestWork = latestCandidates[0] ?? null;
 
   return {
     author,

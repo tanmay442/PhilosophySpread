@@ -125,6 +125,9 @@ function handleMenuKeydown(
     return;
   }
   if (event.key === 'Escape') {
+    if (document.getElementById('search-modal')?.hasAttribute('open')) {
+      return;
+    }
     event.preventDefault();
     setMenuOpen(false);
     return;

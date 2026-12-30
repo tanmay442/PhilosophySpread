@@ -5,7 +5,6 @@ import {
   buildArticleStructuredData,
   buildPersonStructuredData,
   extractImageStem,
-  getImageDimensions,
   serializeJsonLd,
   truncateMetadata,
   withTrailingSlash,
@@ -29,11 +28,6 @@ test('extractImageStem normalizes paths, query strings, and extensions', () => {
   assert.equal(extractImageStem('/boredom.png'), 'boredom');
   assert.equal(extractImageStem('../assets/editorial/Choice.AVIF?v=2'), 'choice');
   assert.equal(extractImageStem('https://philosophyspread.live/metaphysics.avif'), 'metaphysics');
-});
-
-test('getImageDimensions handles known assets and query strings', () => {
-  assert.deepEqual(getImageDimensions('/choice.avif?v=1'), { width: 500, height: 333 });
-  assert.equal(getImageDimensions('/unknown.avif'), undefined);
 });
 
 test('serializeJsonLd escapes script-breaking characters without changing data semantics', () => {

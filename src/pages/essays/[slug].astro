@@ -16,7 +16,6 @@ import siteLogoImage from '../../assets/logo.png';
 import {
   absoluteSiteUrl,
   buildArticleStructuredData,
-  getImageDimensions,
 } from '../../utils/seo';
 import { resolveSocialImage } from '../../utils/images';
 import { getAuthorById, getAuthorProfilePath, getAuthorSeoProps } from '../../utils/authors';
@@ -39,13 +38,10 @@ const siteUrl = getSiteUrl(Astro.site);
 const essayUrl = absoluteSiteUrl(Astro.url.pathname, siteUrl);
 const sourceImagePath = essay.data.imageSrc;
 const socialImage = resolveSocialImage(sourceImagePath);
-const socialImagePath = socialImage?.src ?? sourceImagePath;
-const socialImageUrl = socialImagePath.startsWith('http://') || socialImagePath.startsWith('https://')
-  ? socialImagePath
-  : new URL(socialImagePath, siteUrl).toString();
+const socialImageUrl = socialImage ? new URL(socialImage.src, siteUrl).toString() : undefined;
 const socialImageDimensions = socialImage
   ? { width: socialImage.width, height: socialImage.height }
-  : getImageDimensions(sourceImagePath);
+  : undefined;
 const author = getAuthorById(essay.data.author);
 const authorProfilePath = getAuthorProfilePath(author.id);
 const authorProps = getAuthorSeoProps(author, siteUrl);
@@ -65,10 +61,12 @@ const articleStructuredData = buildArticleStructuredData({
     height: siteLogoImage.height,
   },
   ...authorProps,
-  image: {
-    url: socialImageUrl,
-    ...socialImageDimensions,
-  },
+  image: socialImageUrl
+    ? {
+        url: socialImageUrl,
+        ...socialImageDimensions,
+      }
+    : undefined,
 });
 
 const components = {
@@ -79,7 +77,7 @@ const components = {
 <BaseLayout
   title={`${essay.data.title} | Philosophy Spread`}
   description={essay.data.description}
-  image={socialImagePath}
+  image={socialImage?.src}
   imageAlt={essay.data.imageAlt}
   imageWidth={socialImageDimensions?.width}
   imageHeight={socialImageDimensions?.height}

@@ -88,7 +88,7 @@ test('splitHighlightSegments splits text without losing characters', () => {
   ]);
 });
 
-test('searchEntries matches diacritic-folded philosophical names', () => {
+test('searchEntries matches diacritic-folded names and Unicode punctuation boundaries', () => {
   const entries: SearchIndexEntry[] = [
     {
       id: 'essay:godel',
@@ -100,9 +100,14 @@ test('searchEntries matches diacritic-folded philosophical names', () => {
       tags: ['Logic'],
       meta: 'Essay · Logic',
       headings: [],
-      excerpt: 'Kurt Gödel proved the incompleteness theorems.',
+      excerpt: 'Kurt Gödel proved incompleteness across variables—genre and axioms.',
     },
   ];
   assert.equal(searchEntries(entries, 'godel').length, 1);
   assert.equal(searchEntries(entries, 'Gödel').length, 1);
+  assert.equal(searchEntries(entries, 'genre').length, 1);
+  assert.deepEqual(splitHighlightSegments('Gödel and Completeness', ['godel']), [
+    { text: 'Gödel', match: true },
+    { text: ' and Completeness', match: false },
+  ]);
 });

@@ -27,7 +27,7 @@ Content lives in git-backed MDX collections under `src/content/` and is validate
 - **Essay images (automatic discovery)**:
   - Drop an editorial image in `src/assets/editorial/<slug>.avif` (or `.webp`/`.png`/`.jpg`) and optionally a 1200×630 JPEG in `src/assets/social/<slug>.jpg`.
   - Set `imageSrc: "/<slug>.avif"` and `imageAlt` in essay frontmatter. `src/utils/images.ts` resolves both editorial and social images automatically by filename stem — no component edits required.
-- **Automatic outputs**: Adding a published MDX file automatically updates archives, tag/section facets, author profiles, unified search (`/search-index.json`), `/rss.xml`, `/llms.txt`, and `/sitemap.xml`.
+- **Automatic outputs**: Adding any published MDX file automatically updates its archive, tag/section facets, unified search (`/search-index.json`), `/llms.txt`, and `/sitemap.xml`. Published Essays and Idea-Bits also automatically update Contributor profiles (`/authors/`) and `/rss.xml`.
 
 ## Adding an author
 

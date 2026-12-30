@@ -48,18 +48,20 @@ const tokenizeQuery = (query: string): string[] => {
     return [];
   }
   const tokens = normalized
-    .split(/[\s,.;:!?()[\]{}"'/\\|]+/)
+    .split(/[^\p{L}\p{N}\p{S}-]+/u)
     .map((token) => token.trim())
     .filter((token) => token.length > 0);
   return [...new Set(tokens)];
 };
+
+const WORD_BOUNDARY_RE = /[\s\p{P}]/u;
 
 const findWordPrefixIndex = (haystack: string, token: string): number => {
   let offset = 0;
   while (offset <= haystack.length) {
     const index = haystack.indexOf(token, offset);
     if (index === -1) return -1;
-    if (index === 0 || /[\s,.;:!?()[\]{}"'/\\|-]/.test(haystack[index - 1])) {
+    if (index === 0 || WORD_BOUNDARY_RE.test(haystack[index - 1])) {
       return index;
     }
     offset = index + 1;
@@ -70,62 +72,65 @@ const findWordPrefixIndex = (haystack: string, token: string): number => {
 const containsWordPrefix = (haystack: string, token: string): boolean =>
   findWordPrefixIndex(haystack, token) !== -1;
 
+interface FoldedEntryFields {
+  title: string;
+  desc: string;
+  category: string;
+  meta: string;
+  author: string;
+  tags: string[];
+  headings: string[];
+  excerpt: string;
+}
+
+const foldEntryFields = (entry: SearchIndexEntry): FoldedEntryFields => ({
+  title: foldText(entry.title),
+  desc: foldText(entry.description),
+  category: foldText(entry.category),
+  meta: foldText(entry.meta),
+  author: foldText(entry.author ?? ''),
+  tags: entry.tags.map(foldText),
+  headings: entry.headings.map(foldText),
+  excerpt: foldText(entry.excerpt),
+});
+
+const scorePhraseMatches = (fields: FoldedEntryFields, normalizedQuery: string): number => {
+  let score = 0;
+  if (fields.title === normalizedQuery || fields.meta === normalizedQuery) {
+    score += 140;
+  } else if (fields.title.includes(normalizedQuery)) {
+    score += 80;
+  }
+  if (fields.desc.includes(normalizedQuery)) score += 35;
+  if (fields.headings.some((heading) => heading.includes(normalizedQuery))) score += 40;
+  return score;
+};
+
+const scoreTokenMatch = (fields: FoldedEntryFields, token: string): number => {
+  let score = 0;
+  if (fields.title.includes(token)) {
+    score += containsWordPrefix(fields.title, token) ? 38 : 28;
+  }
+  if (fields.tags.some((tag) => tag === token || tag.includes(token))) score += 28;
+  if (fields.category.includes(token) || fields.meta.includes(token)) score += 26;
+  if (fields.author && fields.author.includes(token)) score += 20;
+  if (fields.headings.some((heading) => heading.includes(token))) score += 22;
+  if (fields.desc.includes(token)) score += 16;
+  if (containsWordPrefix(fields.excerpt, token)) score += 10;
+  return score;
+};
+
 const scoreEntry = (
   entry: SearchIndexEntry,
   normalizedQuery: string,
   tokens: readonly string[],
 ): { score: number; matchedTokens: string[] } => {
-  const titleLower = foldText(entry.title);
-  const descLower = foldText(entry.description);
-  const categoryLower = foldText(entry.category);
-  const metaLower = foldText(entry.meta);
-  const authorLower = foldText(entry.author ?? '');
-  const tagsLower = entry.tags.map((tag) => foldText(tag));
-  const headingsLower = entry.headings.map((heading) => foldText(heading));
-  const excerptLower = foldText(entry.excerpt);
-
-  let score = 0;
+  const fields = foldEntryFields(entry);
+  let score = scorePhraseMatches(fields, normalizedQuery);
   const matchedTokens: string[] = [];
 
-  if (titleLower === normalizedQuery || metaLower === normalizedQuery) {
-    score += 140;
-  } else if (titleLower.includes(normalizedQuery)) {
-    score += 80;
-  }
-
-  if (descLower.includes(normalizedQuery)) {
-    score += 35;
-  }
-
-  if (headingsLower.some((heading) => heading.includes(normalizedQuery))) {
-    score += 40;
-  }
-
   for (const token of tokens) {
-    let tokenScore = 0;
-
-    if (titleLower.includes(token)) {
-      tokenScore += containsWordPrefix(titleLower, token) ? 38 : 28;
-    }
-    if (tagsLower.some((tag) => tag === token || tag.includes(token))) {
-      tokenScore += 28;
-    }
-    if (categoryLower.includes(token) || metaLower.includes(token)) {
-      tokenScore += 26;
-    }
-    if (authorLower && authorLower.includes(token)) {
-      tokenScore += 20;
-    }
-    if (headingsLower.some((heading) => heading.includes(token))) {
-      tokenScore += 22;
-    }
-    if (descLower.includes(token)) {
-      tokenScore += 16;
-    }
-    if (containsWordPrefix(excerptLower, token)) {
-      tokenScore += 10;
-    }
-
+    const tokenScore = scoreTokenMatch(fields, token);
     if (tokenScore > 0) {
       matchedTokens.push(token);
       score += tokenScore;
@@ -219,35 +224,60 @@ export function countResultsByType(
   return counts;
 }
 
+const buildFoldedIndexMap = (text: string): { folded: string; indexMap: number[] } => {
+  let folded = '';
+  const indexMap: number[] = [];
+
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i)!;
+    const rawChar = String.fromCodePoint(cp);
+    const charLen = rawChar.length;
+    const foldedChar = foldText(rawChar);
+    for (let k = 0; k < foldedChar.length; k++) {
+      folded += foldedChar[k];
+      indexMap.push(i);
+    }
+    i += charLen;
+  }
+  indexMap.push(text.length);
+
+  return { folded, indexMap };
+};
+
 export function splitHighlightSegments(
   text: string,
   tokens: readonly string[],
 ): HighlightSegment[] {
-  const validTokens = tokens
-    .map((token) => token.trim())
-    .filter((token) => token.length >= 2)
+  const validTokens = [...new Set(tokens.map((token) => foldText(token).trim()).filter((token) => token.length >= 2))]
     .sort((a, b) => b.length - a.length);
 
   if (!text || validTokens.length === 0) {
     return [{ text, match: false }];
   }
 
+  const { folded, indexMap } = buildFoldedIndexMap(text);
   const escaped = validTokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
   const segments: HighlightSegment[] = [];
-  let lastIndex = 0;
+  let lastOrigIndex = 0;
 
-  for (const match of text.matchAll(regex)) {
-    const index = match.index ?? 0;
-    if (index > lastIndex) {
-      segments.push({ text: text.slice(lastIndex, index), match: false });
+  for (const match of folded.matchAll(regex)) {
+    const foldedStart = match.index ?? 0;
+    const foldedEnd = foldedStart + match[0].length;
+    const origStart = indexMap[foldedStart] ?? text.length;
+    const origEnd = indexMap[foldedEnd] ?? text.length;
+
+    if (origStart > lastOrigIndex) {
+      segments.push({ text: text.slice(lastOrigIndex, origStart), match: false });
     }
-    segments.push({ text: match[0], match: true });
-    lastIndex = index + match[0].length;
+    if (origEnd > origStart) {
+      segments.push({ text: text.slice(origStart, origEnd), match: true });
+      lastOrigIndex = origEnd;
+    }
   }
 
-  if (lastIndex < text.length) {
-    segments.push({ text: text.slice(lastIndex), match: false });
+  if (lastOrigIndex < text.length) {
+    segments.push({ text: text.slice(lastOrigIndex), match: false });
   }
 
   return segments.length > 0 ? segments : [{ text, match: false }];

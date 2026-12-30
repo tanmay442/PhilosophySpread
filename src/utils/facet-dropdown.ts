@@ -53,7 +53,9 @@ export function initFacetDropdowns(): void {
         links[(currentIndex + 1 + links.length) % links.length]?.focus();
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
-        links[(currentIndex - 1 + links.length) % links.length]?.focus();
+        const targetIndex =
+          currentIndex < 0 ? links.length - 1 : (currentIndex - 1 + links.length) % links.length;
+        links[targetIndex]?.focus();
       } else if (event.key === 'Home') {
         event.preventDefault();
         links[0]?.focus();

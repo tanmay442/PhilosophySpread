@@ -68,6 +68,13 @@ Final sentence stays visible.
   assert.equal(text.includes('Final sentence stays visible.'), true);
 });
 
+test('stripMdxToPlainText preserves escaped literal braces as visible text', () => {
+  const mdx = `Special Metaphysics includes \\{Ontology, Cosmology, Rational Psychology\\} while {ignoredExpr} is removed.`;
+  const text = stripMdxToPlainText(mdx);
+  assert.equal(text.includes('{Ontology, Cosmology, Rational Psychology}'), true);
+  assert.equal(text.includes('ignoredExpr'), false);
+});
+
 test('extractHeadingsFromMdx returns h2 and h3 text without markdown punctuation', () => {
   const mdx = `
 # Ignored H1
@@ -89,12 +96,13 @@ test('extractInternalLinks collects normalized unique internal content URLs', ()
   const mdx = `
 See [Architecture](/essays/architecture-of-thought) and [Trolley](/bits/trolley-problem/#section),
 plus [Logic](/logic-modules/module01-propositions/) and [external](https://example.com/essays/foo).
-Duplicate [Architecture](/essays/architecture-of-thought/).
+Also <a href="/essays/consciousness">Consciousness</a> and duplicate [Architecture](/essays/architecture-of-thought/).
 `;
 
   assert.deepEqual(extractInternalLinks(mdx), [
     '/essays/architecture-of-thought/',
     '/bits/trolley-problem/',
     '/logic-modules/module01-propositions/',
+    '/essays/consciousness/',
   ]);
 });

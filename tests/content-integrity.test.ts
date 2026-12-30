@@ -26,16 +26,30 @@ const parseFrontmatter = (source: string): { frontmatter: Record<string, string 
   assert.ok(match, 'Content file must begin with YAML frontmatter');
   const [, rawFm, body] = match;
   const frontmatter: Record<string, string | string[]> = {};
+  let activeListKey: string | null = null;
 
   for (const line of rawFm.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
+
+    if (activeListKey && trimmed.startsWith('- ')) {
+      const current = frontmatter[activeListKey];
+      if (Array.isArray(current)) {
+        current.push(stripQuotes(trimmed.slice(2)));
+      }
+      continue;
+    }
+
+    activeListKey = null;
     const colonIdx = trimmed.indexOf(':');
     if (colonIdx === -1) continue;
     const key = trimmed.slice(0, colonIdx).trim();
     const rawValue = trimmed.slice(colonIdx + 1).trim();
 
-    if (rawValue.startsWith('[') && rawValue.endsWith(']')) {
+    if (rawValue === '') {
+      frontmatter[key] = [];
+      activeListKey = key;
+    } else if (rawValue.startsWith('[') && rawValue.endsWith(']')) {
       const inner = rawValue.slice(1, -1).trim();
       frontmatter[key] = inner
         ? inner.split(',').map((item) => stripQuotes(item)).filter(Boolean)
@@ -47,6 +61,8 @@ const parseFrontmatter = (source: string): { frontmatter: Record<string, string 
 
   return { frontmatter, body };
 };
+
+const isDraftEntry = (entry: ParsedEntry): boolean => entry.frontmatter.draft === 'true';
 
 const loadCollection = (collection: 'essays' | 'bits' | 'logic-modules'): ParsedEntry[] => {
   const dir = path.join(CONTENT_DIR, collection);
@@ -60,32 +76,28 @@ const loadCollection = (collection: 'essays' | 'bits' | 'logic-modules'): Parsed
     });
 };
 
-test('all content collections maintain referential integrity, unique numbering, and valid assets', () => {
-  const essays = loadCollection('essays');
-  const bits = loadCollection('bits');
-  const logicModules = loadCollection('logic-modules');
+const assertValidTags = (entry: ParsedEntry, label: string, validTagSet: ReadonlySet<string>): void => {
+  const tags = Array.isArray(entry.frontmatter.tags) ? entry.frontmatter.tags : [];
+  assert.ok(tags.length >= 1 && tags.length <= 3, `${label} "${entry.id}" must define 1 to 3 tags (found ${tags.length})`);
+  assert.equal(new Set(tags).size, tags.length, `${label} "${entry.id}" has duplicate tags`);
+  for (const tag of tags) {
+    assert.ok(validTagSet.has(tag), `${label} "${entry.id}" uses unlisted tag "${tag}"`);
+  }
+};
 
+test('essays maintain valid authors, tags, and editorial image assets', () => {
+  const essays = loadCollection('essays');
   assert.ok(essays.length > 0, 'Expected at least one essay');
-  assert.ok(bits.length > 0, 'Expected at least one Idea-Bit');
-  assert.ok(logicModules.length > 0, 'Expected at least one logic module');
 
   const validTagSet = new Set<string>(CONTENT_TAGS);
-  const validSectionSet = new Set<string>(LOGIC_SECTION_IDS);
   const editorialStems = new Set(
     readdirSync(EDITORIAL_ASSETS_DIR).map((file) => extractImageStem(file)),
   );
 
-  // Verify essays: valid author, tags, and matching editorial image asset
   for (const essay of essays) {
     const author = String(essay.frontmatter.author ?? '');
     assert.ok(AUTHORS_BY_ID.has(author), `Essay "${essay.id}" references unknown author "${author}"`);
-
-    const tags = Array.isArray(essay.frontmatter.tags) ? essay.frontmatter.tags : [];
-    assert.ok(tags.length >= 1 && tags.length <= 3, `Essay "${essay.id}" must define 1 to 3 tags (found ${tags.length})`);
-    assert.equal(new Set(tags).size, tags.length, `Essay "${essay.id}" has duplicate tags`);
-    for (const tag of tags) {
-      assert.ok(validTagSet.has(tag), `Essay "${essay.id}" uses unlisted tag "${tag}"`);
-    }
+    assertValidTags(essay, 'Essay', validTagSet);
 
     const imageSrc = String(essay.frontmatter.imageSrc ?? '');
     const stem = extractImageStem(imageSrc);
@@ -94,9 +106,15 @@ test('all content collections maintain referential integrity, unique numbering, 
       `Essay "${essay.id}" imageSrc "${imageSrc}" does not match any file in src/assets/editorial/`,
     );
   }
+});
 
-  // Verify bits: unique bitNumber, valid author, valid tags
+test('Idea-Bits maintain unique numbering, valid authors, and valid tags', () => {
+  const bits = loadCollection('bits');
+  assert.ok(bits.length > 0, 'Expected at least one Idea-Bit');
+
+  const validTagSet = new Set<string>(CONTENT_TAGS);
   const seenBitNumbers = new Set<string>();
+
   for (const bit of bits) {
     const bitNumber = String(bit.frontmatter.bitNumber ?? '');
     assert.match(bitNumber, /^\d+$/, `Bit "${bit.id}" has invalid bitNumber "${bitNumber}"`);
@@ -105,17 +123,17 @@ test('all content collections maintain referential integrity, unique numbering, 
 
     const author = String(bit.frontmatter.author ?? '');
     assert.ok(AUTHORS_BY_ID.has(author), `Bit "${bit.id}" references unknown author "${author}"`);
-
-    const tags = Array.isArray(bit.frontmatter.tags) ? bit.frontmatter.tags : [];
-    assert.ok(tags.length >= 1 && tags.length <= 3, `Bit "${bit.id}" must define 1 to 3 tags (found ${tags.length})`);
-    assert.equal(new Set(tags).size, tags.length, `Bit "${bit.id}" has duplicate tags`);
-    for (const tag of tags) {
-      assert.ok(validTagSet.has(tag), `Bit "${bit.id}" uses unlisted tag "${tag}"`);
-    }
+    assertValidTags(bit, 'Bit', validTagSet);
   }
+});
 
-  // Verify logic modules: unique moduleNumber, valid section, valid prerequisites
+test('logic modules maintain unique numbering, valid sections, and valid prerequisites', () => {
+  const logicModules = loadCollection('logic-modules');
+  assert.ok(logicModules.length > 0, 'Expected at least one logic module');
+
+  const validSectionSet = new Set<string>(LOGIC_SECTION_IDS);
   const seenModuleNumbers = new Set<string>();
+
   for (const mod of logicModules) {
     const moduleNumber = String(mod.frontmatter.moduleNumber ?? '');
     assert.ok(moduleNumber.length > 0, `Logic module "${mod.id}" is missing moduleNumber`);
@@ -135,15 +153,20 @@ test('all content collections maintain referential integrity, unique numbering, 
       );
     }
   }
+});
 
-  // Verify all internal content links resolve to real entries
+test('published content internal links resolve to published entries', () => {
+  const publishedEssays = loadCollection('essays').filter((entry) => !isDraftEntry(entry));
+  const publishedBits = loadCollection('bits').filter((entry) => !isDraftEntry(entry));
+  const publishedModules = loadCollection('logic-modules').filter((entry) => !isDraftEntry(entry));
+
   const validUrls = new Set<string>([
-    ...essays.map((e) => `/essays/${e.id}/`),
-    ...bits.map((b) => `/bits/${b.id}/`),
-    ...logicModules.map((m) => `/logic-modules/${m.id}/`),
+    ...publishedEssays.map((e) => `/essays/${e.id}/`),
+    ...publishedBits.map((b) => `/bits/${b.id}/`),
+    ...publishedModules.map((m) => `/logic-modules/${m.id}/`),
   ]);
 
-  for (const entry of [...essays, ...bits, ...logicModules]) {
+  for (const entry of [...publishedEssays, ...publishedBits, ...publishedModules]) {
     for (const internalLink of extractInternalLinks(entry.body)) {
       assert.ok(
         validUrls.has(internalLink),

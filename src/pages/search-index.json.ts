@@ -10,6 +10,8 @@ import {
 } from '../utils/reading';
 import type { SearchIndexEntry } from '../utils/search';
 
+// Body search intentionally indexes the opening 2,400 characters to keep the client index lightweight
+// (titles, descriptions, tags, categories, and all headings remain fully indexed).
 const MAX_EXCERPT_CHARS = 2400;
 
 const capExcerpt = (plainText: string): string =>
