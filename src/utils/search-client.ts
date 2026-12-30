@@ -337,10 +337,12 @@ export function initSearchExperience(): void {
   }
 
   let lastFocused: HTMLElement | null = null;
+  let restoreFocusOnClose = false;
 
-  const openModal = (trigger?: HTMLElement | null): void => {
+  const openModal = (trigger?: HTMLElement | null, keyboardInitiated = true): void => {
     if (modal.open) return;
     lastFocused = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    restoreFocusOnClose = keyboardInitiated;
     const requestedType = trigger?.dataset.searchInitialType ?? 'all';
     modalWidget.setType(isValidTypeFilter(requestedType) ? requestedType : 'all');
     modal.showModal();
@@ -355,7 +357,12 @@ export function initSearchExperience(): void {
         return;
       }
       event.preventDefault();
-      openModal(trigger);
+      // Pointer clicks have detail > 0; keyboard activation (Enter/Space) has detail === 0.
+      const keyboardInitiated = event.detail === 0;
+      if (!keyboardInitiated) {
+        trigger.blur();
+      }
+      openModal(trigger, keyboardInitiated);
     });
   });
 
@@ -372,10 +379,22 @@ export function initSearchExperience(): void {
   });
 
   modal.addEventListener('close', () => {
-    if (lastFocused?.isConnected) {
-      lastFocused.focus({ preventScroll: true });
-    }
+    const previous = lastFocused;
+    const shouldRestore = restoreFocusOnClose;
     lastFocused = null;
+    restoreFocusOnClose = false;
+
+    if (shouldRestore && previous?.isConnected) {
+      previous.focus({ preventScroll: true });
+    } else if (previous?.isConnected) {
+      // Clear any browser-restored focus on pointer-activated search triggers so no stray focus box persists.
+      previous.blur();
+      window.requestAnimationFrame(() => {
+        if (document.activeElement === previous) {
+          previous.blur();
+        }
+      });
+    }
   });
 
   if (!globalShortcutsBound) {
