@@ -27,8 +27,8 @@ const Heading = headingLevel;
 const dateLabel = formatDate(date);
 ---
 
-<a href={href} class="block group [content-visibility:auto] [contain-intrinsic-size:auto_440px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-  <article class="border-2 border-secondary flex flex-col h-full transition-colors bg-surface-container-lowest hover:bg-surface-container-low">
+<a href={href} class="block h-full group [content-visibility:auto] [contain-intrinsic-size:auto_440px] border-2 border-secondary hard-offset-teal bg-surface-container-lowest hover:bg-surface-container-low transition-[transform,box-shadow,background-color] duration-200 no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+  <article class="flex flex-col h-full">
     <div class="aspect-video overflow-hidden border-b-2 border-secondary bg-surface-container-lowest">
       <EditorialImage
         src={imageSrc}
@@ -40,7 +40,9 @@ const dateLabel = formatDate(date);
     </div>
     <div class="p-5 sm:p-6 md:p-8 flex-grow flex flex-col">
       <Heading class="font-headline text-2xl md:text-3xl font-bold mb-2.5 md:mb-4 leading-snug md:leading-tight text-secondary">{title}</Heading>
-      <p class="font-body text-[15px] md:text-base mb-5 md:mb-6 flex-grow text-on-surface-variant line-clamp-3 md:line-clamp-none">{description}</p>
+      <div class="mb-5 md:mb-6 flex-grow">
+        <p class="font-body text-[15px] md:text-base text-on-surface-variant line-clamp-3 md:line-clamp-none">{description}</p>
+      </div>
       <div class="flex items-center justify-between border-t pt-4 md:pt-6 border-outline-variant">
         <time datetime={date.toISOString()} class="font-label text-[10px] uppercase text-outline">{dateLabel}</time>
         <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary group-hover:text-primary">Read Essay</span>

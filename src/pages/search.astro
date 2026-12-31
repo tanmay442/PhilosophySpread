@@ -25,7 +25,7 @@ import SearchFilterBar from '../components/ui/SearchFilterBar.astro';
     <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold italic tracking-tighter text-secondary mb-5 md:mb-8">Search</h1>
 
     <section data-search-page data-search-sync-url="true" aria-label="Site search">
-      <div class="relative flex items-center border-b-2 border-secondary pb-2">
+      <div class="relative flex items-center border-b-2 border-secondary focus-within:border-primary transition-colors pb-2">
         <Icon name="search" class="h-5 w-5 shrink-0 text-on-surface-variant mr-3" />
         <label for="page-search-input" class="sr-only">Search</label>
         <input

@@ -302,65 +302,111 @@ const robotsContent = noindex
         }
       }
 
-      .hard-offset-teal {
-        box-shadow: 4px 4px 0px 0px #1A1A1A;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      @media (hover: hover) {
-        .hard-offset-teal:hover {
-          transform: translateY(-4px);
-          box-shadow: 8px 8px 0px 0px #1A1A1A;
+      @layer components {
+        .hard-offset-teal {
+          box-shadow: 4px 4px 0px 0px #1A1A1A;
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
+        }
+        @media (hover: hover) {
+          .hard-offset-teal:hover {
+            transform: translateY(-4px);
+            box-shadow: 8px 8px 0px 0px #1A1A1A;
+          }
+        }
+        .hard-offset-teal:active {
+          transform: translate(2px, 2px);
+          box-shadow: 2px 2px 0px 0px #1A1A1A;
         }
       }
-      .hard-offset-teal:active {
-        transform: translate(2px, 2px);
-        box-shadow: 2px 2px 0px 0px #1A1A1A;
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
       }
 
-      body {
-        font-family: var(--font-newsreader), serif;
-        background-color: #fdfcf0;
-        color: #1a1a1a;
-        line-height: 1.7;
-        overflow-x: clip;
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
       }
 
-      a,
-      button {
-        touch-action: manipulation;
-      }
+      @layer base {
+        @supports not selector(::-webkit-scrollbar) {
+          html {
+            scrollbar-color: #4c443a #f1e8d7;
+          }
+        }
 
-      :where(h1, .h1) {
-        color: #1a1a1a;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
+        body {
+          font-family: var(--font-newsreader), serif;
+          background-color: #fdfcf0;
+          color: #1a1a1a;
+          line-height: 1.7;
+          overflow-x: clip;
+          caret-color: #0f5132;
+        }
 
-      :where(h2, .h2) {
-        color: #1a1a1a;
-        font-weight: 600;
-      }
+        ::-webkit-scrollbar {
+          width: 10px;
+          height: 10px;
+        }
 
-      :where(h3, .h3) {
-        color: #1a1a1a;
-        font-weight: 600;
-      }
+        ::-webkit-scrollbar-track {
+          background: #f1e8d7;
+        }
 
-      :where(p, article) {
-        color: #1a1a1a;
-      }
+        ::-webkit-scrollbar-thumb {
+          background: #4c443a;
+          border: 2px solid #f1e8d7;
+        }
 
-      ::selection {
-        background-color: #e6d0ff;
-        color: #1a1a1a;
-      }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #1a1a1a;
+        }
 
-      :where(.card, .quiz-container, blockquote, pre, code) {
-        background-color: #fffdf6;
-      }
+        a,
+        button {
+          touch-action: manipulation;
+        }
 
-      :where(hr, .border) {
-        border-color: #1a1a1a;
+        :where(h1, .h1) {
+          color: #1a1a1a;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+        }
+
+        :where(h2, .h2) {
+          color: #1a1a1a;
+          font-weight: 600;
+        }
+
+        :where(h3, .h3) {
+          color: #1a1a1a;
+          font-weight: 600;
+        }
+
+        :where(p, article) {
+          color: #1a1a1a;
+        }
+
+        ::selection {
+          background-color: #e6d0ff;
+          color: #1a1a1a;
+        }
+
+        :where(.card, .quiz-container, blockquote, pre, code) {
+          background-color: #fffdf6;
+        }
+
+        :where(hr, .border) {
+          border-color: #1a1a1a;
+        }
       }
     </style>
   </head>

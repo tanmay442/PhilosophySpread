@@ -3,13 +3,13 @@ import Icon from '../ui/Icon.astro';
 ---
 
 <div class="md:ml-12 bg-primary-container border-2 border-secondary p-5 sm:p-6 md:p-8 transition-all hover:bg-tertiary-container group">
-  <a href="mailto:philosophyspread@gmail.com" class="block no-underline hover:no-underline">
+  <a href="mailto:philosophyspread@gmail.com" class="block no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
     <span class="font-label text-[10px] text-secondary font-bold tracking-widest uppercase">Contribute</span>
     <h3 class="font-headline text-xl sm:text-2xl font-bold group-hover:italic mt-1.5 md:mt-2 text-primary">SUBMIT YOUR ESSAY</h3>
     <p class="font-body text-base md:text-lg opacity-80 md:opacity-70 mt-1.5 md:mt-2 leading-relaxed">Have a unique perspective? Share your ideas with the community of modern thinkers.</p>
   </a>
-  <a href="/contribute/" class="inline-flex min-h-11 md:min-h-0 items-center gap-1.5 mt-3 md:mt-4 text-xs font-label font-bold md:font-normal text-secondary hover:text-primary transition-colors">
+  <a href="/contribute/" class="group/guide inline-flex min-h-11 md:min-h-0 items-center gap-1.5 mt-3 md:mt-4 text-xs font-label font-bold md:font-normal text-secondary no-underline hover:no-underline hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
     <span>Read contribution guidelines</span>
-    <Icon name="arrow_forward" class="h-4 w-4" />
+    <Icon name="arrow_forward" class="h-4 w-4 transition-transform group-hover/guide:translate-x-1" />
   </a>
 </div>

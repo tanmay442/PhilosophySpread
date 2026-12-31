@@ -33,7 +33,7 @@ const displayDescription = truncateWords(description, MAX_DESCRIPTION_WORDS);
   {moduleNumber && (
     <div class="flex justify-between items-center border-b border-outline-variant pb-3 mb-3 md:pb-4 md:mb-4">
       <span class="font-label text-xs font-bold text-primary tracking-[0.2em] uppercase tabular-nums">{moduleNumber}</span>
-      {icon && <Icon name={icon} class="h-4 w-4 md:h-5 md:w-5 shrink-0 text-secondary opacity-40 group-hover:opacity-100 transition-opacity" />}
+      {icon && <Icon name={icon} class="h-4 w-4 md:h-5 md:w-5 shrink-0 text-secondary opacity-50 group-hover:opacity-100 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[opacity,transform,translate,color]" />}
     </div>
   )}
   <Heading class={`font-headline font-bold text-secondary leading-snug mb-2.5 md:mb-4 ${titleClass ? titleClass : (moduleNumber ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl')}`}>{title}</Heading>
