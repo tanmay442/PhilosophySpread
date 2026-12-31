@@ -86,6 +86,7 @@ export async function GET({ site }: APIContext) {
       loc: absoluteSiteUrl(`/${entry.id}`, siteUrl),
       lastmod: entry.data.lastUpdated.toISOString(),
     })),
+    { loc: absoluteSiteUrl('/support', siteUrl) },
 
     // 3. Archive roots (page one) and subsequent pagination routes
     { loc: absoluteSiteUrl('/essays', siteUrl), lastmod: latestDate(essayDates) },

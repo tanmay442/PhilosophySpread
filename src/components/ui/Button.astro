@@ -4,7 +4,6 @@ interface Props {
   href?: string;
   class?: string;
   type?: 'button' | 'submit' | 'reset';
-  'data-modal'?: string;
 }
 
 const {
@@ -15,11 +14,12 @@ const {
   ...rest
 } = Astro.props as Props;
 
-const baseStyles = 'font-label text-xs uppercase transition-all duration-200 border-2 border-secondary active:translate-y-1 active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const hasCustomTracking = /\btracking-/.test(className);
+const baseStyles = `inline-flex items-center justify-center cursor-pointer font-label text-xs uppercase ${hasCustomTracking ? '' : 'tracking-wider '}border-2 border-secondary no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`;
 
 const variants = {
-  primary: 'bg-primary-container text-secondary hover:bg-primary hover:text-on-primary px-6 py-2',
-  secondary: 'bg-surface-container-lowest text-secondary hover:bg-primary-container hover:text-secondary px-10 py-4',
+  primary: 'bg-primary-container text-secondary hover:bg-primary hover:text-on-primary transition-colors duration-200 active:translate-y-1 active:shadow-none px-6 py-2',
+  secondary: 'bg-surface-container-lowest text-secondary hover:bg-primary-container hover:text-secondary transition-colors duration-200 active:translate-y-1 active:shadow-none px-10 py-4',
   tertiary: 'bg-tertiary text-on-tertiary hover:bg-primary-container hover:text-secondary hard-offset-teal px-10 py-4',
 };
 

@@ -6,6 +6,8 @@
   a {
     color: #0f5132;
     text-decoration: none;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1.5px;
   }
 
   a:hover {

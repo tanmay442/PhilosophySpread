@@ -11,7 +11,7 @@ import SearchFilterBar from './SearchFilterBar.astro';
   class="search-dialog bg-transparent p-4 border-none outline-none"
 >
   <div class="w-full max-w-xl border-2 border-secondary bg-surface shadow-[4px_4px_0px_#1a1a1a] flex flex-col max-h-[82dvh] sm:max-h-[75vh]">
-    <div class="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
+    <div class="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 border-b-2 border-transparent focus-within:border-primary transition-colors">
       <Icon name="search" class="h-4 w-4 shrink-0 text-on-surface-variant" />
       <label for="modal-search-input" class="sr-only">Search</label>
       <input
@@ -22,11 +22,12 @@ import SearchFilterBar from './SearchFilterBar.astro';
         placeholder="Search Logic, Idea-Bits, Essays…"
         class="w-full bg-transparent font-body text-base sm:text-lg text-on-surface placeholder:text-on-surface-variant/65 focus:outline-none"
       />
+      <kbd aria-hidden="true" class="hidden sm:inline-flex items-center border border-secondary/30 bg-surface-container-low px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant shrink-0">ESC</kbd>
       <button
         type="button"
         data-search-modal-close
         aria-label="Close search"
-        class="inline-flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 items-center justify-center text-on-surface-variant hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        class="inline-flex h-10 w-10 sm:h-8 sm:w-8 shrink-0 cursor-pointer items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <Icon name="close" class="h-4 w-4" />
       </button>
@@ -72,7 +73,8 @@ import SearchFilterBar from './SearchFilterBar.astro';
   }
 
   .search-dialog::backdrop {
-    background: rgba(26, 26, 26, 0.4);
+    background: rgba(26, 26, 26, 0.45);
+    backdrop-filter: blur(2px);
   }
 
   .search-dialog :global([data-search-input]::-webkit-search-cancel-button) {

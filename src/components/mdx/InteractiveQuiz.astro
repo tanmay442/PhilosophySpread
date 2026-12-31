@@ -38,7 +38,7 @@ const quizKey = buildQuizKey(id, questions);
         {q.options.map((opt, oIndex) => (
           <button
             type="button"
-            class="w-full min-h-12 text-left border-2 border-outline px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-baseline gap-3 transition-colors duration-150 hover:border-primary hover:bg-surface-container-low option-btn group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="w-full min-h-12 text-left border-2 border-outline bg-surface-container-lowest px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-baseline gap-3 transition-all duration-150 hover:border-primary hover:bg-surface-container-low enabled:active:translate-y-0.5 option-btn group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             data-correct={oIndex === q.correctIndex ? 'true' : 'false'}
             aria-describedby={`quiz-${quizKey}-feedback-${qIndex}`}
           >

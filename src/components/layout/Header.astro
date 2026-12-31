@@ -14,12 +14,12 @@ const navigationLinks = [
 ];
 
 const desktopLinkBase =
-  'font-label text-xs uppercase tracking-widest transition-colors text-secondary hover:text-primary';
-const desktopLinkActive = 'text-primary border-b-2 border-primary font-bold';
+  'py-1 border-b-2 border-transparent font-label text-xs uppercase tracking-widest transition-colors text-secondary no-underline hover:no-underline hover:text-primary hover:border-primary/40 aria-[current=page]:text-primary aria-[current=page]:border-primary aria-[current=page]:hover:border-primary aria-[current=page]:font-bold';
+const desktopLinkActive = 'is-active';
 
 const mobileLinkBase =
-  'flex min-h-12 items-center font-headline text-2xl font-bold tracking-tight border-b last:border-b-0 border-secondary/20 py-3.5 transition-colors text-secondary no-underline hover:no-underline hover:text-primary';
-const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
+  'flex min-h-12 items-center font-headline text-2xl font-bold tracking-tight border-b last:border-b-0 border-secondary/20 py-3.5 transition-colors text-secondary no-underline hover:no-underline hover:text-primary aria-[current=page]:border-l-4 aria-[current=page]:border-l-primary aria-[current=page]:pl-3 aria-[current=page]:text-primary aria-[current=page]:italic';
+const mobileLinkActive = 'is-active';
 ---
 
 <header id="site-header" class="fixed top-0 z-50 w-full bg-surface">
@@ -61,7 +61,7 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
           data-search-trigger
           aria-label="Search"
           title="Search (/)"
-          class="inline-flex items-center justify-center p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="inline-flex h-10 w-10 items-center justify-center text-secondary transition-colors hover:bg-surface-container hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Icon name="search" class="h-5 w-5" />
         </a>
@@ -131,27 +131,27 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
 
     <div class="mt-6 flex flex-col border-t-2 border-secondary pt-4">
       <a
-        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary aria-[current=page]:text-primary aria-[current=page]:font-bold transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         data-nav-segment="authors"
-        data-nav-active-class="text-primary font-bold"
+        data-nav-active-class="is-active"
         href="/authors/"
       >
         <span>Contributors</span>
         <Icon name="arrow_forward" class="h-3.5 w-3.5 opacity-60" />
       </a>
       <a
-        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary aria-[current=page]:text-primary aria-[current=page]:font-bold transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         data-nav-segment="contribute"
-        data-nav-active-class="text-primary font-bold"
+        data-nav-active-class="is-active"
         href="/contribute/"
       >
         <span>How to Contribute</span>
         <Icon name="arrow_forward" class="h-3.5 w-3.5 opacity-60" />
       </a>
       <a
-        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="flex min-h-11 items-center justify-between font-label text-xs uppercase tracking-widest text-on-surface-variant no-underline hover:no-underline hover:text-primary aria-[current=page]:text-primary aria-[current=page]:font-bold transition-colors js-nav-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         data-nav-segment="search"
-        data-nav-active-class="text-primary font-bold"
+        data-nav-active-class="is-active"
         href="/search/"
       >
         <span>Search Archive</span>
@@ -162,7 +162,7 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
     <div class="mt-auto pt-6">
       <Show when="signed-out" isStatic={true}>
         <SignInButton asChild mode="modal">
-          <Button variant="tertiary" class="flex w-full min-h-12 items-center justify-center py-3.5 text-xs font-bold tracking-[0.2em]">SUBSCRIBE</Button>
+          <Button variant="tertiary" class="w-full min-h-12 py-3.5 text-xs font-bold tracking-[0.2em]">SUBSCRIBE</Button>
         </SignInButton>
       </Show>
       <Show when="signed-in" isStatic={true}>
@@ -185,16 +185,3 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
 
   initHeaderNavigation();
 </script>
-
-<style is:global>
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-</style>

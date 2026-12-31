@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 interface Props {
   page: {
     currentPage: number;
@@ -19,36 +21,40 @@ const {
 const { currentPage, lastPage, url } = page;
 
 const baseLinkClass =
-  'inline-flex min-h-11 items-center justify-center font-label text-xs uppercase tracking-widest border-2 border-secondary px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-primary hover:text-on-primary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+  'group inline-flex min-h-11 items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap font-label text-xs uppercase tracking-widest border-2 border-secondary bg-surface-container-lowest px-3 sm:px-6 py-2.5 sm:py-3 text-secondary hover:border-primary hover:bg-primary hover:text-on-primary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const activeLinkClass = extraLinkClass
   ? `${baseLinkClass} ${extraLinkClass}`
   : baseLinkClass;
 const disabledClass =
-  'inline-flex min-h-11 items-center justify-center font-label text-xs uppercase tracking-widest border-2 border-secondary/30 text-secondary/30 px-4 sm:px-6 py-2.5 sm:py-3 cursor-not-allowed';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap font-label text-xs uppercase tracking-widest border-2 border-secondary/25 text-secondary/35 px-3 sm:px-6 py-2.5 sm:py-3 cursor-not-allowed';
 ---
 
-<nav class="mt-12 md:mt-16 flex justify-between sm:justify-center items-center gap-3 sm:gap-4" aria-label="Pagination">
+<nav class="mt-12 md:mt-16 flex flex-wrap justify-between sm:justify-center items-center gap-2 sm:gap-4" aria-label="Pagination">
   {url.prev ? (
     <a href={url.prev} class={activeLinkClass} rel="prev" aria-label={`${prevLabel} page`}>
-      &lt;- {prevLabel}
+      <Icon name="arrow_back" class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+      <span>{prevLabel}</span>
     </a>
   ) : (
     <span class={disabledClass} aria-disabled="true">
-      &lt;- {prevLabel}
+      <Icon name="arrow_back" class="h-3.5 w-3.5 shrink-0" />
+      <span>{prevLabel}</span>
     </span>
   )}
 
-  <span class="font-label text-xs tracking-widest text-secondary" aria-current="page" aria-label={`Page ${currentPage} of ${lastPage}`}>
+  <span class="whitespace-nowrap font-label text-xs tracking-widest text-secondary tabular-nums" aria-current="page" aria-label={`Page ${currentPage} of ${lastPage}`}>
     {currentPage} / {lastPage}
   </span>
 
   {url.next ? (
     <a href={url.next} class={activeLinkClass} rel="next" aria-label={`${nextLabel} page`}>
-      {nextLabel} -&gt;
+      <span>{nextLabel}</span>
+      <Icon name="arrow_forward" class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
     </a>
   ) : (
     <span class={disabledClass} aria-disabled="true">
-      {nextLabel} -&gt;
+      <span>{nextLabel}</span>
+      <Icon name="arrow_forward" class="h-3.5 w-3.5 shrink-0" />
     </span>
   )}
 </nav>

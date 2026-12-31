@@ -148,21 +148,27 @@ const components = {
 
       <nav class="mt-14 md:mt-24 pt-8 border-t-2 border-secondary grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-8" aria-label="Module sequence">
         {prevModule ? (
-          <a href={`/logic-modules/${prevModule.id}/`} class="group flex min-w-0 min-h-[6.5rem] sm:h-[9.25rem] md:h-[10rem] flex-col justify-between items-start p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 transition-colors no-underline hover:no-underline">
-            <span class="font-label text-[10px] uppercase tracking-widest text-primary">&lt;- Previous Module</span>
+          <a href={`/logic-modules/${prevModule.id}/`} class="group flex h-full min-w-0 min-h-[6.5rem] sm:min-h-[9.25rem] md:min-h-[10rem] flex-col justify-between items-start p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 hover:bg-surface-container-low transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="inline-flex items-center gap-1.5 font-label text-[10px] uppercase tracking-widest text-primary">
+              <Icon name="arrow_back" class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+              <span>Previous Module</span>
+            </span>
             <span class="font-headline text-lg md:text-2xl leading-tight break-words group-hover:italic transition-all text-secondary">{prevModule.data.title}</span>
           </a>
         ) : (
-          <div class="hidden sm:block sm:h-[9.25rem] md:h-[10rem] border-2 border-secondary/10 bg-surface-container-low/10"></div>
+          <div class="hidden sm:block h-full sm:min-h-[9.25rem] md:min-h-[10rem] border-2 border-secondary/10 bg-surface-container-low/10"></div>
         )}
 
         {nextModule ? (
-          <a href={`/logic-modules/${nextModule.id}/`} class="group flex min-w-0 min-h-[6.5rem] sm:h-[9.25rem] md:h-[10rem] flex-col justify-between items-start sm:items-end text-left sm:text-right p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 transition-colors no-underline hover:no-underline">
-            <span class="font-label text-[10px] uppercase tracking-widest text-primary">Next Module -&gt;</span>
+          <a href={`/logic-modules/${nextModule.id}/`} class="group flex h-full min-w-0 min-h-[6.5rem] sm:min-h-[9.25rem] md:min-h-[10rem] flex-col justify-between items-start sm:items-end text-left sm:text-right p-4 md:p-6 border-2 border-secondary/30 hover:border-secondary bg-surface-container-low/30 hover:bg-surface-container-low transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="inline-flex items-center gap-1.5 font-label text-[10px] uppercase tracking-widest text-primary">
+              <span>Next Module</span>
+              <Icon name="arrow_forward" class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+            </span>
             <span class="font-headline text-lg md:text-2xl leading-tight break-words group-hover:italic transition-all text-secondary">{nextModule.data.title}</span>
           </a>
         ) : (
-          <div class="hidden sm:block sm:h-[9.25rem] md:h-[10rem] border-2 border-secondary/10 bg-surface-container-low/10"></div>
+          <div class="hidden sm:block h-full sm:min-h-[9.25rem] md:min-h-[10rem] border-2 border-secondary/10 bg-surface-container-low/10"></div>
         )}
       </nav>
     </article>

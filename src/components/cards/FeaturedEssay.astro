@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import EditorialImage from '../ui/EditorialImage.astro';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   essay?: CollectionEntry<'essays'>;
@@ -14,20 +15,23 @@ const { essay: featuredEssay } = Astro.props;
     <div class="mb-2 md:mb-12">
       <h2 class="font-label text-xs text-secondary mb-3 md:mb-4 uppercase tracking-[0.3em] md:tracking-[0.4em]">Featured Essay</h2>
       <a href={`/essays/${featuredEssay.id}/`} class="block group no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        <EditorialImage
-          src={featuredEssay.data.imageSrc}
-          alt={featuredEssay.data.imageAlt}
-          class="w-full aspect-video object-cover border-2 border-secondary filter grayscale contrast-125 mb-5 md:mb-12"
-          sizes="(max-width: 768px) 100vw, 66vw"
-          loading="lazy"
-        />
+        <div class="aspect-video overflow-hidden border-2 border-secondary bg-surface-container-lowest mb-5 md:mb-12">
+          <EditorialImage
+            src={featuredEssay.data.imageSrc}
+            alt={featuredEssay.data.imageAlt}
+            class="w-full h-full object-cover filter grayscale contrast-125 transition-[filter,transform] duration-500 group-hover:grayscale-[30%] group-hover:scale-[1.02]"
+            sizes="(max-width: 768px) 100vw, 66vw"
+            loading="lazy"
+          />
+        </div>
         <h3 class="font-headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-3 md:mb-6 leading-[1.12] md:leading-tight text-secondary group-hover:text-primary transition-colors">{featuredEssay.data.title}</h3>
       </a>
       <p class="font-body text-base sm:text-lg md:text-xl text-on-surface opacity-90 leading-relaxed mb-5 md:mb-8">
         {featuredEssay.data.description}
       </p>
-      <a href={`/essays/${featuredEssay.id}/`} class="group inline-flex min-h-11 md:min-h-0 items-center font-label text-xs sm:text-sm text-primary font-bold uppercase tracking-wider hover:text-secondary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <a href={`/essays/${featuredEssay.id}/`} class="group inline-flex min-h-11 md:min-h-0 items-center gap-2 font-label text-xs sm:text-sm text-primary font-bold uppercase tracking-wider hover:text-secondary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         <span class="border-b-2 border-primary pb-1 group-hover:border-secondary transition-colors">Read the full spread</span>
+        <Icon name="arrow_forward" class="h-4 w-4 shrink-0 mb-1 transition-transform group-hover:translate-x-1" />
       </a>
     </div>
   </div>

@@ -1,4 +1,9 @@
-const BASE_OPTION_CLASSES = ['border-outline', 'hover:border-primary', 'hover:bg-surface-container-low'];
+const BASE_OPTION_CLASSES = [
+  'bg-surface-container-lowest',
+  'border-outline',
+  'hover:border-primary',
+  'hover:bg-surface-container-low',
+];
 const CORRECT_OPTION_CLASSES = ['bg-primary-container', 'border-primary', 'text-secondary', 'font-bold'];
 const WRONG_OPTION_CLASSES = ['bg-tertiary-container', 'border-tertiary', 'text-secondary'];
 const CORRECT_FEEDBACK_CLASS =

@@ -1,0 +1,214 @@
+---
+export const prerender = true;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+
+const explorePaths: ReadonlyArray<{
+  href: string;
+  label: string;
+  title: string;
+  description: string;
+  cta: string;
+  icon: IconName;
+}> = [
+  {
+    href: '/logic-modules/',
+    label: 'Curriculum',
+    title: 'Logic and Reasoning',
+    description: 'Master critical thinking, deductive validity, and formal logic fundamentals.',
+    cta: 'Start learning',
+    icon: 'lightbulb',
+  },
+  {
+    href: '/bits/',
+    label: 'Fragments',
+    title: 'Idea-Bits',
+    description: 'Short philosophical reflections, paradoxes, and thought experiments.',
+    cta: 'Browse bits',
+    icon: 'bolt',
+  },
+  {
+    href: '/essays/',
+    label: 'Long-form',
+    title: 'Essays',
+    description: 'Dive into profound philosophical insights and contemporary explorations.',
+    cta: 'Read essays',
+    icon: 'menu_book',
+  },
+];
+---
+
+<BaseLayout
+  title="Support Our Initiative | Philosophy Spread"
+  description="Support Philosophy Spread via Buy Me a Coffee or learn how to contribute essays, Idea-Bits, and feedback to our philosophical community."
+  keywords={['support philosophy spread', 'contribute', 'buy me a coffee', 'philosophy community']}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Support Our Initiative', url: '/support/' },
+  ]}
+>
+  <Header />
+
+  <main
+    id="main-content"
+    class="pt-[calc(var(--site-header-height)+2rem)] sm:pt-[calc(var(--site-header-height)+2.5rem)] md:pt-[calc(var(--site-header-height)+3rem)] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] md:pl-[max(3rem,env(safe-area-inset-left))] md:pr-[max(3rem,env(safe-area-inset-right))] pb-16 md:pb-24"
+  >
+    <div class="max-w-5xl mx-auto">
+      <header class="mb-10 md:mb-14 border-b-2 border-secondary pb-8 md:pb-10">
+        <a
+          href="/"
+          class="inline-flex min-h-10 items-center gap-2 text-primary hover:text-secondary transition-colors mb-4 md:mb-6 font-label text-xs uppercase tracking-widest no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>Back to Home</span>
+        </a>
+
+        <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold italic tracking-tighter text-secondary leading-[1.02] mb-4 md:mb-5">
+          Support Our Initiative
+        </h1>
+
+        <p class="max-w-2xl text-lg sm:text-xl text-on-surface-variant leading-relaxed font-body">
+          Your support helps us keep the philosophical journey alive. We appreciate your enthusiasm to join our community of curiosity and collaborative learning.
+        </p>
+      </header>
+
+      <section aria-label="Ways to support and contribute" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-14 md:mb-20">
+        <div class="lg:col-span-7 bg-primary-container border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 flex flex-col justify-center gap-6">
+          <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-start xl:items-center gap-6">
+            <div class="flex-1 min-w-0">
+              <div class="inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-3">
+                <Icon name="favorite" class="h-4 w-4 shrink-0" />
+                <span>Direct Support</span>
+              </div>
+              <h2 class="font-headline text-2xl sm:text-3xl font-bold text-secondary leading-tight mb-3">
+                Support via Buy Me a Coffee
+              </h2>
+              <p class="font-body text-base sm:text-lg text-secondary/85 leading-relaxed mb-6">
+                If you find value in our work, consider supporting us. Your contribution goes directly towards maintaining the platform and creating more deep-dive content.
+              </p>
+              <a
+                href="https://buymeacoffee.com/gtanmay"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 border-2 border-secondary bg-tertiary px-6 py-3 font-label text-xs font-bold uppercase tracking-widest text-on-tertiary no-underline hover:no-underline hover:bg-surface-container-lowest hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <img
+                  src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg"
+                  alt=""
+                  width="11"
+                  height="16"
+                  class="h-4 w-auto shrink-0 object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span>Buy me a coffee</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+                <Icon name="open_in_new" class="h-3.5 w-3.5 shrink-0" />
+              </a>
+            </div>
+
+            <div class="w-36 h-36 sm:w-40 sm:h-40 max-w-full bg-surface-container-lowest p-2.5 border-2 border-secondary shrink-0 self-center sm:self-auto">
+              <img
+                src="/bmc_qr.png"
+                alt="Buy Me a Coffee QR Code"
+                class="w-full h-full object-contain"
+                loading="eager"
+                decoding="async"
+                width="700"
+                height="700"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-surface-container-lowest border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-3">
+              <Icon name="description" class="h-4 w-4 shrink-0" />
+              <span>Editorial</span>
+            </div>
+            <h2 class="font-headline text-2xl sm:text-3xl font-bold text-secondary leading-tight mb-3">
+              Contribute to the Content
+            </h2>
+            <p class="font-body text-base sm:text-lg text-on-surface-variant leading-relaxed">
+              Share original essays, bite-sized Idea-Bits, or constructive feedback on our Logic and Reasoning curriculum. Every contributor starts as a learner, and your perspective enriches our community.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 pt-4 border-t border-outline-variant">
+            <a
+              href="/contribute/"
+              class="inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-secondary bg-primary px-4 sm:px-5 py-3 text-center font-label text-xs font-bold uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span>Read Contribution Guidelines</span>
+              <Icon name="arrow_forward" class="h-4 w-4 shrink-0" />
+            </a>
+            <a
+              href="mailto:philosophyspread@gmail.com"
+              class="inline-flex min-h-10 items-center justify-center gap-2 font-label text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-secondary hover:text-primary transition-colors no-underline hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Icon name="mail" class="h-3.5 w-3.5 shrink-0" />
+              <span class="break-all sm:break-normal">philosophyspread@gmail.com</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="continue-exploring-heading" class="mb-14 md:mb-16">
+        <div class="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 border-b border-secondary/25 pb-3">
+          <h2 id="continue-exploring-heading" class="font-headline text-2xl sm:text-3xl font-bold text-secondary">
+            Continue Exploring
+          </h2>
+          <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">
+            Meanwhile, explore our resources
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+          {explorePaths.map((item) => (
+            <a
+              href={item.href}
+              class="group flex flex-col justify-between border-2 border-secondary bg-surface-container-lowest p-5 sm:p-6 hard-offset-teal no-underline hover:no-underline focus:no-underline hover:bg-surface-container-low transition-[transform,box-shadow,background-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-3 mb-4">
+                  <span class="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                    {item.label}
+                  </span>
+                  <Icon name={item.icon} class="h-4 w-4 text-primary shrink-0" />
+                </div>
+                <h3 class="font-headline text-xl sm:text-2xl font-bold text-secondary group-hover:text-primary transition-colors mb-2">
+                  {item.title}
+                </h3>
+                <p class="font-body text-base text-on-surface-variant leading-relaxed mb-5">
+                  {item.description}
+                </p>
+              </div>
+              <div class="inline-flex items-center gap-1.5 font-label text-xs font-bold uppercase tracking-widest text-secondary group-hover:text-primary transition-colors">
+                <span>{item.cta}</span>
+                <Icon name="arrow_forward" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <figure class="border-y-2 border-secondary bg-surface-container-low px-6 py-9 sm:px-10 sm:py-12 text-center">
+        <div class="mx-auto mb-4 inline-flex h-9 w-9 items-center justify-center border-2 border-secondary bg-surface-container-lowest text-primary">
+          <Icon name="format_quote" class="h-4 w-4" />
+        </div>
+        <blockquote class="mx-auto max-w-2xl bg-transparent font-headline text-2xl sm:text-3xl md:text-4xl italic leading-snug tracking-tight text-secondary">
+          &ldquo;The best way to find yourself is to lose yourself in the service of others.&rdquo;
+        </blockquote>
+        <figcaption class="mt-4 font-label text-xs font-bold uppercase tracking-[0.25em] text-primary">
+          &mdash; Mahatma Gandhi
+        </figcaption>
+      </figure>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

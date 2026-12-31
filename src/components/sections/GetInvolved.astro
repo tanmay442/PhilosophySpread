@@ -1,6 +1,5 @@
 ---
 import Button from '../ui/Button.astro';
-import ContributeModal from '../ui/ContributeModal.astro';
 import { SignInButton } from '@clerk/astro/components';
 import { buildClerkRedirectProps, currentReturnTo } from '../../utils/clerk-redirect';
 
@@ -17,7 +16,7 @@ const signInRedirectProps = buildClerkRedirectProps(currentReturnTo(Astro.url.pa
       Your support is vital to our mission of fostering a thoughtful world. Join our network of thinkers, writers, and students dedicated to the rigorous pursuit of wisdom.
     </p>
     <div class="flex flex-col sm:flex-row justify-center gap-3.5 sm:gap-6">
-      <Button variant="tertiary" data-modal="contribute" class="w-full sm:w-auto min-h-12 px-6 sm:px-10 py-3.5 sm:py-4">Learn How to Contribute</Button>
+      <Button variant="tertiary" href="/support/" class="w-full sm:w-auto min-h-12 px-6 sm:px-10 py-3.5 sm:py-4">Learn How to Contribute</Button>
       <SignInButton
         asChild
         mode="modal"
@@ -28,5 +27,3 @@ const signInRedirectProps = buildClerkRedirectProps(currentReturnTo(Astro.url.pa
     </div>
   </div>
 </section>
-
-<ContributeModal />
