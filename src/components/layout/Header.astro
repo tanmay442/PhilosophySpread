@@ -29,7 +29,7 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
   >
     Skip to main content
   </a>
-  <div class="relative z-50 w-full border-b-2 border-secondary bg-surface shadow-[1px_1px_0px_#1a1a1a]">
+  <div class="relative z-50 w-full border-b-2 border-secondary bg-surface pt-[env(safe-area-inset-top)] shadow-[1px_1px_0px_#1a1a1a]">
     <div class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:h-auto lg:py-2">
       <a href="/" class="shrink-0 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Philosophy Spread home">
         <span class="block h-9 w-[176px] sm:h-11 sm:w-[220px] lg:h-12 lg:w-[240px]">
@@ -105,11 +105,11 @@ const mobileLinkActive = 'border-l-4 border-l-primary pl-3 text-primary italic';
     </div>
   </div>
 
-  <div id="mobile-menu-backdrop" class="fixed inset-0 top-14 z-30 hidden bg-secondary/40 backdrop-blur-[2px]" aria-hidden="true"></div>
+  <div id="mobile-menu-backdrop" class="fixed inset-0 top-[var(--site-header-height)] z-30 hidden bg-secondary/40 backdrop-blur-[2px]" aria-hidden="true"></div>
 
   <div
     id="mobile-menu"
-    class="fixed right-0 top-14 z-40 hidden h-[calc(100dvh-3.5rem)] w-[min(86vw,22rem)] flex-col overflow-y-auto border-l-2 border-secondary bg-surface pl-5 pr-[max(1.25rem,env(safe-area-inset-right))] pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[-4px_0_0_#1a1a1a]"
+    class="fixed right-0 top-[var(--site-header-height)] z-40 hidden h-[calc(100dvh-var(--site-header-height))] w-[min(86vw,22rem)] flex-col overflow-y-auto border-l-2 border-secondary bg-surface pl-5 pr-[max(1.25rem,env(safe-area-inset-right))] pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[-4px_0_0_#1a1a1a]"
     aria-hidden="true"
     inert
   >

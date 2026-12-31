@@ -34,8 +34,8 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 >
   <Header />
 
-  <main id="main-content" class="pt-[58px] lg:pt-[66px]">
-    <section class="flex min-h-[calc(100dvh-58px)] flex-col md:grid md:min-h-[calc(100dvh-66px)] md:grid-cols-10 border-b-2 border-secondary">
+  <main id="main-content" class="pt-[var(--site-header-height)]">
+    <section class="flex min-h-[calc(100dvh-var(--site-header-height))] flex-col md:grid md:grid-cols-10 border-b-2 border-secondary">
       <div class="shrink-0 md:col-span-6 flex flex-col justify-center px-5 py-7 sm:p-8 md:p-12 lg:p-24 border-b-2 md:border-b-0 md:border-r-2 border-secondary bg-surface-container-lowest">
         <h1 class="font-headline text-[2.75rem] sm:text-7xl md:text-8xl lg:text-9xl leading-[0.94] md:leading-[0.9] tracking-tighter text-on-surface mb-5 md:mb-8">
           <span class="block italic">I wandered,</span>
