@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import Icon from '../ui/Icon.astro';
 import SectionTag from '../ui/SectionTag.astro';
 
 type CommonProps = {
@@ -31,15 +32,23 @@ const {
 } = props;
 const Wrapper = href ? 'a' : 'div';
 
-const blockClass = `block flex-1 p-8 border-b-2 border-secondary transition-all duration-300 group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${href ? 'cursor-pointer' : ''} ${bgClass} ${hoverBgClass} ${hoverTextClass} ${className ?? ''}`.trim();
+const blockClass = `flex flex-col justify-center flex-1 px-5 py-4 sm:px-6 sm:py-5 md:block md:p-8 border-b-2 last:border-b-0 border-secondary transition-all duration-300 group no-underline hover:no-underline focus:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${href ? 'cursor-pointer' : ''} ${bgClass} ${hoverBgClass} ${hoverTextClass} ${className ?? ''}`.trim();
 // Orange hero panels need secondary ink for readable small labels.
 const tagColorClass = bgClass.includes('bg-tertiary') ? 'text-secondary' : 'text-primary';
-const tagClass = `block mb-4 ${tagColorClass} ${hoverTextClass ? 'group-hover:text-on-primary transition-colors' : ''}`;
-const descriptionClass = `font-body text-lg opacity-80 ${hoverTextClass ? 'group-hover:opacity-100' : ''}`;
+const tagClass = `block ${tagColorClass} ${hoverTextClass ? 'group-hover:text-on-primary transition-colors' : ''}`;
+const descriptionClass = `font-body text-[15px] leading-snug md:text-lg md:leading-relaxed opacity-80 line-clamp-2 md:line-clamp-none ${hoverTextClass ? 'group-hover:opacity-100' : ''}`;
 ---
 
 <Wrapper href={href} class={blockClass} {...rest}>
-  <SectionTag class={tagClass}>{tag}</SectionTag>
-  <h2 class="font-headline text-3xl mb-4 group-hover:italic">{title}</h2>
+  <div class="flex items-center justify-between gap-3 mb-2 md:mb-4">
+    <SectionTag class={tagClass}>{tag}</SectionTag>
+    {href && (
+      <Icon
+        name="arrow_forward"
+        class={`h-4 w-4 shrink-0 md:hidden ${tagColorClass} opacity-75 transition-transform group-active:translate-x-0.5`}
+      />
+    )}
+  </div>
+  <h2 class="font-headline text-[1.375rem] sm:text-2xl md:text-3xl leading-[1.2] md:leading-snug mb-1.5 md:mb-4 group-hover:italic">{title}</h2>
   <p class={descriptionClass}>{description}</p>
 </Wrapper>

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import BitGrid from '../cards/BitGrid.astro';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   bits: CollectionEntry<'bits'>[];
@@ -9,20 +10,23 @@ interface Props {
 const { bits } = Astro.props;
 ---
 
-<section id="bits" class="py-24 px-8 md:px-12 bg-surface-container-low border-y-2 border-secondary">
+<section id="bits" class="scroll-mt-14 py-12 px-5 sm:py-16 sm:px-6 md:py-24 md:px-12 bg-surface-container-low border-y-2 border-secondary">
   <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-end mb-12 md:mb-16">
+    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-end mb-7 md:mb-16">
       <div>
-        <h2 class="font-headline text-5xl mb-4">Idea-Bits</h2>
-        <p class="font-label text-sm text-secondary uppercase tracking-widest">Dense fragments of wisdom updated bi-weekly.</p>
+        <h2 class="font-headline text-3xl sm:text-4xl md:text-5xl leading-tight mb-2 md:mb-4">Idea-Bits</h2>
+        <p class="font-label text-xs sm:text-sm leading-relaxed text-on-surface-variant md:text-secondary uppercase tracking-wider md:tracking-widest">Dense fragments of wisdom updated bi-weekly.</p>
       </div>
       <a href="/bits/" class="hidden md:inline-block font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-3.5 py-1.5 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline shrink-0 ml-6">ALL BITS</a>
     </div>
     
-    <BitGrid bits={bits} headingLevel="h3" layout="columns" />
+    <BitGrid bits={bits} headingLevel="h3" layout="columns" compactMobile={true} />
 
-    <div class="mt-8 flex md:hidden justify-center">
-      <a href="/bits/" class="font-label text-xs uppercase tracking-widest bg-primary text-on-primary px-4 py-2 hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline">ALL BITS</a>
+    <div class="mt-6 flex md:hidden">
+      <a href="/bits/" class="inline-flex w-full min-h-11 items-center justify-center gap-2 border-2 border-secondary bg-primary text-on-primary px-4 py-2.5 font-label text-xs font-bold uppercase tracking-widest hover:bg-tertiary hover:text-on-tertiary transition-colors no-underline hover:no-underline focus:no-underline">
+        <span>ALL BITS</span>
+        <Icon name="arrow_forward" class="h-3.5 w-3.5" />
+      </a>
     </div>
   </div>
 </section>

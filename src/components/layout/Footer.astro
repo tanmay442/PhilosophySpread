@@ -35,9 +35,9 @@ const socialLinks: SocialLink[] = [
 ---
 
 <footer class="border-t-2 border-secondary bg-surface-container-low">
-  <div class="mx-auto max-w-7xl px-6 pt-16 pb-10 md:px-12">
-    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-      <div class="flex flex-col items-start gap-5 lg:col-span-4 lg:pr-6">
+  <div class="mx-auto max-w-7xl px-5 pt-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 md:px-12 md:pt-16 md:pb-10">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
+      <div class="flex flex-col items-start gap-4 lg:col-span-4 lg:pr-6">
         <a
           href="/"
           class="inline-block transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -46,7 +46,7 @@ const socialLinks: SocialLink[] = [
           <img
             src="/favicon.svg"
             alt="Philosophy Spread logo"
-            class="h-14 w-14 object-contain"
+            class="h-12 w-12 md:h-14 md:w-14 object-contain"
             loading="lazy"
             width="56"
             height="56"
@@ -57,17 +57,17 @@ const socialLinks: SocialLink[] = [
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-10 sm:grid-cols-12 sm:gap-8 lg:col-span-8">
-        <div class="sm:col-span-5">
-          <h2 class="mb-4 font-label text-xs font-bold uppercase tracking-[0.2em] text-primary">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-12 sm:gap-8 lg:col-span-8">
+        <div class="col-span-2 sm:col-span-5">
+          <h2 class="mb-3 md:mb-4 font-label text-xs font-bold uppercase tracking-[0.2em] text-primary">
             Logic and Reasoning
           </h2>
-          <ul class="space-y-3">
+          <ul class="space-y-1 sm:space-y-3">
             {footerModules.map((module) => (
               <li>
                 <a
                   href={`/logic-modules/${module.id}/`}
-                  class="font-body text-sm leading-snug text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="inline-flex min-h-10 sm:min-h-0 items-center py-1 sm:py-0 font-body text-sm leading-snug text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Module {module.data.moduleNumber}: {module.data.title}
                 </a>
@@ -76,15 +76,15 @@ const socialLinks: SocialLink[] = [
           </ul>
         </div>
 
-        <div class="sm:col-span-4">
-          <h2 class="mb-4 font-label text-xs font-bold uppercase tracking-[0.2em] text-primary">
+        <div class="col-span-1 sm:col-span-4">
+          <h2 class="mb-3 md:mb-4 font-label text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-primary">
             Philosophical Reads
           </h2>
-          <ul class="space-y-3">
+          <ul class="space-y-1 sm:space-y-3">
             <li>
               <a
                 href="/bits/"
-                class="font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex min-h-10 sm:min-h-0 items-center py-1 sm:py-0 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Idea-Bits
               </a>
@@ -92,7 +92,7 @@ const socialLinks: SocialLink[] = [
             <li>
               <a
                 href="/essays/"
-                class="font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex min-h-10 sm:min-h-0 items-center py-1 sm:py-0 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Essays
               </a>
@@ -100,7 +100,7 @@ const socialLinks: SocialLink[] = [
             <li>
               <a
                 href="/rss.xml"
-                class="inline-flex items-center gap-2 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex min-h-10 sm:min-h-0 items-center gap-2 py-1 sm:py-0 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <Icon name="rss" class="h-3.5 w-3.5 shrink-0" />
                 <span>RSS Feed</span>
@@ -109,11 +109,11 @@ const socialLinks: SocialLink[] = [
           </ul>
         </div>
 
-        <div class="sm:col-span-3">
-          <h2 class="mb-4 font-label text-xs font-bold uppercase tracking-[0.2em] text-primary">
+        <div class="col-span-1 sm:col-span-3">
+          <h2 class="mb-3 md:mb-4 font-label text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-primary">
             Social Channels
           </h2>
-          <ul class="space-y-3">
+          <ul class="space-y-1 sm:space-y-3">
             {socialLinks.map((link) => (
               <li>
                 <a
@@ -121,7 +121,7 @@ const socialLinks: SocialLink[] = [
                   target={link.target}
                   rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
                   title={link.title}
-                  class="inline-flex items-center gap-2 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="inline-flex min-h-10 sm:min-h-0 items-center gap-2 py-1 sm:py-0 font-body text-sm text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Icon name={link.icon} class="h-4 w-4 shrink-0" />
                   <span>{link.label}</span>
@@ -133,27 +133,29 @@ const socialLinks: SocialLink[] = [
       </div>
     </div>
 
-    <div class="mt-14 flex flex-col gap-5 border-t border-secondary/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mt-10 md:mt-14 flex flex-col gap-4 md:gap-5 border-t border-secondary/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
       <p class="font-body text-xs text-on-surface-variant">
         © {currentYear} Philosophy Spread Ltd. Aiming to foster a thoughtful world.
       </p>
 
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a
-          href="/terms/"
-          class="font-body text-xs text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          Terms & Privacy Policy
-        </a>
-        <a
-          href="/contribute/"
-          class="font-body text-xs text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          How to Contribute
-        </a>
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-x-5 gap-y-2">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <a
+            href="/terms/"
+            class="inline-flex min-h-10 sm:min-h-0 items-center font-body text-xs text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Terms & Privacy Policy
+          </a>
+          <a
+            href="/contribute/"
+            class="inline-flex min-h-10 sm:min-h-0 items-center font-body text-xs text-secondary/85 no-underline transition-colors hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            How to Contribute
+          </a>
+        </div>
         <a
           href="#"
-          class="inline-flex h-9 w-9 items-center justify-center border-2 border-secondary bg-surface text-secondary transition-colors hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border-2 border-secondary bg-surface text-secondary transition-colors hover:border-primary hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-label="Scroll to top"
         >
           <Icon name="arrow_upward" class="block h-4 w-4" />

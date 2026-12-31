@@ -14,7 +14,10 @@ type HeaderMenuState = {
 };
 
 export function isNavSegmentActive(pathname: string, segment: string): boolean {
-  const currentPath = pathname.replace(/^\//, '');
+  const currentPath = pathname.replace(/^\//, '').replace(/\/$/, '');
+  if (segment === '') {
+    return currentPath === '';
+  }
   return currentPath === segment || currentPath.startsWith(`${segment}/`);
 }
 
@@ -145,7 +148,7 @@ function toggleMenu(elements: HeaderMenuElements, setMenuOpen: (isOpen: boolean)
 function activateNavLink(link: HTMLAnchorElement, pathname: string): void {
   const activeClass = link.dataset.navActiveClass;
   const segment = link.dataset.navSegment;
-  if (!activeClass || !segment || !isNavSegmentActive(pathname, segment)) {
+  if (!activeClass || segment === undefined || !isNavSegmentActive(pathname, segment)) {
     return;
   }
 

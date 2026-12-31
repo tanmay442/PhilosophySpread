@@ -9,16 +9,16 @@ interface Props {
 const { tags, basePath } = Astro.props as Props;
 
 const chipClass =
-  'font-label text-[10px] uppercase tracking-widest border border-secondary px-3 py-1 text-secondary';
+  'inline-flex min-h-10 sm:min-h-0 items-center font-label text-[10px] uppercase tracking-widest border border-secondary px-3 py-1.5 sm:py-1 text-secondary';
 ---
 
 {tags.length > 0 && (
-  <div class="mt-16 pt-8 border-t-2 border-secondary flex flex-wrap gap-2">
+  <div class="mt-10 md:mt-16 pt-6 md:pt-8 border-t-2 border-secondary flex flex-wrap gap-2">
     {tags.map((tag) => (
       basePath ? (
         <a
           href={`${basePath}${slugifyTag(tag)}/`}
-          class={`${chipClass} py-1.5 no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          class={`${chipClass} sm:py-1.5 no-underline hover:no-underline focus:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
         >
           #{tag}
         </a>

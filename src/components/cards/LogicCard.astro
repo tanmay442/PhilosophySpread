@@ -31,16 +31,18 @@ const displayDescription = truncateWords(description, MAX_DESCRIPTION_WORDS);
 
 <HardOffsetCard class={`group relative break-inside-avoid transition-all duration-200 ${className}`}>
   {moduleNumber && (
-    <div class="flex justify-between items-center border-b border-outline-variant pb-4 mb-4">
+    <div class="flex justify-between items-center border-b border-outline-variant pb-3 mb-3 md:pb-4 md:mb-4">
       <span class="font-label text-xs font-bold text-primary tracking-[0.2em] uppercase tabular-nums">{moduleNumber}</span>
-      {icon && <Icon name={icon} class="h-5 w-5 shrink-0 text-secondary opacity-40 group-hover:opacity-100 transition-opacity" />}
+      {icon && <Icon name={icon} class="h-4 w-4 md:h-5 md:w-5 shrink-0 text-secondary opacity-40 group-hover:opacity-100 transition-opacity" />}
     </div>
   )}
-  <Heading class={`font-headline font-bold text-secondary mb-4 ${titleClass ? titleClass : (moduleNumber ? 'text-3xl' : 'text-2xl')}`}>{title}</Heading>
-  <p class="font-body text-lg text-on-surface-variant leading-relaxed mb-6 flex-grow min-h-[5.5rem]">
-    {displayDescription}
-  </p>
-  <div class="pt-4 border-t border-outline-variant flex justify-between items-center mt-auto">
+  <Heading class={`font-headline font-bold text-secondary leading-snug mb-2.5 md:mb-4 ${titleClass ? titleClass : (moduleNumber ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl')}`}>{title}</Heading>
+  <div class="mb-4 md:mb-6 flex-grow md:min-h-[5.5rem]">
+    <p class="font-body text-base md:text-lg text-on-surface-variant leading-relaxed line-clamp-3 md:line-clamp-none">
+      {displayDescription}
+    </p>
+  </div>
+  <div class="pt-3 md:pt-4 border-t border-outline-variant flex justify-between items-center mt-auto">
     <span class="font-label text-[10px] text-primary uppercase tracking-widest">Expand Module {ELLIPSIS}</span>
   </div>
 </HardOffsetCard>

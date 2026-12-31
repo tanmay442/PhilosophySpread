@@ -21,7 +21,7 @@ interface Props {
 const { essays, headingLevel = 'h2', id } = Astro.props as Props;
 ---
 
-<div id={id} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<div id={id} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
   {essays.map((essay) => (
     <EssayCard
       title={essay.data.title}

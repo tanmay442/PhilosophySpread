@@ -68,25 +68,25 @@ const contributors = AUTHORS.map((rawAuthor) => {
 >
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20">
+  <main id="main-content" class="pt-24 sm:pt-28 md:pt-32 px-5 sm:px-6 md:px-12 pb-16 md:pb-20">
     <div class="max-w-7xl mx-auto">
-      <header class="mb-14">
-        <h1 class="text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary mb-6">
+      <header class="mb-8 md:mb-14">
+        <h1 class="text-4xl sm:text-6xl md:text-8xl font-bold italic tracking-tighter text-secondary leading-[1.02] mb-3 sm:mb-5 md:mb-6">
           Contributors
         </h1>
-        <p class="max-w-2xl text-xl text-on-surface-variant leading-relaxed font-body">
+        <p class="max-w-2xl text-base sm:text-lg md:text-xl text-on-surface-variant leading-relaxed font-body">
           The writers and thinkers shaping Philosophy Spread. Explore each contributor's essays, Idea-Bits, and core areas of inquiry.
         </p>
-        <div class="mt-8 border-b border-outline-variant/40 pb-4">
-          <div class="font-label text-xs uppercase tracking-[0.2em] text-primary tabular-nums">
-            {contributors.length} {contributors.length === 1 ? 'Contributor' : 'Contributors'} · {totalEssays} {totalEssays === 1 ? 'Essay' : 'Essays'} · {totalBits} Idea-{totalBits === 1 ? 'Bit' : 'Bits'}
+        <div class="mt-6 md:mt-8 border-b border-outline-variant/40 pb-3.5 md:pb-4">
+          <div class="font-label text-xs uppercase tracking-[0.16em] sm:tracking-[0.2em] text-primary tabular-nums">
+            <span class="whitespace-nowrap">{contributors.length} {contributors.length === 1 ? 'Contributor' : 'Contributors'}</span> · <span class="whitespace-nowrap">{totalEssays} {totalEssays === 1 ? 'Essay' : 'Essays'}</span> · <span class="whitespace-nowrap">{totalBits} Idea-{totalBits === 1 ? 'Bit' : 'Bits'}</span>
           </div>
         </div>
       </header>
 
       <ul class="divide-y-2 divide-secondary border-y-2 border-secondary">
         {contributors.map(({ author, profilePath, essayCount, bitCount, topTopics, latestWork }) => (
-          <li class="py-10 md:py-12">
+          <li class="py-8 md:py-12">
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               <div class="lg:col-span-7 space-y-4">
                 <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
@@ -142,7 +142,7 @@ const contributors = AUTHORS.map((rawAuthor) => {
                 <div class="flex flex-wrap items-center gap-4">
                   <a
                     href={profilePath}
-                    class="inline-flex items-center gap-2 bg-primary px-4 py-2 font-label text-xs uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    class="inline-flex w-full sm:w-auto min-h-11 sm:min-h-0 items-center justify-center gap-2 border-2 border-secondary bg-primary px-4 py-2.5 sm:py-2 font-label text-xs font-bold uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <span>View All Works</span>
                     <Icon name="arrow_forward" class="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ const contributors = AUTHORS.map((rawAuthor) => {
         ))}
       </ul>
 
-      <section class="mt-16 border-2 border-secondary bg-surface-container-low p-8 md:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <section class="mt-12 md:mt-16 border-2 border-secondary bg-surface-container-low p-5 sm:p-8 md:p-10 flex flex-col gap-5 md:gap-6 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl space-y-2">
           <h2 class="font-headline text-2xl md:text-3xl font-bold text-secondary">
             Write for Philosophy Spread
@@ -165,7 +165,7 @@ const contributors = AUTHORS.map((rawAuthor) => {
         </div>
         <a
           href="/contribute/"
-          class="inline-flex shrink-0 items-center justify-center bg-primary px-5 py-3 font-label text-xs uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="inline-flex w-full md:w-auto min-h-11 shrink-0 items-center justify-center border-2 border-secondary bg-primary px-5 py-3 font-label text-xs font-bold uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           How to Contribute
         </a>

@@ -34,36 +34,36 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 >
   <Header />
 
-  <main id="main-content" class="pt-20">
-    <section class="min-h-[calc(100dvh-80px)] grid grid-cols-1 md:grid-cols-10 border-b-2 border-secondary">
-      <div class="md:col-span-6 flex flex-col justify-center p-8 md:p-12 lg:p-24 border-b-2 md:border-b-0 md:border-r-2 border-secondary bg-surface-container-lowest">
-        <h1 class="font-headline text-7xl md:text-8xl lg:text-9xl leading-[0.9] tracking-tighter text-on-surface mb-8">
+  <main id="main-content" class="pt-[var(--site-header-height)]">
+    <section class="flex min-h-[calc(100dvh-var(--site-header-height))] flex-col md:grid md:grid-cols-10 border-b-2 border-secondary">
+      <div class="shrink-0 md:col-span-6 flex flex-col justify-center px-5 py-7 sm:p-8 md:p-12 lg:p-24 border-b-2 md:border-b-0 md:border-r-2 border-secondary bg-surface-container-lowest">
+        <h1 class="font-headline text-[2.75rem] sm:text-7xl md:text-8xl lg:text-9xl leading-[0.94] md:leading-[0.9] tracking-tighter text-on-surface mb-5 md:mb-8">
           <span class="block italic">I wandered,</span>
           <span class="block">therefore I am lost.</span>
         </h1>
 
-        <p class="font-headline text-2xl md:text-3xl italic text-on-surface mb-6 max-w-xl">
+        <p class="font-headline text-xl sm:text-2xl md:text-3xl italic text-on-surface mb-4 md:mb-6 max-w-xl">
           The page you sought has slipped beyond the margin of our manuscript.
         </p>
 
-        <p class="font-body text-base md:text-lg opacity-80 mb-10 max-w-xl">
+        <p class="font-body text-base md:text-lg opacity-80 mb-6 md:mb-10 max-w-xl">
           We couldn't locate
-          <code class="font-label text-sm bg-surface-container px-2 py-1 mx-1 break-all">{requestedPath}</code>
+          <code class="font-label text-xs sm:text-sm bg-surface-container px-2 py-0.5 mx-1 break-all">{requestedPath}</code>
           within Philosophy Spread. The link may be outdated, mistyped, or simply uncharted.
         </p>
 
-        <div class="flex flex-wrap gap-4 font-label text-sm">
-          <a href="/" class="hover:text-primary transition-colors italic inline-flex items-center gap-2">
+        <div class="flex flex-wrap gap-x-5 gap-y-1 md:gap-4 font-label text-xs md:text-sm">
+          <a href="/" class="inline-flex min-h-10 md:min-h-0 items-center gap-2 hover:text-primary transition-colors italic">
             <Icon name="arrow_back" class="h-4 w-4" />
             01. RETURN HOME
           </a>
-          <a href="/essays/" class="hover:text-primary transition-colors italic">
+          <a href="/essays/" class="inline-flex min-h-10 md:min-h-0 items-center hover:text-primary transition-colors italic">
             02. BROWSE ESSAYS
           </a>
-          <a href="/contribute/" class="hover:text-primary transition-colors italic">
+          <a href="/contribute/" class="inline-flex min-h-10 md:min-h-0 items-center hover:text-primary transition-colors italic">
             03. CONTRIBUTE
           </a>
-          <a href="/search/" class="hover:text-primary transition-colors italic">
+          <a href="/search/" class="inline-flex min-h-10 md:min-h-0 items-center hover:text-primary transition-colors italic">
             04. SEARCH
           </a>
         </div>

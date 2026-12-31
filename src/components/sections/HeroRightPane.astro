@@ -12,7 +12,7 @@ interface Props {
 const { latestLogic, latestBit, latestEssay } = Astro.props;
 ---
 
-<div class="md:col-span-4 flex flex-col bg-surface-container-low">
+<div class="flex-1 md:col-span-4 flex flex-col bg-surface-container-low">
   {latestLogic && (
     <HeroBlock 
       tag={`MODULE ${latestLogic.data.moduleNumber}`}
