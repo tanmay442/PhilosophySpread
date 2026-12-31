@@ -19,7 +19,7 @@ const { essay: featuredEssay } = Astro.props;
           <EditorialImage
             src={featuredEssay.data.imageSrc}
             alt={featuredEssay.data.imageAlt}
-            class="w-full h-full object-cover filter grayscale contrast-125 transition-[filter,transform] duration-500 group-hover:grayscale-[30%] group-hover:scale-[1.02]"
+            class="w-full h-full object-cover filter grayscale contrast-125 transition-[filter,transform,scale] duration-500 group-hover:grayscale-[30%] group-hover:scale-[1.02]"
             sizes="(max-width: 768px) 100vw, 66vw"
             loading="lazy"
           />
