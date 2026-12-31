@@ -74,10 +74,17 @@ const bitStructuredData = buildArticleStructuredData({
   <ReadingProgressBar />
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-3xl mx-auto min-h-[calc(100vh-200px)]">
+  <main id="main-content" class="pt-24 sm:pt-28 md:pt-32 px-5 sm:px-6 md:px-12 pb-16 md:pb-20 max-w-3xl mx-auto min-h-[calc(100vh-200px)]">
     <article class="relative">
-      <header class="mb-12 border-b-2 border-secondary pb-8">
-        <div class="flex items-center gap-4 mb-6">
+      <div class="mb-4 md:mb-6">
+        <a href="/bits/" class="inline-flex min-h-10 items-center gap-1.5 font-label text-xs uppercase tracking-widest text-primary hover:text-secondary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>Idea-Bits</span>
+        </a>
+      </div>
+
+      <header class="mb-8 md:mb-12 border-b-2 border-secondary pb-6 md:pb-8">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 md:mb-6">
           <span class="bg-primary text-on-primary font-label text-xs px-3 py-1 uppercase tracking-widest">
             Bit {currentBit.data.bitNumber}
           </span>
@@ -85,18 +92,18 @@ const bitStructuredData = buildArticleStructuredData({
             {currentBit.data.category}
           </span>
         </div>
-        <h1 class="font-headline text-4xl md:text-5xl font-bold tracking-tight text-secondary mb-4">
+        <h1 class="font-headline text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] text-secondary mb-3 md:mb-4">
           {currentBit.data.title}
         </h1>
-        <p class="font-body text-lg text-on-surface-variant leading-relaxed mb-6">
+        <p class="font-body text-base sm:text-lg text-on-surface-variant leading-relaxed mb-4 md:mb-6">
           {currentBit.data.description}
         </p>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <time datetime={currentBit.data.pubDate.toISOString()} class="font-label text-sm text-on-surface-variant opacity-80 uppercase tracking-widest">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <time datetime={currentBit.data.pubDate.toISOString()} class="font-label text-xs sm:text-sm text-on-surface-variant opacity-80 uppercase tracking-widest">
             {formatDate(currentBit.data.pubDate, 'long')}
           </time>
-          <span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">
-            By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
+          <span class="inline-flex min-h-9 md:min-h-0 items-center font-label text-xs text-on-surface-variant uppercase tracking-widest">
+            By&nbsp;<a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
           </span>
         </div>
       </header>
@@ -107,8 +114,8 @@ const bitStructuredData = buildArticleStructuredData({
 
       <TagList tags={currentBit.data.tags} basePath="/bits/tag/" />
 
-      <div class="mt-12 flex justify-center">
-        <a href="/bits/" class="font-label text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors flex items-center group">
+      <div class="mt-10 md:mt-12 flex justify-center">
+        <a href="/bits/" class="inline-flex min-h-11 items-center font-label text-xs sm:text-sm text-primary uppercase tracking-widest hover:text-secondary transition-colors group no-underline hover:no-underline">
           <Icon name="arrow_back" class="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
           Back to Idea-Bits
         </a>

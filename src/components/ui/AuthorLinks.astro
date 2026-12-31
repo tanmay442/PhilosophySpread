@@ -17,7 +17,7 @@ const { links } = Astro.props as Props;
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 border border-secondary/40 bg-surface-container-lowest px-3 py-1.5 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex min-h-10 sm:min-h-0 items-center gap-1.5 border border-secondary/40 bg-surface-container-lowest px-3.5 py-2 sm:px-3 sm:py-1.5 font-label text-xs uppercase tracking-widest text-secondary no-underline hover:no-underline hover:border-primary hover:text-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span>{link.label}</span>
             <Icon name="open_in_new" class="h-3.5 w-3.5 shrink-0" />

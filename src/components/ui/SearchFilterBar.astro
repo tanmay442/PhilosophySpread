@@ -9,13 +9,13 @@ const tabs: ReadonlyArray<{ type: SearchTypeFilter; label: string }> = [
 ];
 ---
 
-<div class="flex flex-nowrap sm:flex-wrap items-center gap-x-5 gap-y-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter results by type">
+<div class="flex flex-nowrap sm:flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 overflow-x-auto pr-4 sm:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter results by type">
   {tabs.map(({ type, label }) => (
     <button
       type="button"
       data-search-filter={type}
       aria-pressed={type === 'all' ? 'true' : 'false'}
-      class="inline-flex min-h-11 sm:min-h-0 shrink-0 items-center gap-1.5 border-b-2 border-transparent py-2 font-label text-xs tracking-wide whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      class="inline-flex min-h-11 sm:min-h-0 shrink-0 items-center gap-1.5 border-b-2 border-transparent py-2 font-label text-[11px] sm:text-xs tracking-wide whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <span>{label}</span>
       <span data-search-filter-count class="text-[11px] tabular-nums opacity-60"></span>

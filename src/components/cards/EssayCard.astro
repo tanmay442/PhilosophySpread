@@ -38,10 +38,10 @@ const dateLabel = formatDate(date);
         loading="lazy"
       />
     </div>
-    <div class="p-8 flex-grow flex flex-col">
-      <Heading class="font-headline text-3xl font-bold mb-4 leading-tight text-secondary">{title}</Heading>
-      <p class="font-body text-base mb-6 flex-grow text-on-surface-variant">{description}</p>
-      <div class="flex items-center justify-between border-t pt-6 border-outline-variant">
+    <div class="p-5 sm:p-6 md:p-8 flex-grow flex flex-col">
+      <Heading class="font-headline text-2xl md:text-3xl font-bold mb-2.5 md:mb-4 leading-snug md:leading-tight text-secondary">{title}</Heading>
+      <p class="font-body text-[15px] md:text-base mb-5 md:mb-6 flex-grow text-on-surface-variant line-clamp-3 md:line-clamp-none">{description}</p>
+      <div class="flex items-center justify-between border-t pt-4 md:pt-6 border-outline-variant">
         <time datetime={date.toISOString()} class="font-label text-[10px] uppercase text-outline">{dateLabel}</time>
         <span class="font-label text-[10px] uppercase font-bold transition-colors text-secondary group-hover:text-primary">Read Essay</span>
       </div>

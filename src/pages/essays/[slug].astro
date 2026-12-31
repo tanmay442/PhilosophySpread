@@ -11,6 +11,7 @@ import { getSiteUrl } from '../../utils/site';
 import { formatDate } from '../../utils/date';
 import Prose from '../../components/ui/Prose.astro';
 import EditorialImage from '../../components/ui/EditorialImage.astro';
+import Icon from '../../components/ui/Icon.astro';
 import TagList from '../../components/ui/TagList.astro';
 import siteLogoImage from '../../assets/logo.png';
 import {
@@ -98,18 +99,25 @@ const components = {
   <ReadingProgressBar />
   <Header />
 
-  <main id="main-content" class="pt-32 px-6 md:px-12 pb-20 max-w-4xl mx-auto">
+  <main id="main-content" class="pt-24 sm:pt-28 md:pt-32 px-5 sm:px-6 md:px-12 pb-16 md:pb-20 max-w-4xl mx-auto">
     <article>
-      <header class="mb-12 text-center">
-        <h1 class="text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary mb-6">
+      <div class="mb-4 md:mb-6 md:text-center">
+        <a href="/essays/" class="inline-flex min-h-10 items-center gap-1.5 font-label text-xs uppercase tracking-widest text-primary hover:text-secondary transition-colors no-underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>Essays</span>
+        </a>
+      </div>
+
+      <header class="mb-8 sm:mb-10 md:mb-12 text-left md:text-center">
+        <h1 class="text-3xl sm:text-5xl md:text-7xl font-bold italic tracking-tighter text-secondary leading-[1.08] md:leading-[1.02] mb-4 md:mb-6">
           {essay.data.title}
         </h1>
-        <p class="text-xl text-on-surface-variant leading-relaxed font-body mb-8">
+        <p class="text-lg sm:text-xl text-on-surface-variant leading-relaxed font-body mb-5 md:mb-8">
           {essay.data.description}
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-label text-xs uppercase tracking-widest text-secondary">
-          <span>
-            By <a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
+        <div class="flex flex-wrap items-center justify-start md:justify-center gap-x-4 gap-y-2 font-label text-xs uppercase tracking-widest text-secondary">
+          <span class="inline-flex min-h-9 md:min-h-0 items-center">
+            By&nbsp;<a href={authorProfilePath} class="hover:text-primary hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{author.name}</a>
           </span>
           <span aria-hidden="true">&bull;</span>
           <time datetime={essay.data.pubDate.toISOString()}>
@@ -118,7 +126,7 @@ const components = {
         </div>
       </header>
 
-      <div class="max-w-3xl mx-auto mb-16 group">
+      <div class="max-w-3xl mx-auto mb-10 sm:mb-12 md:mb-16 group">
         <div class="aspect-video overflow-hidden border-2 border-secondary bg-surface-container-lowest">
           <EditorialImage
             src={sourceImagePath}
@@ -137,9 +145,10 @@ const components = {
 
       <TagList tags={essay.data.tags} basePath="/essays/tag/" />
 
-      <div class="mt-12 text-center">
-        <a href="/essays/" class="font-label text-xs text-primary uppercase tracking-widest hover:text-secondary transition-colors">
-          &lt;- Back to Essays
+      <div class="mt-10 md:mt-12 text-center">
+        <a href="/essays/" class="inline-flex min-h-11 items-center gap-2 font-label text-xs text-primary uppercase tracking-widest hover:text-secondary transition-colors no-underline hover:no-underline">
+          <Icon name="arrow_back" class="h-4 w-4" />
+          <span>Back to Essays</span>
         </a>
       </div>
     </article>

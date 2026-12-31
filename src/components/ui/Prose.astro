@@ -7,7 +7,7 @@ interface Props {
 const { variant = 'page', class: className = '' } = Astro.props as Props;
 
 const baseArticleClasses =
-  'prose prose-xl max-w-3xl mx-auto font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-4xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-2xl prose-h3:mt-10 prose-h3:mb-4 prose-p:mb-8 prose-p:text-xl prose-ul:list-square prose-ul:pl-6 prose-li:mb-3 prose-li:text-xl';
+  'prose prose-base sm:prose-lg md:prose-xl max-w-3xl mx-auto font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-headings:scroll-mt-20 prose-h2:text-2xl sm:prose-h2:text-3xl md:prose-h2:text-4xl prose-h2:mt-10 md:prose-h2:mt-16 prose-h2:mb-4 md:prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-3 md:prose-h2:pb-4 prose-h3:text-xl md:prose-h3:text-2xl prose-h3:mt-8 md:prose-h3:mt-10 prose-h3:mb-3 md:prose-h3:mb-4 prose-p:mb-6 md:prose-p:mb-8 prose-p:text-[1.125rem] sm:prose-p:text-xl prose-p:leading-[1.75] prose-ul:list-square prose-ul:pl-6 prose-li:mb-2.5 md:prose-li:mb-3 prose-li:text-[1.125rem] sm:prose-li:text-xl';
 
 const articleTextClasses =
   'prose-p:text-on-surface prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-li:text-on-surface';
@@ -17,10 +17,10 @@ const logicModuleClasses =
 
 const proseVariants = {
   page:
-    'prose prose-xl max-w-none font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-p:mb-6 prose-p:text-lg prose-p:text-on-surface prose-a:text-primary prose-a:underline hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-ul:list-disc prose-ul:pl-6 prose-li:mb-2 prose-li:text-on-surface prose-li:pl-2 prose-ul ul:list-[circle] prose-ul ul:pl-6',
+    'prose prose-base sm:prose-lg md:prose-xl max-w-none font-body leading-relaxed prose-headings:font-headline prose-headings:text-secondary prose-headings:font-bold prose-h2:text-2xl md:prose-h2:text-3xl prose-h2:mt-10 md:prose-h2:mt-12 prose-h2:mb-4 md:prose-h2:mb-6 prose-h2:border-b-2 prose-h2:border-outline prose-h2:pb-3 md:prose-h2:pb-4 prose-h3:text-lg md:prose-h3:text-xl prose-h3:mt-7 md:prose-h3:mt-8 prose-h3:mb-3 md:prose-h3:mb-4 prose-p:mb-5 md:prose-p:mb-6 prose-p:text-base sm:prose-p:text-lg prose-p:text-on-surface prose-a:text-primary prose-a:underline prose-a:underline-offset-4 hover:prose-a:text-secondary prose-strong:text-on-surface prose-strong:font-bold prose-ul:list-disc prose-ul:pl-6 prose-li:mb-2 prose-li:text-base sm:prose-li:text-lg prose-li:text-on-surface prose-li:pl-2 prose-ul ul:list-[circle] prose-ul ul:pl-6',
   essay: `${baseArticleClasses} ${articleTextClasses} prose-blockquote:not-italic prose-blockquote:border-none prose-blockquote:pl-0`,
   logicModule: logicModuleClasses,
-  bit: `${baseArticleClasses} mb-16 md:prose-p:text-2xl prose-p:leading-relaxed prose-p:text-secondary prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-secondary prose-strong:font-bold prose-li:text-secondary prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-xl`,
+  bit: `${baseArticleClasses} mb-12 md:mb-16 md:prose-p:text-2xl prose-p:leading-relaxed prose-p:text-secondary prose-a:text-primary hover:prose-a:text-secondary prose-strong:text-secondary prose-strong:font-bold prose-li:text-secondary prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-5 md:prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-lg md:prose-blockquote:text-xl`,
 } as const;
 
 const classes = `${proseVariants[variant]} ${className}`.trim();
