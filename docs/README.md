@@ -8,6 +8,7 @@ Use this documentation to publish content, manage Cloudflare resources, and navi
 | --- | --- |
 | [Publishing Content](./publishing-content.md) | Add a single or batch of Essays, Idea-Bits, Logic Modules, Authors, and optimized cover images. |
 | [Cloudflare Operations](./cloudflare-operations.md) | Run `cf` CLI commands, apply D1 migrations, sync content, manage R2 media, and configure free-tier guardrails and CI secrets. |
+| [Archived Brand Logo](./old-logo/README.md) | Previous logo, favicon, and default OpenGraph assets archived for reference. |
 | [Agent Skill: `publish-content`](../.agents/skills/publish-content/SKILL.md) | Workspace skill that guides AI agents through single and batch publishing, R2 image optimization, and local validation. |
 
 ## Architecture Overview

@@ -1,7 +1,7 @@
 ---
 import { SignInButton, Show, UserButton } from '@clerk/astro/components';
 import { Image } from 'astro:assets';
-import logoRemoveBg from '../../assets/logo-removebg.avif';
+import siteLogo from '../../assets/logo.svg';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import SearchModal from '../ui/SearchModal.astro';
@@ -32,12 +32,12 @@ const mobileLinkActive = 'is-active';
   <div class="relative z-50 w-full border-b-2 border-secondary bg-surface pt-[env(safe-area-inset-top)] shadow-[1px_1px_0px_#1a1a1a]">
     <div class="mx-auto flex h-14 w-full max-w-7xl items-center justify-between pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:h-auto lg:py-2">
       <a href="/" class="shrink-0 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Philosophy Spread home">
-        <span class="block h-9 w-[176px] sm:h-11 sm:w-[220px] lg:h-12 lg:w-[240px]">
+        <span class="block h-9 w-[142px] sm:h-11 sm:w-[174px] lg:h-12 lg:w-[190px]">
           <Image
-            src={logoRemoveBg}
+            src={siteLogo}
             alt="Philosophy Spread"
-            width={594}
-            height={109}
+            width={300}
+            height={76}
             loading="eager"
             fetchpriority="high"
             class="h-full w-full object-contain object-left"
