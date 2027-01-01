@@ -85,7 +85,7 @@ Never commit raw images under `src/assets/editorial/` or `src/assets/social/`. C
 ## 5. Add an Author
 
 1. Open `src/constants/authors.ts`.
-2. Add an object to `AUTHORS` with a unique kebab-case `id`, `name`, optional short `bio` (max 300 chars), and up to 2 `http`/`https` `links`.
+2. Add an object to `AUTHORS` with a unique kebab-case `id`, `name`, optional short `bio` (max 300 chars), and up to 4 `http`/`https` `links`.
 3. Reference the `id` in essay and Idea-Bit `author:` frontmatter.
 
 ---

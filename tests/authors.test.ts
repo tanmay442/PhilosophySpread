@@ -14,7 +14,7 @@ const makeBit = (author: string, bitNumber: string) => ({
   data: { author, bitNumber },
 });
 
-test('registry accepts zero, one, and two links', () => {
+test('registry accepts zero through four links', () => {
   const registry = createAuthorRegistry([
     { id: 'no-links', name: 'No Links', links: [] },
     { id: 'one-link', name: 'One Link', links: [{ label: 'X', url: 'https://x.com/one' }] },
@@ -26,14 +26,35 @@ test('registry accepts zero, one, and two links', () => {
         { label: 'Web', url: 'https://example.com/two' },
       ],
     },
+    {
+      id: 'three-links',
+      name: 'Three Links',
+      links: [
+        { label: 'X', url: 'https://x.com/three' },
+        { label: 'GitHub', url: 'https://github.com/three' },
+        { label: 'Web', url: 'https://example.com/three' },
+      ],
+    },
+    {
+      id: 'four-links',
+      name: 'Four Links',
+      links: [
+        { label: 'X', url: 'https://x.com/four' },
+        { label: 'GitHub', url: 'https://github.com/four' },
+        { label: 'Web', url: 'https://example.com/four' },
+        { label: 'Buy Me a Coffee', url: 'https://buymeacoffee.com/four' },
+      ],
+    },
   ]);
 
   assert.equal(registry.get('no-links')?.links.length, 0);
   assert.equal(registry.get('one-link')?.links.length, 1);
   assert.equal(registry.get('two-links')?.links.length, 2);
+  assert.equal(registry.get('three-links')?.links.length, 3);
+  assert.equal(registry.get('four-links')?.links.length, 4);
 });
 
-test('registry rejects duplicate ids, a third link, bad slugs, and non-http urls', () => {
+test('registry rejects duplicate ids, a fifth link, bad slugs, and non-http urls', () => {
   assert.throws(
     () =>
       createAuthorRegistry([
@@ -46,13 +67,15 @@ test('registry rejects duplicate ids, a third link, bad slugs, and non-http urls
     () =>
       createAuthorRegistry([
         {
-          id: 'three-links',
-          name: 'Three Links',
+          id: 'five-links',
+          name: 'Five Links',
           // @ts-expect-error runtime limit is under test
           links: [
             { label: 'A', url: 'https://a.example.com' },
             { label: 'B', url: 'https://b.example.com' },
             { label: 'C', url: 'https://c.example.com' },
+            { label: 'D', url: 'https://d.example.com' },
+            { label: 'E', url: 'https://e.example.com' },
           ],
         },
       ]),

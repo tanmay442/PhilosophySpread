@@ -1,5 +1,7 @@
 import { z } from 'astro/zod';
 
+export const MAX_AUTHOR_LINKS = 4;
+
 interface AuthorLink {
   label: string;
   url: string;
@@ -8,7 +10,9 @@ interface AuthorLink {
 type AuthorLinks =
   | readonly []
   | readonly [AuthorLink]
-  | readonly [AuthorLink, AuthorLink];
+  | readonly [AuthorLink, AuthorLink]
+  | readonly [AuthorLink, AuthorLink, AuthorLink]
+  | readonly [AuthorLink, AuthorLink, AuthorLink, AuthorLink];
 
 export interface Author {
   id: string;
@@ -26,7 +30,7 @@ const authorSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: z.string().trim().min(1),
   bio: z.string().trim().min(1).max(300).optional(),
-  links: z.array(authorLinkSchema).max(2).default([]),
+  links: z.array(authorLinkSchema).max(MAX_AUTHOR_LINKS).default([]),
 });
 
 export const createAuthorRegistry = (authors: readonly Author[]): ReadonlyMap<string, Author> => {

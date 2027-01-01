@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { env } from 'cloudflare:workers';
-import { AUTHORS, AUTHORS_BY_ID, type Author } from '../constants/authors';
+import { AUTHORS, AUTHORS_BY_ID, MAX_AUTHOR_LINKS, type Author } from '../constants/authors';
 import { CONTENT_TAGS } from '../constants/content-tags';
 import { getLogicSectionLabel } from '../constants/logic-modules';
 import { BITS_PAGE_SIZE, ESSAYS_PAGE_SIZE } from '../constants/pagination';
@@ -194,16 +194,16 @@ function parseJsonArray<T>(raw: string | null | undefined, fallback: T[] = []): 
 }
 
 function parseAuthorLinks(raw: string | null | undefined): Author['links'] {
-  const valid = parseJsonArray<unknown>(raw).filter(
-    (item): item is { label: string; url: string } =>
-      Boolean(item) &&
-      typeof item === 'object' &&
-      typeof (item as { label?: unknown }).label === 'string' &&
-      typeof (item as { url?: unknown }).url === 'string',
-  );
-  if (valid.length >= 2) return [valid[0], valid[1]] as const;
-  if (valid.length === 1) return [valid[0]] as const;
-  return [] as const;
+  const valid = parseJsonArray<unknown>(raw)
+    .filter(
+      (item): item is { label: string; url: string } =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as { label?: unknown }).label === 'string' &&
+        typeof (item as { url?: unknown }).url === 'string',
+    )
+    .slice(0, MAX_AUTHOR_LINKS);
+  return valid as unknown as Author['links'];
 }
 
 function buildPageInfo(

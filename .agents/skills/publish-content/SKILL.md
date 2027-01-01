@@ -39,7 +39,7 @@ Edit `src/constants/authors.ts` and append each new author to `AUTHORS`:
 - `id`: unique kebab-case slug (`/^[a-z0-9]+(?:-[a-z0-9]+)*$/`)
 - `name`: display name
 - `bio` *(optional)*: max 300 chars
-- `links` *(optional, max 2)*: `{ label: string, url: string }` (`http://` or `https://` only)
+- `links` *(optional, max 4)*: `{ label: string, url: string }` (`http://` or `https://` only)
 
 ---
 
