@@ -1,35 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="100%" height="100%">
-  <rect width="180" height="180" rx="40" fill="#edbbac"/>
-
-  <g transform="translate(44, 52) scale(0.65)" fill="none">
-    <path d="M 20 35 L 0 35 L 15 55 L 0 75 L 20 75" stroke="#2a2d2c" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/>
-
-    <g transform="translate(52, 55)">
-      <ellipse cx="0" cy="0" rx="12" ry="24" transform="rotate(30)" stroke="#2a2d2c" stroke-width="4"/>
-      <ellipse cx="0" cy="0" rx="12" ry="24" transform="rotate(-30)" stroke="#2a2d2c" stroke-width="4"/>
-      <ellipse cx="0" cy="0" rx="12" ry="24" transform="rotate(90)" stroke="#2a2d2c" stroke-width="4"/>
-      <circle cx="0" cy="0" r="4" fill="#d95c32"/>
-      <circle cx="-15" cy="-12" r="3.5" fill="#d95c32"/>
-      <circle cx="15" cy="12" r="3.5" fill="#d95c32"/>
-      <circle cx="12" cy="-15" r="3.5" fill="#d95c32"/>
-      <circle cx="-12" cy="15" r="3.5" fill="#d95c32"/>
-    </g>
-
-    <g transform="translate(84, 35)">
-      <path d="M 0 0 L 5 18 L 15 8 L 25 18 L 30 0 L 30 22 L 0 22 Z" stroke="#2a2d2c" stroke-width="4" stroke-linejoin="miter" stroke-linecap="square"/>
-      <line x1="0" y1="28" x2="30" y2="28" stroke="#2a2d2c" stroke-width="4" stroke-linecap="square"/>
-    </g>
-
-    <g transform="translate(99, 75)">
-      <circle cx="0" cy="0" r="12" fill="#2a2d2c"/>
-      <ellipse cx="0" cy="0" rx="20" ry="5" transform="rotate(-20)" stroke="#d95c32" stroke-width="4"/>
-    </g>
-
-    <g transform="translate(131, 55)">
-      <path d="M -3 -5 L 3 -5 L 3 18 L 0 26 L -3 18 Z" stroke="#d95c32" stroke-width="4" stroke-linejoin="miter"/>
-      <line x1="-10" y1="-5" x2="10" y2="-5" stroke="#d95c32" stroke-width="4" stroke-linecap="square"/>
-      <line x1="0" y1="-5" x2="0" y2="-18" stroke="#2a2d2c" stroke-width="4"/>
-      <circle cx="0" cy="-20" r="3.5" fill="#2a2d2c"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" fill="none">
+  <title>Philosophy Spread</title>
+  <rect x="16" y="16" width="156" height="156" fill="#1A1A1A"/>
+  <rect x="8" y="8" width="156" height="156" fill="#FDFCF0" stroke="#1A1A1A" stroke-width="6"/>
+  <g transform="translate(12.56, 44.42) scale(1.08)">
+  <path d="M 8 16 H 41.5 L 42.5 27 H 39.8 C 39 21.5 37 20 32.5 20 H 16.5 L 32 39.5 L 14.8 60 H 34 V 64 H 8 V 62 L 25.5 40 L 8 18.2 Z" fill="#1A1A1A"/>
+  <path d="M 33 62 C 42 62 44.5 54 48 47 C 51.5 40.5 55.5 39.5 62 39.5 H 70 A 10 10 0 1 0 60 29.5" stroke="#1A1A1A" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 53.5 29.5 A 16.5 16.5 0 1 1 70 46 H 62.5 Q 56 46 56 52.5 V 62.3" stroke="#0F5132" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 64 52.5 H 72 C 78.5 52.5 82.5 49 87.5 45.5" stroke="#0F5132" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M 94 38.5 L 87.5 45.5 L 93.5 52" stroke="#0F5132" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="70" cy="29.5" r="4.6" fill="#D95C32"/>
+  <circle cx="87.5" cy="45.5" r="3.9" fill="#D95C32"/>
+  <path d="M 123.5 23.5 C 122 18.5 117 16.5 111.5 16.5 C 104 16.5 99.5 20.5 99.5 26.2 C 99.5 32.5 104.5 35.5 112 38.5 C 120 41.8 126 45.2 126 52 C 126 59 120 63.5 111.5 63.5 C 104 63.5 99.5 59.5 98.2 53.5" stroke="#1A1A1A" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 124 16.5 V 23.8" stroke="#1A1A1A" stroke-width="3" stroke-linecap="square"/>
+  <path d="M 98 54.5 V 62.5" stroke="#1A1A1A" stroke-width="3" stroke-linecap="square"/>
   </g>
 </svg>
