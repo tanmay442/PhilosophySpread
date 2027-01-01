@@ -11,7 +11,7 @@ if (!termsPage) {
   return Astro.rewrite('/404/');
 }
 
-const { Content } = await render(termsPage);
+const { Content, headings } = await render(termsPage);
 ---
 
 <ContentPageLayout
@@ -19,6 +19,7 @@ const { Content } = await render(termsPage);
   description="Read Philosophy Spread's terms of service and privacy policy, including content licensing, email list terms, and data handling details."
   keywords={['terms of service', 'privacy policy', 'philosophy spread', 'content license']}
   lastUpdated={termsPage.data.lastUpdated}
+  headings={headings}
 >
   <Content />
 </ContentPageLayout>

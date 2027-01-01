@@ -26,7 +26,7 @@ const explorePaths: ReadonlyArray<{
     href: '/bits/',
     label: 'Fragments',
     title: 'Idea-Bits',
-    description: 'Short philosophical reflections, paradoxes, and thought experiments.',
+    description: 'Short, focused philosophical reflections, paradoxes, and thought experiments.',
     cta: 'Browse bits',
     icon: 'bolt',
   },
@@ -34,7 +34,7 @@ const explorePaths: ReadonlyArray<{
     href: '/essays/',
     label: 'Long-form',
     title: 'Essays',
-    description: 'Dive into profound philosophical insights and contemporary explorations.',
+    description: 'Deep dives into philosophical ideas, analogies, edge cases, and full reasoning.',
     cta: 'Read essays',
     icon: 'menu_book',
   },
@@ -43,8 +43,8 @@ const explorePaths: ReadonlyArray<{
 
 <BaseLayout
   title="Support Our Initiative | Philosophy Spread"
-  description="Support Philosophy Spread via Buy Me a Coffee or learn how to contribute essays, Idea-Bits, and feedback to our philosophical community."
-  keywords={['support philosophy spread', 'contribute', 'buy me a coffee', 'philosophy community']}
+  description="Support the authors you read directly through their profiles, or help cover Philosophy Spread's non-profit domain, hosting, and operational expenses via Buy Me a Coffee."
+  keywords={['support philosophy spread', 'support authors', 'buy me a coffee', 'non-profit philosophy']}
   breadcrumbs={[
     { name: 'Home', url: '/' },
     { name: 'Support Our Initiative', url: '/support/' },
@@ -71,88 +71,106 @@ const explorePaths: ReadonlyArray<{
         </h1>
 
         <p class="max-w-2xl text-lg sm:text-xl text-on-surface-variant leading-relaxed font-body">
-          Your support helps us keep the philosophical journey alive. We appreciate your enthusiasm to join our community of curiosity and collaborative learning.
+          Philosophy Spread is completely non-profit—no ads, no sponsorships, no paywalls. Start by supporting the writers whose work moved you, or chip in to keep the platform running.
         </p>
       </header>
 
-      <section aria-label="Ways to support and contribute" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-14 md:mb-20">
-        <div class="lg:col-span-7 bg-primary-container border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 flex flex-col justify-center gap-6">
-          <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-start xl:items-center gap-6">
-            <div class="flex-1 min-w-0">
-              <div class="inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-3">
-                <Icon name="favorite" class="h-4 w-4 shrink-0" />
-                <span>Direct Support</span>
-              </div>
-              <h2 class="font-headline text-2xl sm:text-3xl font-bold text-secondary leading-tight mb-3">
-                Support via Buy Me a Coffee
-              </h2>
-              <p class="font-body text-base sm:text-lg text-secondary/85 leading-relaxed mb-6">
-                If you find value in our work, consider supporting us. Your contribution goes directly towards maintaining the platform and creating more deep-dive content.
-              </p>
-              <a
-                href="https://buymeacoffee.com/gtanmay"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 border-2 border-secondary bg-tertiary px-6 py-3 font-label text-xs font-bold uppercase tracking-widest text-on-tertiary no-underline hover:no-underline hover:bg-surface-container-lowest hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <img
-                  src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg"
-                  alt=""
-                  width="11"
-                  height="16"
-                  class="h-4 w-auto shrink-0 object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span>Buy me a coffee</span>
-                <span class="sr-only"> (opens in a new tab)</span>
-                <Icon name="open_in_new" class="h-3.5 w-3.5 shrink-0" />
-              </a>
-            </div>
-
-            <div class="w-36 h-36 sm:w-40 sm:h-40 max-w-full bg-surface-container-lowest p-2.5 border-2 border-secondary shrink-0 self-center sm:self-auto">
-              <img
-                src="/bmc_qr.png"
-                alt="Buy Me a Coffee QR Code"
-                class="w-full h-full object-contain"
-                loading="eager"
-                decoding="async"
-                width="700"
-                height="700"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 bg-surface-container-lowest border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div>
+      <section aria-labelledby="support-authors-heading" class="mb-8 md:mb-10">
+        <div class="bg-surface-container-lowest border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 md:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10">
+          <div class="max-w-2xl">
             <div class="inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-3">
-              <Icon name="description" class="h-4 w-4 shrink-0" />
-              <span>Editorial</span>
+              <Icon name="groups" class="h-4 w-4 shrink-0" />
+              <span>First &amp; Foremost</span>
             </div>
-            <h2 class="font-headline text-2xl sm:text-3xl font-bold text-secondary leading-tight mb-3">
-              Contribute to the Content
+            <h2 id="support-authors-heading" class="font-headline text-2xl sm:text-3xl md:text-4xl font-bold text-secondary leading-tight mb-3">
+              Support the Authors You Read
             </h2>
             <p class="font-body text-base sm:text-lg text-on-surface-variant leading-relaxed">
-              Share original essays, bite-sized Idea-Bits, or constructive feedback on our Logic and Reasoning curriculum. Every contributor starts as a learner, and your perspective enriches our community.
+              Every Essay and Idea-Bit on Philosophy Spread belongs solely to its author, and we do not make a single dime from their writing. Visit our authors page where all published writers are listed, open the profile of an author you enjoy, and check if they have a contribution or donation link to support them directly.
             </p>
           </div>
 
-          <div class="flex flex-col gap-3 pt-4 border-t border-outline-variant">
+          <div class="flex flex-col gap-3 shrink-0 lg:min-w-[260px]">
             <a
-              href="/contribute/"
-              class="inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-secondary bg-primary px-4 sm:px-5 py-3 text-center font-label text-xs font-bold uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              href="/authors/"
+              class="inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-secondary bg-primary px-6 py-3.5 text-center font-label text-xs font-bold uppercase tracking-widest text-on-primary no-underline hover:no-underline hover:bg-tertiary hover:text-on-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <span>Read Contribution Guidelines</span>
+              <span>Browse Authors</span>
               <Icon name="arrow_forward" class="h-4 w-4 shrink-0" />
             </a>
             <a
-              href="mailto:philosophyspread@gmail.com"
-              class="inline-flex min-h-10 items-center justify-center gap-2 font-label text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-secondary hover:text-primary transition-colors no-underline hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              href="/contribute/"
+              class="inline-flex min-h-10 items-center justify-center gap-1.5 font-label text-[11px] sm:text-xs uppercase tracking-wider text-secondary hover:text-primary transition-colors no-underline hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <Icon name="mail" class="h-3.5 w-3.5 shrink-0" />
-              <span class="break-all sm:break-normal">philosophyspread@gmail.com</span>
+              <span>Want to write? Read guidelines</span>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="support-platform-heading" class="mb-14 md:mb-20">
+        <div class="bg-primary-container border-2 border-secondary shadow-[4px_4px_0px_0px_#1A1A1A] p-6 sm:p-8 md:p-10">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-10">
+            <div class="flex-1 min-w-0 max-w-2xl">
+              <div class="inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-3">
+                <Icon name="favorite" class="h-4 w-4 shrink-0" />
+                <span>Support the Platform Directly</span>
+              </div>
+              <h2 id="support-platform-heading" class="font-headline text-2xl sm:text-3xl md:text-4xl font-bold text-secondary leading-tight mb-4">
+                Buy Me a Coffee
+              </h2>
+              <p class="font-body text-base sm:text-lg text-secondary/90 leading-relaxed mb-4">
+                By scanning this QR code or clicking below, you are supporting the <strong>Philosophy Spread platform directly</strong>. Every contribution goes straight toward covering our <strong>domain fees, hosting fees, and operational expenses</strong> that keep this site free, fast, and ad-free for everyone.
+              </p>
+              <p class="font-body text-sm sm:text-base text-secondary/80 leading-relaxed mb-6">
+                Philosophy Spread is strictly <strong>non-profit</strong>—we run zero ads, no sponsorships, and no paywalls. Whatever you choose to contribute goes solely to keeping the lights on, and we genuinely appreciate your support.
+              </p>
+              <div class="flex flex-wrap items-center gap-4">
+                <a
+                  href="https://buymeacoffee.com/gtanmay"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2.5 border-2 border-secondary bg-tertiary px-6 py-3.5 font-label text-xs font-bold uppercase tracking-widest text-on-tertiary no-underline hover:no-underline hover:bg-surface-container-lowest hover:text-secondary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <img
+                    src="https://cdn.buymeacoffee.com/buttons/bmc-new-btn-logo.svg"
+                    alt=""
+                    width="11"
+                    height="16"
+                    class="h-4 w-auto shrink-0 object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Support Philosophy Spread</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                  <Icon name="open_in_new" class="h-3.5 w-3.5 shrink-0" />
+                </a>
+                <a
+                  href="mailto:philosophyspread@gmail.com"
+                  class="inline-flex min-h-10 items-center gap-2 font-label text-[11px] sm:text-xs uppercase tracking-wider text-secondary hover:text-primary transition-colors no-underline hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <Icon name="mail" class="h-3.5 w-3.5 shrink-0" />
+                  <span class="break-all sm:break-normal">philosophyspread@gmail.com</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-2 shrink-0 self-center md:self-auto">
+              <div class="w-44 h-44 sm:w-48 sm:h-48 max-w-full bg-surface-container-lowest p-3 border-2 border-secondary shadow-[3px_3px_0px_0px_#1A1A1A]">
+                <img
+                  src="/bmc_qr.png"
+                  alt="Buy Me a Coffee QR Code for Philosophy Spread"
+                  class="w-full h-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                  width="700"
+                  height="700"
+                />
+              </div>
+              <span class="font-label text-[10px] font-bold uppercase tracking-[0.18em] text-secondary/75">
+                Scan to support the platform
+              </span>
+            </div>
           </div>
         </div>
       </section>

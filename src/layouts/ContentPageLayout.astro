@@ -6,15 +6,23 @@ import Icon from '../components/ui/Icon.astro';
 import Prose from '../components/ui/Prose.astro';
 import { formatDate } from '../utils/date';
 
+interface PageHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
 interface Props {
   title: string;
   description: string;
   keywords: string[];
   lastUpdated: Date;
+  headings?: PageHeading[];
 }
 
-const { title, description, keywords, lastUpdated } = Astro.props as Props;
+const { title, description, keywords, lastUpdated, headings = [] } = Astro.props as Props;
 const formattedLastUpdated = formatDate(lastUpdated, 'long');
+const sectionHeadings = headings.filter((heading) => heading.depth === 2);
 ---
 
 <BaseLayout
@@ -24,6 +32,32 @@ const formattedLastUpdated = formatDate(lastUpdated, 'long');
   breadcrumbs={[{ name: 'Home', url: '/' }, { name: title, url: Astro.url.pathname }]}
 >
   <Header />
+
+  {sectionHeadings.length > 0 && (
+    <nav
+      aria-label="Section navigator"
+      class="hidden lg:flex fixed left-5 xl:left-8 top-1/2 -translate-y-1/2 z-30 flex-col gap-2.5 py-2"
+      data-section-rail
+    >
+      {sectionHeadings.map((heading) => (
+        <a
+          href={`#${heading.slug}`}
+          data-rail-link={heading.slug}
+          aria-label={heading.text}
+          class="group relative flex h-3 items-center no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span
+            class="block h-[2px] w-3.5 bg-secondary/25 transition-all duration-200 group-hover:w-6 group-hover:bg-primary group-[.is-active]:w-6 group-[.is-active]:h-[2.5px] group-[.is-active]:bg-secondary"
+          />
+          <span
+            class="pointer-events-none absolute left-full ml-3 whitespace-nowrap border border-secondary bg-surface-container-lowest px-2.5 py-1 font-label text-[11px] font-medium text-secondary opacity-0 shadow-[2px_2px_0px_#1a1a1a] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            {heading.text}
+          </span>
+        </a>
+      ))}
+    </nav>
+  )}
 
   <main id="main-content" class="pt-24 sm:pt-28 md:pt-32 px-5 sm:px-6 md:px-12 pb-16 md:pb-20 max-w-4xl mx-auto">
     <article>
@@ -47,6 +81,62 @@ const formattedLastUpdated = formatDate(lastUpdated, 'long');
       </Prose>
     </article>
   </main>
+
+  {sectionHeadings.length > 0 && (
+    <script>
+      const rail = document.querySelector<HTMLElement>('[data-section-rail]');
+      if (rail) {
+        const links = Array.from(rail.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'));
+        const targets = links
+          .map((link) => {
+            const id = link.dataset.railLink;
+            return id ? document.getElementById(id) : null;
+          })
+          .filter((el): el is HTMLElement => el !== null);
+
+        const setActive = (id: string) => {
+          for (const link of links) {
+            const active = link.dataset.railLink === id;
+            link.classList.toggle('is-active', active);
+            if (active) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          }
+        };
+
+        const updateFromScroll = () => {
+          const offset = window.scrollY + 180;
+          let current = targets[0]?.id;
+          for (const target of targets) {
+            if (target.offsetTop <= offset) {
+              current = target.id;
+            }
+          }
+          if (current) {
+            setActive(current);
+          }
+        };
+
+        updateFromScroll();
+        let ticking = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              window.requestAnimationFrame(() => {
+                updateFromScroll();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true },
+        );
+      }
+    </script>
+  )}
 
   <Footer />
 </BaseLayout>

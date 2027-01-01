@@ -12,7 +12,7 @@ if (!contributePage) {
   return Astro.rewrite('/404/');
 }
 
-const { Content } = await render(contributePage);
+const { Content, headings } = await render(contributePage);
 ---
 
 <ContentPageLayout
@@ -20,6 +20,7 @@ const { Content } = await render(contributePage);
   description="Contribute Essays, Idea-Bits, and constructive feedback on Logic and Reasoning to help build a thoughtful community."
   keywords={['contribute', 'philosophy essays', 'logic and reasoning', 'idea-bits', 'critical thinking community']}
   lastUpdated={contributePage.data.lastUpdated}
+  headings={headings}
 >
   <Content components={{ Blockquote }} />
 </ContentPageLayout>
