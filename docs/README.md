@@ -7,7 +7,7 @@ Use this documentation to publish content, manage Cloudflare resources, and navi
 | Guide | What you can do |
 | --- | --- |
 | [Publishing Content](./publishing-content.md) | Add a single or batch of Essays, Idea-Bits, Logic Modules, Authors, and optimized cover images. |
-| [Cloudflare Operations](./cloudflare-operations.md) | Run `cf` CLI commands, apply D1 migrations, sync content, manage R2 media, and configure free-tier guardrails and CI secrets. |
+| [Cloudflare Operations](./cloudflare-operations.md) | Run `cf` CLI commands, apply D1 migrations, sync content, manage R2 media, and configure rate limiting, circuit breakers, and CI secrets. |
 | [Archived Brand Logo](./old-logo/README.md) | Previous logo, favicon, and default OpenGraph assets archived for reference. |
 | [Agent Skill: `publish-content`](../.agents/skills/publish-content/SKILL.md) | Workspace skill that guides AI agents through single and batch publishing, R2 image optimization, and local validation. |
 
@@ -35,7 +35,7 @@ Philosophy Spread uses a **hybrid Git/MDX + Cloudflare D1 & R2** architecture:
 - `scripts/sync-media-r2.ts` — Sharp image optimizer and R2 uploader.
 - `scripts/sync-content-d1.ts` — Incremental SHA-256 hash-diffed Git-to-D1 sync script.
 - `src/utils/d1-content.ts` — Batched D1 queries with local fallback.
-- `src/utils/cf-budget.ts` — Free-tier D1 row-read circuit breaker and search rate limiter.
+- `src/utils/cf-budget.ts` — D1 row-read circuit breaker and search rate limiter.
 - `src/utils/edge-cache.ts` — Normalized `caches.default` wrapper.
 - `.github/workflows/build-fallow.yml` — Build, typecheck, test, and Fallow dead-code CI.
 - `.github/workflows/sync-cloudflare-content.yml` — Automatic D1 migration and sync on push to `master`.

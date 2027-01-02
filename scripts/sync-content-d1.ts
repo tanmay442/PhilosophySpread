@@ -4,8 +4,8 @@
  * - Reads all MDX files from src/content/{essays,bits,logic-modules} + src/constants/authors.ts.
  * - Computes deterministic SHA-256 content hashes and diffs against D1 so unchanged rows
  *   perform 0 D1 writes.
- * - Enforces a strict free-tier write ceiling (MAX_WRITE_ROWS_PER_RUN = 10,000, i.e., 10% of
- *   D1's 100k/day free write allowance) before executing any mutation.
+ * - Enforces a per-run write safety ceiling (MAX_WRITE_ROWS_PER_RUN = 10,000) before
+ *   executing any mutation.
  * - Populates normalized tables (authors, entries, entry_tags) and the FTS5 search table
  *   (search_fts with unicode61 remove_diacritics 2).
  *
@@ -774,7 +774,7 @@ function main(): void {
 
   if (estimatedWrites > MAX_WRITE_ROWS_PER_RUN) {
     throw new Error(
-      `Free-tier write guard: sync requires ${estimatedWrites} writes, exceeding MAX_WRITE_ROWS_PER_RUN (${MAX_WRITE_ROWS_PER_RUN}).`,
+      `D1 write safety guard: sync requires ${estimatedWrites} writes, exceeding MAX_WRITE_ROWS_PER_RUN (${MAX_WRITE_ROWS_PER_RUN}).`,
     );
   }
 

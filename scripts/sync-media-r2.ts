@@ -11,8 +11,8 @@
  *    - Always transcoded via Sharp to progressive MozJPEG (`1200x630`, `quality: 80, mozjpeg: true`),
  *      with all EXIF/ICC metadata stripped.
  *    - Hard size ceiling: <= 120 KB after optimization (upload rejected if exceeded).
- * 4. Free-tier bucket guardrails:
- *    - Cumulative manifest size strictly capped at 8 GB (80% of R2's 10 GB free storage limit).
+ * 4. Storage bucket guardrails:
+ *    - Cumulative manifest size strictly capped at 8 GB.
  *    - Content-hashed (SHA-256) idempotent diffing skips unchanged files (0 wasted Class A ops).
  *    - Delivered through media.philosophyspread.live with Cloudflare Cache Rules (30d edge / 1y browser TTL).
  *
@@ -61,7 +61,7 @@ const BUCKET_NAME = 'philosophy-spread-media';
 const DEFAULT_MEDIA_BASE_URL = 'https://media.philosophyspread.live';
 const MANIFEST_PATH = path.resolve(process.cwd(), 'src/constants/media-manifest.json');
 
-// Optimization & Free-Tier Hard Ceilings
+// Optimization & Storage Ceilings
 const EDITORIAL_MAX_WIDTH = 1280;
 const EDITORIAL_MAX_BYTES = 180 * 1024;
 const SOCIAL_WIDTH = 1200;
@@ -312,7 +312,7 @@ async function main(): Promise<void> {
     );
     if (totalBytes > MAX_TOTAL_BUCKET_BYTES) {
       throw new Error(
-        `Free-tier guard: total R2 manifest size (${totalBytes} bytes) exceeds 8 GB safety cap.`,
+        `Storage safety guard: total R2 manifest size (${totalBytes} bytes) exceeds 8 GB safety cap.`,
       );
     }
 

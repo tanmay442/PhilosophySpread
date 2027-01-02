@@ -1,16 +1,14 @@
 /**
- * Free-tier runtime guardrails for Cloudflare Workers + D1.
+ * Runtime traffic protection and circuit-breaker guardrails for Cloudflare Workers + D1.
  *
- * Cloudflare Workers Free enforces hard caps (100k req/day, 5M D1 rows_read/day,
- * 100k D1 rows_written/day). This module adds an earlier application-level
- * circuit breaker + per-IP search rate limiter so runaway traffic or bots trip
- * cleanly into 429/503 responses before approaching platform ceilings, while
+ * Adds an application-level D1 row-read circuit breaker and per-IP search rate limiter
+ * so runaway traffic, scrapers, or spikes degrade cleanly into 429/503 responses while
  * cached edge responses and static assets keep serving.
  */
 
 export interface BudgetEnvLike {
-  FREE_TIER_GUARD_ENABLED?: string;
-  FREE_TIER_GUARD_SHUTOFF?: string;
+  TRAFFIC_GUARD_ENABLED?: string;
+  TRAFFIC_GUARD_SHUTOFF?: string;
   D1_ISOLATE_ROW_READ_CAP?: string;
   SEARCH_RATE_LIMIT_PER_MIN?: string;
 }
@@ -64,15 +62,15 @@ export function createBudgetGuard() {
   };
 
   const checkD1Budget = (env: BudgetEnvLike | undefined, nowMs = Date.now()): BudgetCheckResult => {
-    if (env?.FREE_TIER_GUARD_SHUTOFF === 'true') {
+    if (env?.TRAFFIC_GUARD_SHUTOFF === 'true') {
       return {
         allowed: false,
         status: 503,
-        reason: 'Service paused by free-tier shutoff switch.',
+        reason: 'Service temporarily paused for maintenance.',
         retryAfterSeconds: 3600,
       };
     }
-    if (env?.FREE_TIER_GUARD_ENABLED === 'false') {
+    if (env?.TRAFFIC_GUARD_ENABLED === 'false') {
       return { allowed: true, status: 200 };
     }
 
@@ -83,7 +81,7 @@ export function createBudgetGuard() {
       return {
         allowed: false,
         status: 503,
-        reason: state.trippedReason ?? 'Service temporarily paused to protect free-tier limits.',
+        reason: state.trippedReason ?? 'Service temporarily paused by runtime circuit breaker.',
         retryAfterSeconds,
       };
     }
@@ -106,7 +104,7 @@ export function createBudgetGuard() {
     env: BudgetEnvLike | undefined,
     nowMs = Date.now(),
   ): BudgetCheckResult => {
-    if (env?.FREE_TIER_GUARD_ENABLED === 'false') {
+    if (env?.TRAFFIC_GUARD_ENABLED === 'false') {
       return { allowed: true, status: 200 };
     }
 
@@ -186,7 +184,7 @@ export function createBudgetBlockedResponse(check: BudgetCheckResult, isJson: bo
   const headers: Record<string, string> = {
     'Cache-Control': 'no-store',
     'Retry-After': String(check.retryAfterSeconds ?? 60),
-    'X-Free-Tier-Guard': check.status === 429 ? 'rate-limited' : 'circuit-open',
+    'X-Traffic-Guard': check.status === 429 ? 'rate-limited' : 'circuit-open',
   };
 
   if (isJson) {

@@ -1,6 +1,6 @@
 # Cloudflare Operations
 
-Use this guide to manage Cloudflare D1, R2, caching, free-tier guardrails, and deployments.
+Use this guide to manage Cloudflare D1, R2, caching, rate limiting, circuit breakers, and deployments.
 
 > **CLI Rule:** This repository uses the Cloudflare **`cf` 1.x CLI** and `cloudflare.config.ts`. Do not add `wrangler.jsonc` or `wrangler.toml`.
 
@@ -32,7 +32,7 @@ Use this guide to manage Cloudflare D1, R2, caching, free-tier guardrails, and d
 - Unchanged entries perform **0 writes**.
 - Each entry's `entries`, `entry_tags`, and `search_fts` updates run together as one indivisible unit inside UTF-8 byte-budgeted chunks.
 - When any entry changes, sync refreshes precomputed summary tables (`site_stats`, `tag_counts`, denormalized `authors` stats) and writes `site_meta.sync_version` to match the deterministic build hash (`__EXPECTED_CONTENT_VERSION__`).
-- Sync aborts automatically if estimated writes exceed `10,000` (10% of D1's 100k/day free write ceiling).
+- Sync aborts automatically if estimated writes exceed `10,000` per run.
 
 ## Caching Strategy
 
@@ -45,22 +45,22 @@ Use this guide to manage Cloudflare D1, R2, caching, free-tier guardrails, and d
 4. **Zero Server-Side Auth Overhead:** Clerk is used exclusively client-side (`<Show isStatic={true}>` + modal `<SignInButton>`) for mailing-list signup; server-side `clerkMiddleware()` is intentionally omitted across all routes.
 5. **Zero-D1-Read Bot & 404 Protection:** Unknown tags (`CONTENT_TAGS`), unknown authors (`AUTHORS_BY_ID`), `<2`-character search queries, and out-of-bounds page numbers are rejected before touching D1. `src/pages/404.astro` returns HTTP `404` with `Cache-Control: no-store`.
 
-## Free-Tier Guardrails & Emergency Shutoff
+## Traffic Protection, Rate Limiting & Circuit Breaker
 
-Runtime guardrails live in `src/utils/cf-budget.ts` and are configured in `cloudflare.config.ts`:
+Runtime rate limiting and circuit-breaker guardrails live in `src/utils/cf-budget.ts` and are configured in `cloudflare.config.ts`:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FREE_TIER_GUARD_ENABLED` | `"true"` | Enables rate limiter and D1 circuit breaker |
+| `TRAFFIC_GUARD_ENABLED` | `"true"` | Enables per-IP search rate limiter and D1 circuit breaker |
 | `D1_ISOLATE_ROW_READ_CAP` | `"250000"` | Daily per-isolate D1 row-read cap; trips to `503 Retry-After` |
 | `SEARCH_RATE_LIMIT_PER_MIN` | `"30"` | Per-IP `/api/search/` requests/minute; trips to `429 Retry-After` |
-| `FREE_TIER_GUARD_SHUTOFF` | unset | Set to `"true"` in Cloudflare Worker env vars to pause all D1 routes immediately while static articles and R2 media keep serving |
+| `TRAFFIC_GUARD_SHUTOFF` | unset | Set to `"true"` in Cloudflare Worker env vars to pause all D1 routes immediately while static articles and R2 media keep serving |
 
 Additional automatic protections:
 - Any Cloudflare quota or overload error automatically trips a **15-minute cooldown** (`503`).
-- `scripts/sync-media-r2.ts` and `tests/content-integrity.test.ts` enforce an **8 GB** total R2 cap (80% of R2's 10 GB free ceiling).
+- `scripts/sync-media-r2.ts` and `tests/content-integrity.test.ts` enforce an **8 GB** total R2 storage ceiling.
 - Worker observability is sampled (`10%` logs, `5%` traces).
-- **Dashboard safeguard:** Keep the account on the Workers Free plan (hard-capped) and enable Usage/Billing Notifications in the Cloudflare dashboard.
+- **Dashboard safeguard:** Enable Usage and Billing Notifications in the Cloudflare dashboard.
 
 ## GitHub Actions Secrets (Required for Automatic D1 Sync)
 

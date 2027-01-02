@@ -19,7 +19,7 @@ Thanks for your interest in contributing to Philosophy Spread—an open-source, 
 All publishing, architecture, and Cloudflare operations guides live in **[docs/README.md](./docs/README.md)**:
 
 - [Publishing Content](./docs/publishing-content.md) — Add essays, Idea-Bits, logic modules, authors (up to 4 links), and optimized R2 images.
-- [Cloudflare Operations](./docs/cloudflare-operations.md) — Manage D1 migrations/sync, R2 media, edge caching, free-tier guardrails, and GitHub secrets.
+- [Cloudflare Operations](./docs/cloudflare-operations.md) — Manage D1 migrations/sync, R2 media, edge caching, rate limiting, circuit breakers, and GitHub secrets.
 
 ## Local Validation Before Opening a PR
 

@@ -192,7 +192,7 @@ test('published content internal links resolve to published entries', () => {
   }
 });
 
-test('R2 media manifest enforces mandatory image optimization rules and free-tier ceilings', () => {
+test('R2 media manifest enforces mandatory image optimization rules and storage ceilings', () => {
   const EDITORIAL_MAX_WIDTH = 1280;
   const EDITORIAL_MAX_BYTES = 180 * 1024;
   const SOCIAL_WIDTH = 1200;
@@ -279,6 +279,6 @@ test('R2 media manifest enforces mandatory image optimization rules and free-tie
 
   assert.ok(
     totalBytes <= MAX_TOTAL_BUCKET_BYTES,
-    `Total R2 media manifest bytes (${totalBytes}) exceeds 8 GB free-tier ceiling`,
+    `Total R2 media manifest bytes (${totalBytes}) exceeds 8 GB storage ceiling`,
   );
 });

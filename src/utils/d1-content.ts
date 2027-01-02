@@ -36,7 +36,7 @@ export class BudgetExceededError extends Error {
   readonly check: BudgetCheckResult;
 
   constructor(check: BudgetCheckResult) {
-    super(check.reason ?? 'Free-tier budget guard triggered.');
+    super(check.reason ?? 'Runtime traffic guard triggered.');
     this.name = 'BudgetExceededError';
     this.check = check;
   }

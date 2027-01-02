@@ -69,7 +69,7 @@ export default defineConfig(({ mode, isPreview }) => {
       },
       env: {
         PUBLIC_CLERK_PUBLISHABLE_KEY: bindings.text(clerkPublishableKey),
-        FREE_TIER_GUARD_ENABLED: bindings.text('true'),
+        TRAFFIC_GUARD_ENABLED: bindings.text('true'),
         D1_ISOLATE_ROW_READ_CAP: bindings.text('250000'),
         SEARCH_RATE_LIMIT_PER_MIN: bindings.text('30'),
         DB: bindings.d1({

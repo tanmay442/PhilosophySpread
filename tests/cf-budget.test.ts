@@ -4,7 +4,7 @@ import { createBudgetBlockedResponse, createBudgetGuard } from '../src/utils/cf-
 
 test('manual shutoff switch immediately blocks D1 traffic with 503', () => {
   const guard = createBudgetGuard();
-  const check = guard.checkD1Budget({ FREE_TIER_GUARD_SHUTOFF: 'true' });
+  const check = guard.checkD1Budget({ TRAFFIC_GUARD_SHUTOFF: 'true' });
   assert.equal(check.allowed, false);
   assert.equal(check.status, 503);
 });
@@ -80,7 +80,7 @@ test('createBudgetBlockedResponse returns proper no-store headers for JSON and p
   assert.equal(jsonRes.status, 429);
   assert.equal(jsonRes.headers.get('cache-control'), 'no-store');
   assert.equal(jsonRes.headers.get('retry-after'), '30');
-  assert.equal(jsonRes.headers.get('x-free-tier-guard'), 'rate-limited');
+  assert.equal(jsonRes.headers.get('x-traffic-guard'), 'rate-limited');
   assert.deepEqual(await jsonRes.json(), { error: 'Slow down' });
 
   const textRes = createBudgetBlockedResponse(
@@ -88,6 +88,6 @@ test('createBudgetBlockedResponse returns proper no-store headers for JSON and p
     false,
   );
   assert.equal(textRes.status, 503);
-  assert.equal(textRes.headers.get('x-free-tier-guard'), 'circuit-open');
+  assert.equal(textRes.headers.get('x-traffic-guard'), 'circuit-open');
   assert.equal(await textRes.text(), 'Paused');
 });
