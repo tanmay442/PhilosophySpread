@@ -1,18 +1,24 @@
 # Contributing to Philosophy Spread
 
-Thanks for your interest in contributing to Philosophy Spread.
+Thanks for your interest in contributing to Philosophy Spread—an open-source, non-profit platform for accessible philosophy, logic, and critical thinking.
 
 ## Ways to Contribute
 
-1. **Content** (Essays, Idea-Bits, Logic Modules) — See [docs/publishing-content.md](./docs/publishing-content.md) and https://philosophyspread.live/contribute
-2. **Code** — Branch off `master`, make focused commits, run local checks, and open a pull request.
+1. **Content (Essays, Idea-Bits & Logic Module Feedback)** — Read the full contributor rules at [philosophyspread.live/contribute](https://philosophyspread.live/contribute/) and our [Terms & Privacy Policy](https://philosophyspread.live/terms/). Logic & Reasoning modules are managed exclusively by Philosophy Spread; external contributors submit Essays (up to 8,000 words), Idea-Bits (up to 2,000 words), and feedback on existing modules. For repository publishing steps, see [docs/publishing-content.md](./docs/publishing-content.md).
+2. **Code** — Branch off `master`, make focused commits, run local validation below, and open a pull request.
 3. **Issues** — Open a clear issue with reproduction steps and expected behavior.
+
+### Key Content Rules (Summary)
+
+- **License:** All published textual content is released under **CC BY-NC-ND 4.0** (authors retain full ownership and may cross-post freely unless bound by an exclusive deal elsewhere).
+- **Attribution & Identity:** Complete anonymity is not permitted—provide a verifiable contact email or active social handle, plus up to **4 public links** (social/donation links).
+- **Copyright:** Do not submit copyrighted material you do not own; confirmed violations result in immediate removal and a permanent ban.
 
 ## Documentation
 
 All publishing, architecture, and Cloudflare operations guides live in **[docs/README.md](./docs/README.md)**:
 
-- [Publishing Content](./docs/publishing-content.md) — Add essays, Idea-Bits, logic modules, authors, and optimized R2 images.
+- [Publishing Content](./docs/publishing-content.md) — Add essays, Idea-Bits, logic modules, authors (up to 4 links), and optimized R2 images.
 - [Cloudflare Operations](./docs/cloudflare-operations.md) — Manage D1 migrations/sync, R2 media, edge caching, free-tier guardrails, and GitHub secrets.
 
 ## Local Validation Before Opening a PR
