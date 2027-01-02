@@ -1,0 +1,357 @@
+---
+moduleNumber: "L-12"
+title: "Predicate Logic & Quantifiers"
+description: "Look inside individual statements. Master predicates, quantifiers, the Square of Opposition, the four quantification proof rules, and finite-model proofs of invalidity."
+difficulty: "Advanced"
+section: "formal-logic"
+prerequisites: ["L-07", "L-08", "L-09"]
+---
+
+export const quizBasics = [
+  {
+    question: "Why is `Ex` (\"x is an engineer\") NOT a proposition?",
+    options: [
+      "Because it uses a lowercase letter instead of a capital letter.",
+      "Because `x` is an unfilled placeholder, so `Ex` is neither true nor false until `x` is replaced or quantified.",
+      "Because predicate logic only allows statements about all objects."
+    ],
+    correctIndex: 1,
+    feedback: "Correct. `Ex` is a propositional function—a fill-in-the-blank template. It becomes a true or false proposition only when you plug in a constant (like `Ea`) or bind `x` with a quantifier."
+  },
+  {
+    question: "In the Square of Opposition, what is the relationship between contraries like `(∀x)(Px ⊃ Qx)` and `(∀x)(Px ⊃ ~Qx)`?",
+    options: [
+      "They cannot both be true, though both can be false.",
+      "They cannot both be false, though both can be true.",
+      "One must always be true and the other always false."
+    ],
+    correctIndex: 0,
+    feedback: "Correct. Contraries sit on the top row: they can never both be true at once (in a non-empty domain), though both can be false. Opposite diagonals are contradictories, and the bottom row are subcontraries."
+  },
+  {
+    question: "Which formula correctly translates \"Lemons and limes are sour\" (`Lx`: x is a lemon, `Mx`: x is a lime, `Sx`: x is sour)?",
+    options: [
+      "(∀x)[(Lx • Mx) ⊃ Sx]",
+      "(∀x)[(Lx v Mx) ⊃ Sx]",
+      "(∃x)[(Lx v Mx) • Sx]"
+    ],
+    correctIndex: 1,
+    feedback: "Correct. `(∀x)[(Lx • Mx) ⊃ Sx]` would mean \"anything that is simultaneously both a lemon and a lime is sour.\" Using `v` says that anything that is a lemon OR a lime is sour (equivalently, `[(∀x)(Lx ⊃ Sx)] • [(∀x)(Mx ⊃ Sx)]`)."
+  }
+];
+
+export const quizRules = [
+  {
+    question: "In the expression `(∃x)(Fx • Gy)`, which variable is free?",
+    options: [
+      "`x` is free and `y` is bound.",
+      "`y` is free and `x` is bound.",
+      "Both `x` and `y` are bound because both sit inside the parentheses."
+    ],
+    correctIndex: 1,
+    feedback: "Correct. The quantifier `(∃x)` only binds `x`. Even though `y` is inside the same parentheses, no quantifier binds `y`, so `y` is free."
+  },
+  {
+    question: "Why does Existential Instantiation (EI) require a fresh variable `ν` that does not occur free in any earlier line or in the conclusion `p`?",
+    options: [
+      "To prevent assuming that two separate existential claims (like \"something is spicy\" and \"something is sweet\") refer to the exact same object.",
+      "Because EI can only be used once per proof.",
+      "Because individual constants are forbidden in predicate logic."
+    ],
+    correctIndex: 0,
+    feedback: "Correct. Reusing a variable already in play illegally merges two unknown objects into one—letting you falsely conclude that something is both spicy and sweet."
+  },
+  {
+    question: "Why is it invalid to apply Universal Generalization (UG) to `Rx` inside an EI sub-proof opened from `(∃x)(Rx • Wx)`?",
+    options: [
+      "Because UG cannot be used on single-letter predicates.",
+      "Because `x` occurs free in an open assumption (`Rx • Wx`), so `x` is not an arbitrarily chosen object.",
+      "Because UG must always come before Simplification."
+    ],
+    correctIndex: 1,
+    feedback: "Correct. Inside that sub-proof, `x` stands for one specific thing assumed to be wooden and heavy—not any arbitrary object. Generalizing on it would falsely turn \"something is heavy\" into \"everything is heavy.\""
+  }
+];
+
+export const quizInvalidity = [
+  {
+    question: "Which statement is logically equivalent to `~(∀x)Px` (\"Not everything is perfect\") by Quantifier Negation?",
+    options: [
+      "(∀x)~Px",
+      "(∃x)~Px",
+      "~(∃x)Px"
+    ],
+    correctIndex: 1,
+    feedback: "Correct. Flip the quantifier and push the negation inside: `~(∀x)Px ≡ (∃x)~Px` (\"Something is not perfect\")."
+  },
+  {
+    question: "When testing an argument in a finite model universe of two objects `{a, b}`, how does `(∃x)Fx` translate?",
+    options: [
+      "Fa • Fb",
+      "Fa v Fb",
+      "Fa ⊃ Fb"
+    ],
+    correctIndex: 1,
+    feedback: "Correct. In a finite universe, a universal quantifier expands into a conjunction (`•`) across all objects, while an existential quantifier expands into a disjunction (`v`)."
+  },
+  {
+    question: "You test a predicate-logic argument on a 1-object model `{a}` and find it is valid there. What can you conclude?",
+    options: [
+      "The argument is definitely valid for all universes.",
+      "The argument is definitely invalid.",
+      "Nothing yet—it might still fail in a 2-object (or larger) universe, so you must test larger models."
+    ],
+    correctIndex: 2,
+    feedback: "Correct. A valid argument must hold in every universe size. Passing a 1-object model does not guarantee it passes a 2-object model."
+  }
+];
+
+export const proofOrion = [
+  { line: "1", formula: "(∀x)(Ex ⊃ Bx)", justification: "Premise" },
+  { line: "2", formula: "Eo", justification: "Premise /∴ Bo" },
+  { line: "3", formula: "Eo ⊃ Bo", justification: "1, UI" },
+  { line: "4", formula: "Bo", justification: "3, 2, M.P.", isConclusion: true }
+];
+
+export const proofUiEg = [
+  { line: "1", formula: "(∀x)(Ex ⊃ Bx)", justification: "Premise /∴ Eo ⊃ (∃x)(Ex • Bx)", scopeDepth: 0 },
+  { line: "2", formula: "Eo", justification: "ACP", scopeDepth: 1 },
+  { line: "3", formula: "Eo ⊃ Bo", justification: "1, UI", scopeDepth: 1 },
+  { line: "4", formula: "Bo", justification: "3, 2, M.P.", scopeDepth: 1 },
+  { line: "5", formula: "Eo • Bo", justification: "2, 4, Conj.", scopeDepth: 1 },
+  { line: "6", formula: "(∃x)(Ex • Bx)", justification: "5, EG", scopeDepth: 1 },
+  { line: "7", formula: "Eo ⊃ (∃x)(Ex • Bx)", justification: "2-6, C.P.", isConclusion: true, scopeDepth: 0 }
+];
+
+export const proofEiValid = [
+  { line: "1", formula: "(∀x)[Fx ⊃ (Gx • Hx)]", justification: "Premise", scopeDepth: 0 },
+  { line: "2", formula: "(∃x)Fx", justification: "Premise /∴ (∃x)Gx", scopeDepth: 0 },
+  { line: "3", formula: "Fy", justification: "Assumption (for EI)", scopeDepth: 1 },
+  { line: "4", formula: "Fy ⊃ (Gy • Hy)", justification: "1, UI", scopeDepth: 1 },
+  { line: "5", formula: "Gy • Hy", justification: "4, 3, M.P.", scopeDepth: 1 },
+  { line: "6", formula: "Gy", justification: "5, Simp.", scopeDepth: 1 },
+  { line: "7", formula: "(∃x)Gx", justification: "6, EG", scopeDepth: 1 },
+  { line: "8", formula: "(∃x)Gx", justification: "2, 3-7, EI", isConclusion: true, scopeDepth: 0 }
+];
+
+export const proofUgValid = [
+  { line: "1", formula: "(∀x)(Ax ⊃ Bx)", justification: "Premise /∴ (∀x)Ax ⊃ (∀y)By", scopeDepth: 0 },
+  { line: "2", formula: "(∀x)Ax", justification: "ACP", scopeDepth: 1 },
+  { line: "3", formula: "Ay", justification: "2, UI", scopeDepth: 1 },
+  { line: "4", formula: "Ay ⊃ By", justification: "1, UI", scopeDepth: 1 },
+  { line: "5", formula: "By", justification: "4, 3, M.P.", scopeDepth: 1 },
+  { line: "6", formula: "(∀y)By", justification: "5, UG", scopeDepth: 1 },
+  { line: "7", formula: "(∀x)Ax ⊃ (∀y)By", justification: "2-6, C.P.", isConclusion: true, scopeDepth: 0 }
+];
+
+export const proofQnLeft = [
+  { line: "1", formula: "(∃x)~Px", justification: "ACP", scopeDepth: 1 },
+  { line: "2", formula: "~Py", justification: "Assumption (for EI)", scopeDepth: 2 },
+  { line: "3", formula: "(∀x)Px", justification: "ACP", scopeDepth: 3 },
+  { line: "4", formula: "Py", justification: "3, UI", scopeDepth: 3 },
+  { line: "5", formula: "(∀x)Px ⊃ Py", justification: "3-4, C.P.", scopeDepth: 2 },
+  { line: "6", formula: "~(∀x)Px", justification: "5, 2, M.T.", scopeDepth: 2 },
+  { line: "7", formula: "~(∀x)Px", justification: "1, 2-6, EI", scopeDepth: 1 },
+  { line: "8", formula: "(∃x)~Px ⊃ ~(∀x)Px", justification: "1-7, C.P.", scopeDepth: 0 },
+  { line: "9", formula: "(∀x)Px ⊃ ~(∃x)~Px", justification: "8, Trans., D.N.", isConclusion: true, scopeDepth: 0 }
+];
+
+export const proofQnRight = [
+  { line: "1", formula: "~(∃x)~Px", justification: "ACP", scopeDepth: 1 },
+  { line: "2", formula: "~Py", justification: "ACP", scopeDepth: 2 },
+  { line: "3", formula: "(∃x)~Px", justification: "2, EG", scopeDepth: 2 },
+  { line: "4", formula: "~Py ⊃ (∃x)~Px", justification: "2-3, C.P.", scopeDepth: 1 },
+  { line: "5", formula: "Py", justification: "4, 1, M.T., D.N.", scopeDepth: 1 },
+  { line: "6", formula: "(∀x)Px", justification: "5, UG", scopeDepth: 1 },
+  { line: "7", formula: "~(∃x)~Px ⊃ (∀x)Px", justification: "1-6, C.P.", isConclusion: true, scopeDepth: 0 }
+];
+
+## 1. Looking Inside Propositions
+
+In [Module 7](/logic-modules/module07-truthtables/) and [Module 8](/logic-modules/module08-deduction/), we treated each simple sentence as a single indivisible letter (`P`, `Q`, `R`). That breaks down on even the simplest syllogism:
+
+> All eagles are birds.
+> Orion is an eagle.
+> Therefore, Orion is a bird.
+
+In propositional logic, this looks like `P, Q /∴ R`—completely invalid! The validity depends on the **inner logical structure** of the sentences. **Predicate logic** opens each sentence up into two pieces:
+
+- **Individual (Subject):** A specific person, object, place, number, or set (nouns). Represented by lowercase letters `a`–`w` (**individual constants**).
+- **Predicate:** What is affirmed or denied about the subject (adjectives, nouns, or verbs). Represented by uppercase letters `A`–`Z`.
+
+Writing the predicate first and the subject second, *"Orion is an eagle"* becomes `Eo` and *"Orion is a bird"* becomes `Bo`. Both are **singular propositions** (claims about a specific individual).
+
+### Propositional Functions & Domain of Discourse
+
+Many singular propositions share a predicate: `Ea` (*"Aria is an engineer"*), `Eb` (*"Bram is an engineer"*), `Ec` (*"Cora is an engineer"*). Replacing the name with an **individual variable** (`x`, `y`, or `z`) gives `Ex` (*"`x` is an engineer"*).
+
+Think of `Ex` as a **fill-in-the-blank form**: *"___ is an engineer."* Until someone fills in the blank, the form is neither true nor false—it is a **propositional function**, not a proposition. Plugging in a constant (like `Ea`) creates a **substitution instance**. Negation works on both: `~Ea` (*"Aria is not an engineer"*) and `~Ex` (negating whatever instance is plugged in).
+
+By default, variables range over everything in the universe. Usually, we fix a **domain of discourse** up front—like a **party guest list** ("all people," "all integers," "all chess pieces")—so variables range only over items on that list.
+
+## 2. Quantifiers & The Square of Opposition
+
+To turn a fill-in-the-blank form like `Gx` (*"`x` glows"*) into a **general proposition**, we attach a **quantifier**—telling us *how many* items in the domain satisfy it:
+
+- **Universal Quantifier `(∀x)`** (*"for all `x`," "given any `x`"*): `(∀x)Gx` (*"Everything glows"*). True **if and only if every** substitution instance is true.
+- **Existential Quantifier `(∃x)`** (*"there exists an `x` such that"*): `(∃x)Gx` (*"Something glows"*, *"At least one thing glows"*). True **if at least one** substitution instance is true.
+
+Assuming a **non-empty universe** (at least one object exists), if `(∀x)Gx` is true, then `(∃x)Gx` must also be true—if *everything* in the room glows, then *at least one thing* in the room glows. The reverse does not hold.
+
+### Quantifier Negations & The Square of Opposition
+
+Putting `~` outside a quantifier is equivalent to flipping the quantifier and pushing `~` inside:
+
+- *"Everything does not glow"* `(∀x)~Gx` `≡` *"Nothing glows"* `~(∃x)Gx`
+- *"Something does not glow"* `(∃x)~Gx` `≡` *"Not everything glows"* `~(∀x)Gx`
+
+For any predicate `Φ`, the four singly general forms sit on a **Square of Opposition**:
+
+<Callout type="info" title="Singly General Square of Opposition">
+  - **Top row — Contraries:** `(∀x)Φx` and `(∀x)~Φx` — cannot both be true, though both may be false.
+  - **Bottom row — Subcontraries:** `(∃x)Φx` and `(∃x)~Φx` — cannot both be false, though both may be true.
+  - **Opposite diagonals — Contradictories:** `(∀x)Φx` vs. `(∃x)~Φx`, and `(∃x)Φx` vs. `(∀x)~Φx` — exact opposites (one must be true, the other false).
+  - **Verticals (top → bottom):** `(∀x)Φx` implies `(∃x)Φx`, and `(∀x)~Φx` implies `(∃x)~Φx`.
+</Callout>
+
+## 3. Multiply General Propositions & Scope
+
+Most real claims connect *two* predicates, like *"All cyclists wear helmets."* The four standard forms—labeled **A, E, I, O** by medieval Latin convention—mirror the exact same Square of Opposition (with the top **superaltern** implying the bottom **subaltern**):
+
+- **A (Universal Affirmative):** `(∀x)(Px ⊃ Qx)` — *All `P`s are `Q`s* (`∀` pairs with `⊃`)
+- **E (Universal Negative):** `(∀x)(Px ⊃ ~Qx)` — *No `P`s are `Q`s* (`∀` pairs with `⊃`)
+- **I (Particular Affirmative):** `(∃x)(Px • Qx)` — *Some `P`s are `Q`s* (`∃` pairs with `•`)
+- **O (Particular Negative):** `(∃x)(Px • ~Qx)` — *Some `P`s are not `Q`s* (`∃` pairs with `•`)
+
+### Scope Traps & Translation Subtlety
+
+The **scope** of a quantifier is the formula inside the parentheses/brackets immediately to its right—like **the reach of a megaphone**. Moving one bracket changes the entire meaning:
+
+- *"All eagles are birds"*: `(∀x)(Ex ⊃ Bx)` (correct: for any `x`, if it's an eagle then it's a bird) vs. `(∀x)Ex ⊃ (∀x)Bx` (wrong: *"if everything is an eagle, then everything is a bird"*).
+- *"All guests are either chefs or musicians"*: `(∀x)[Gx ⊃ (Cx v Mx)]` vs. `(∀x)(Gx ⊃ Cx) v (∀x)(Gx ⊃ Mx)` (*"Either every guest is a chef, or every guest is a musician"*).
+- *"Some runners are either injured or tired"*: `(∃x)[Rx • (Ix v Tx)]` (uses `•`, not `⊃`).
+- **Compound subjects:** *"Lemons and limes are sour"* can be written as two universals `[(∀x)(Lx ⊃ Sx)] • [(∀x)(Mx ⊃ Sx)]` OR as `(∀x)[(Lx v Mx) ⊃ Sx]`. Writing `(∀x)[(Lx • Mx) ⊃ Sx]` is wrong—it talks only about mutant fruit that is *both* a lemon and a lime at once!
+- **"If any / if anything" traps:** In *"If any package is fragile, it needs padding"*, the words *"if any"* sound existential, but the main `"if... then..."` structure makes it universal: `(∀x)[(Px • Fx) ⊃ Nx]`. Contrast with *"If any package is fragile, then some packages need padding"*: `(∃x)(Px • Fx) ⊃ (∃y)(Py • Ny)`.
+
+There is no mechanical recipe for translating English into predicate logic—always translate the **intended sense**, not the surface grammar.
+
+<InteractiveQuiz id="module12-basics" questions={quizBasics} />
+
+## 4. Free vs. Bound Variables & The Four Quantification Rules
+
+Our 19 rules from [Module 8](/logic-modules/module08-deduction/) cannot unpack quantifiers. We need four **quantification rules** to drop and add `∀` and `∃`.
+
+First, distinguish **bound** vs. **free** variables:
+- A variable is **bound** if it is part of, or inside the scope of, a quantifier using that same letter.
+- A variable is **free** if no matching quantifier binds it—like an **unclaimed blank**. In `(∀x)(Ex) ⊃ Bx`, the second `x` is free (outside the parentheses). In `(∃x)(Ex • By)`, `y` is free because `(∃x)` binds only `x`.
+
+When a proof temporarily frees a variable, lines become propositional functions rather than truth-valued propositions. We extend validity cleanly: an inference involving propositional functions is valid as long as **every constant substitution for its free variables yields a valid argument**.
+
+To state the four rules cleanly, we use standard metalanguage shorthand:
+- `Φ` stands for any propositional function; `μ` is any variable; `ν` is any variable or constant.
+- `Φν` is the result of replacing **every** free occurrence of `μ` in `Φμ` with `ν` (and if `ν` is a variable, it must stay free everywhere `μ` was free). If `μ` has no free occurrence in `Φμ`—or if `μ` and `ν` are the same—then `Φμ` and `Φν` are identical.
+
+---
+
+### 4.1 Universal Instantiation (UI)
+
+> `(∀μ)Φμ /∴ Φν`
+
+If something holds for **everyone**, it holds for **any specific individual** (or variable). Two strict rules: **(1) apply UI only to a whole line** (simplify first if needed), and **(2) replace every occurrence** of the bound variable at once.
+
+Now we can formally prove our opening eagle argument:
+
+<FormalProof steps={proofOrion} />
+
+### 4.2 Existential Generalization (EG)
+
+> `Φν /∴ (∃μ)Φμ`
+
+If something holds for a specific individual, then **at least one such thing exists**. Apply EG to a whole line only. Combined with UI and Conditional Proof ([Module 9](/logic-modules/module09-conditional-indirect-proofs/)), we can prove *"All eagles are birds /∴ If Orion is an eagle, then some eagles are birds"*:
+
+<FormalProof steps={proofUiEg} showScope />
+
+This also proves the general rule `(∀μ)Φμ /∴ (∃μ)Φμ` in two lines (`1. (∀μ)Φμ`, `2. Φν [1, UI]`, `3. (∃μ)Φμ [2, EG]`).
+
+### 4.3 Existential Instantiation (EI)
+
+Moving *out* of `(∃μ)Φμ` to an unquantified `Φν` is trickier. Consider this tempting fallacy:
+
+> Something is spicy: `(∃x)Sx`
+> Something is sweet: `(∃x)Wx`
+> Invalid step: call the first `z` (`Sz`) and call the second `z` too (`Wz`) → `Sz • Wz` → *"Something is both spicy and sweet!"*
+
+**In plain words:** Two anonymous callers ring your phone—one has a deep voice, one speaks French. You cannot assume both calls came from the **same** person!
+
+To block this, EI is grounded in the equivalence `(∀ν)(Φν ⊃ p) ≡ [(∃μ)Φμ ⊃ p]` (when `ν` is not free in `p`) and written as a **scoped assumption**:
+
+> From `(∃μ)Φμ`, open a sub-proof assuming `Φν` (where **`ν` is a fresh variable** not free in any earlier line) and derive a conclusion `p` (where **`ν` does not occur free in `p`**). Then close the sub-proof and write `p` outside, citing the `(∃μ)Φμ` line and the sub-proof range.
+
+<FormalProof steps={proofEiValid} showScope />
+
+Also watch out for **partial instantiation**: from `(∃x)(Fx • Gx)` (*"Something is a bird and a falcon"*), you cannot instantiate to `Fx • Gy` (replacing only one `x` with `y`)—every free `μ` must be replaced by the same `ν`.
+
+### 4.4 Universal Generalization (UG)
+
+> `Φν /∴ (∀μ)Φμ`
+
+You can conclude something holds for **all** objects only if `ν` represents a completely **arbitrary** object. Applied to a whole line, UG requires two strict provisos:
+1. **`ν` must not occur free in any open assumption** whose scope contains `Φν`. *(Otherwise, inside an EI sub-proof assuming `Rx • Wx` for "something is wooden and heavy," you could simplify to `Rx` and falsely generalize to `(∀x)Rx` — "everything is wooden"!)*
+2. **`ν` must not occur free in `(∀μ)Φμ`.** *(Otherwise, from `(∀x)(Tx ⊃ Yx)` — "all taxis are yellow" — you could get `Tx ⊃ Yx` via UI and falsely generalize on `y` to `(∀y)(Tx ⊃ Yy)`, then `(∀x)(∀y)(Tx ⊃ Yy)`: "if anything is a taxi, then every other thing is yellow"!)*
+
+Here is a valid UG proof:
+
+<FormalProof steps={proofUgValid} showScope />
+
+<InteractiveQuiz id="module12-rules" questions={quizRules} />
+
+## 5. Quantifier Negation (QN)
+
+Four quantifier-negation equivalences serve as valid rules in proofs (abbreviated **QN**):
+
+- `(∀ν)Φν ≡ ~(∃ν)~Φν`
+- `~(∀ν)Φν ≡ (∃ν)~Φν`
+- `(∀ν)~Φν ≡ ~(∃ν)Φν`
+- `~(∀ν)~Φν ≡ (∃ν)Φν`
+
+**Easy rule of thumb:** *"Flip the quantifier and push the `~` through."*
+
+Because `(p ≡ q) ≡ [(p ⊃ q) • (q ⊃ p)]` (Material Equivalence), each QN rule is proven by two conditional proofs—one in each direction. Here is the proof of `(∀x)Px ≡ ~(∃x)~Px`:
+
+**Direction 1:** `(∀x)Px ⊃ ~(∃x)~Px`
+<FormalProof steps={proofQnLeft} showScope />
+
+**Direction 2:** `~(∃x)~Px ⊃ (∀x)Px`
+<FormalProof steps={proofQnRight} showScope />
+
+## 6. Finite-Model Proofs of Invalidity
+
+If an argument is truly valid, it must be valid in **every** possible universe—a toy world with 1 object, 2 objects, 3 objects, and so on. Finding **even one** tiny universe where the premises are true and the conclusion is false proves the argument **invalid**.
+
+In a **finite model universe** with `k` objects `{a, b, ..., k}`, quantifiers collapse into ordinary truth-functional formulas:
+- `(∀x)Φx ≡ (Φa • Φb • ... • Φk)` *(everyone = `a` AND `b` AND ...)*
+- `(∃x)Φx ≡ (Φa v Φb v ... v Φk)` *(someone = `a` OR `b` OR ...)*
+
+In a 1-object universe `{a}`, both `(∀x)Fx` and `(∃x)Fx` simply become `Fa`. Once translated, test the resulting conditional with the **shorter truth table** from [Module 9](/logic-modules/module09-conditional-indirect-proofs/). If you can make the premises true and conclusion false (contingent), the argument is **invalid**.
+
+<Callout type="example" title="Example 1: Invalid in a 1-Object Universe">
+  *"All pilots are calm. Maya is calm. Therefore, Maya is a pilot."*
+  Symbolized: `(∀x)(Px ⊃ Cx), Cm /∴ Pm`.
+
+  In a 1-object universe `{m}`, this translates to:
+  `Pm ⊃ Cm, Cm /∴ Pm` → conditional form `[(Pm ⊃ Cm) • Cm] ⊃ Pm`.
+
+  Assign `Pm = F` and `Cm = T`: `(F ⊃ T)` is `T`, `Cm` is `T`, so the premises are **True** while the conclusion `Pm` is **False**. No contradiction—so the argument is **INVALID**.
+</Callout>
+
+<Callout type="example" title="Example 2: Passes 1 Object, Fails in a 2-Object Universe">
+  *"No lizards are furry. Some pets are furry. Therefore, no lizards are pets."*
+  Symbolized: `(∀x)(Lx ⊃ ~Fx), (∃x)(Px • Fx) /∴ (∀x)(Lx ⊃ ~Px)`.
+
+  - **1-object universe `{a}`:** `La ⊃ ~Fa, Pa • Fa /∴ La ⊃ ~Pa`. Trying to make the conclusion false forces `La = T` and `Pa = T`, while `Pa • Fa` forces `Fa = T`—which makes `La ⊃ ~Fa` (`T ⊃ F`) false! Contradiction: it is valid in a 1-object world.
+  - **2-object universe `{a, b}`:**
+    `(La ⊃ ~Fa) • (Lb ⊃ ~Fb)` and `(Pa • Fa) v (Pb • Fb)` `/∴ (La ⊃ ~Pa) • (Lb ⊃ ~Pb)`.
+    Make `a` a **furry pet that is not a lizard** (`La = F, Fa = T, Pa = T`) and `b` a **non-furry lizard that is a pet** (`Lb = T, Fb = F, Pb = T`). Every premise is **True**, yet `Lb ⊃ ~Pb` (`T ⊃ F`) makes the conclusion **False**. Counterexample found—the argument is **INVALID**.
+</Callout>
+
+<InteractiveQuiz id="module12-invalidity" questions={quizInvalidity} />
