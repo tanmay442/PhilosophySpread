@@ -1,7 +1,7 @@
 ---
 moduleNumber: "L-11"
 title: "The Architecture of Deductive Systems"
-description: "See how isolated facts become rigorous sciences. Explore axiomatic design, abstraction, consistency, independence, completeness, and the five-part blueprint of a logistic system."
+description: "See how isolated facts become rigorous sciences. Explore axiomatic design, abstraction, consistency, independence, completeness, and how logistic systems formalize deduction itself."
 difficulty: "Advanced"
 section: "formal-logic"
 prerequisites: ["L-02", "L-08", "L-10"]
@@ -108,23 +108,24 @@ export const quizLogistic = [
     feedback: "Correct. Without interpretation, WFFs have no truth values, so derivability must be defined purely syntactically."
   },
   {
-    question: "Which is NOT one of the five essential components of a logistic system?",
+    question: "Which of the following is NOT part of building a logistic system?",
     options: [
       "A list of primitive symbols.",
       "A purely syntactic rule separating WFFs from non-WFFs.",
       "A proof that every axiom matches a physical law of nature."
     ],
     correctIndex: 2,
-    feedback: "Correct. All five components are purely formal: primitive symbols, syntactic WFF rules, chosen axioms, syntactic inference rules, and (derivatively) the boundary between theorems and non-theorems."
+    feedback: "Correct. A logistic system is purely formal: primitive symbols, syntactic WFF rules, chosen axioms, and explicit syntactic inference rules. Physical truth is an external question."
   }
 ];
 
 export const explosionProof = [
-  { line: "1", formula: "A • ~A", justification: "Premise (Contradiction)" },
+  { line: "1", formula: "A • ~A", justification: "Premise /∴ X" },
   { line: "2", formula: "A", justification: "1, Simp." },
-  { line: "3", formula: "~A", justification: "1, Simp. (via Com.)" },
-  { line: "4", formula: "A v X", justification: "2, Add." },
-  { line: "5", formula: "X", justification: "4, 3, D.S.", isConclusion: true }
+  { line: "3", formula: "~A • A", justification: "1, Com." },
+  { line: "4", formula: "~A", justification: "3, Simp." },
+  { line: "5", formula: "A v X", justification: "2, Add." },
+  { line: "6", formula: "X", justification: "5, 4, D.S.", isConclusion: true }
 ];
 
 ## 1. Why Knowledge Needs Structure
@@ -175,7 +176,9 @@ Today, **"axiom"** and **"postulate"** are used interchangeably. Every deductive
 - **Modern view:** Axioms are not claimed to be self-evidently true—they are simply *assumed* as starting points.
 
 <Callout type="example" title="A Deductive System as One Giant Argument">
-  Whether axioms are physically true is an **external** question. Internally, a deductive system is one vast argument: **axioms** are the premises, and the **conjunction of all theorems** is the conclusion. Just as in [Module 2](/logic-modules/module02-validity/), what matters inside the system is **validity (cogency)**—*if* the axioms hold, the theorems necessarily follow.
+  Whether axioms are physically true is an **external** question. Internally, a deductive system is one vast argument: **axioms** are the premises, and the **conjunction of all theorems** is the conclusion. Just as in [Module 2 (Validity & Soundness)](/logic-modules/module02-validity/) and [Module 3 (Cogency & Analogy)](/logic-modules/module03-cogencyandanalogy/), what matters inside the system is **validity and cogency**—*if* the axioms hold, the theorems necessarily follow.
+
+  **In plain words:** Suppose a rulebook says *"Everyone wearing red gets free cake,"* and Sam is wearing red. Concluding *"Sam gets free cake"* is **valid**—even if nobody actually gives out free cake in real life (**truth**).
 </Callout>
 
 ## 3. Formal Deductive Systems: Rigor Through Abstraction
@@ -210,9 +213,21 @@ A system is **expressively complete** (for its intended subject) if it can *form
 
 ### 4.2 Consistency and the Principle of Explosion
 
-A system is **inconsistent** if it contains contradictory axioms or provable theorems (a formula and its negation). Even one contradiction destroys the system via the **Principle of Explosion** (*ex falso quodlibet* / *ex contradictione quodlibet sequitur* — "from contradiction, anything follows"). Using rules from [Module 8](/logic-modules/module08-deduction/), `A • ~A` proves any arbitrary `X`:
+A system is **inconsistent** if it contains contradictory axioms or provable theorems (a formula and its negation)—like a study-room rulebook where Rule 1 says *"No phones inside"* and Rule 2 says *"Scan the QR code with your phone inside."*
+
+Even one contradiction destroys the system via the **Principle of Explosion** (*ex falso quodlibet* / *ex contradictione quodlibet sequitur* — "from contradiction, anything follows"). Using rules from [Module 8](/logic-modules/module08-deduction/), `A • ~A` formally proves any arbitrary statement `X`:
 
 <FormalProof steps={explosionProof} />
+
+<Callout type="example" title="The Proof in Plain English">
+  Let `A` = *"My coffee is hot"* and `X` = *"I am a billionaire."*
+  1. Suppose *"My coffee is hot **and** my coffee is not hot."* (`A • ~A`)
+  2. From that, *"My coffee is hot"* is true (`A`), and *"My coffee is not hot"* is also true (`~A`).
+  3. Since *"My coffee is hot"* is true, *"Either my coffee is hot **or** I am a billionaire"* must be true (`A v X`)—adding *"or anything"* to a true claim keeps it true.
+  4. Now use *"My coffee is not hot"* (`~A`) to cross out the first half—leaving **"I am a billionaire"** (`X`).
+
+  Swap `X` for any claim you want; one contradiction lets you prove everything, making the system useless.
+</Callout>
 
 Because an inconsistent system proves *every* formula, it is useless. That gives **Post's criterion for consistency**:
 
@@ -220,13 +235,13 @@ Because an inconsistent system proves *every* formula, it is useless. That gives
   A system is **consistent** if and only if it can express at least one formula that is **not** provable as a theorem.
 </Callout>
 
-- **How to prove consistency:** Failing to find a contradiction proves nothing (there may be infinitely many theorems). Instead, **find an interpretation that makes all axioms true**. Valid rules preserve truth, so every theorem must also be true, ruling out contradictions.
+- **How to prove consistency:** Failing to find a contradiction proves nothing (there may be infinitely many theorems). Instead, **find an interpretation that makes all axioms true**—just as showing one real day where people follow every study-room rule with zero clash proves the rules don't contradict. Valid rules preserve truth, so every theorem must also be true, ruling out contradictions.
 
 ### 4.3 Independence and Redundancy
 
-An axiom is **independent** if it cannot be deduced from the remaining axioms; otherwise, it is **redundant**. Redundancy is not fatal like inconsistency, just unparsimonious.
+An axiom is **independent** if it cannot be deduced from the remaining axioms; otherwise, it is **redundant**. In a study room, *"No drinks"* plus *"No coffee"* makes *"No coffee"* **redundant** (coffee is already a drink), whereas *"No loud music"* is **independent**. Redundancy is not fatal like inconsistency, just unparsimonious.
 
-- **How to prove independence:** Failing to derive axiom `A` proves nothing. Instead, **find an interpretation where all other axioms are true, but `A` is false** (if `A` followed from them, it would have to be true too). An entire axiom set is independent when you can do this for every axiom in turn.
+- **How to prove independence:** Failing to derive axiom `A` proves nothing. Instead, **find an interpretation where all other axioms are true, but `A` is false**—like picturing someone obeying *"No drinks"* (empty hands) while breaking *"No loud music"* (blasting a speaker). Because that scenario works, *"No drinks"* does not already cover music. An entire axiom set is independent when you can do this for every axiom in turn.
 
 ### 4.4 Deductive Completeness
 
@@ -236,13 +251,13 @@ An axiom is **independent** if it cannot be deduced from the remaining axioms; o
   2. Formulas whose **negations are provable**.
   3. Formulas where **neither they nor their negations** are provable.
 
-In a consistent system, Groups 1 and 2 never overlap. The system is **deductively complete** when **Group 3 is empty**—for every formula on the base, either it or its negation is provable.
+In a consistent system, Groups 1 and 2 never overlap. The system is **deductively complete** when **Group 3 is empty**—for every formula on the base, either it or its negation is provable. Think of a study-room rulebook with zero gray areas: every possible action is clearly either allowed or banned.
 
 <Callout type="info" title="Maximality Definition (Exclusive-Or)">
   Equivalently, a consistent system is **deductively complete** when every formula on its base is **either** a theorem **or else** (exclusively—XOR) adding it as an axiom makes the system inconsistent (because its negation is already a theorem).
 </Callout>
 
-**Incomplete systems are still valuable.** Geometry *without* the parallel postulate is incomplete (neither the postulate nor its negation follows from the rest), yet that incompleteness lets cosmologists prove properties shared by *both* flat and curved space.
+**Incomplete systems are still valuable.** If a study-room rulebook leaves laptops undecided (neither allowed nor banned), both a library and a quiet café can reuse the same core rules and set their own laptop policy later. Likewise, geometry *without* the parallel postulate is incomplete (neither the postulate nor its negation follows from the rest), yet that incompleteness lets cosmologists prove properties shared by *both* flat and curved space.
 
 <InteractiveQuiz id="module11-attributes" questions={quizAttributes} />
 
@@ -267,16 +282,8 @@ A logistic system uses a **purely formal (syntactic, not semantic)** criterion t
 
 ### Syntactic Validity, Formal Semantics, and Metalanguage
 
-Because WFFs are uninterpreted, derivability cannot rely on truth-based (semantic) validity; it requires a **purely syntactic criterion of validity**. Syntactically valid arguments are not restricted to axioms and theorems—they can use **any WFFs as premises** and derive **non-theorems as conclusions**.
+Because WFFs are uninterpreted, derivability cannot rely on truth-based (semantic) validity; it requires a **purely syntactic criterion of validity**. Think of **chess**: a robot can verify that a pointy piece moves diagonally purely by shape and board rules (**syntax**), without knowing or caring that the piece represents a medieval bishop (**semantics**). Syntactically valid arguments are not restricted to axioms and theorems—they can use **any WFFs as premises** and derive **non-theorems as conclusions**.
 
-Assigning meanings and truth values happens afterward via **formal semantics**, conducted in a **metalanguage** that describes the formal **object language** ([Module 10](/logic-modules/module10-propositional-calculus/)). A metalanguage can itself be formalized and governed by a **metasyntax**. The goal: every **syntactically valid** argument becomes **semantically valid** under its intended ("normal") interpretation.
-
-### The Five-Part Blueprint of a Logistic System
-
-1. **Primitive symbols:** The fixed undefined alphabet (plus any symbols defined from it).
-2. **Formation rules (WFF criterion):** A purely syntactic rule separating WFFs from non-WFFs.
-3. **Axioms (postulates):** A designated list of WFFs assumed without proof.
-4. **Syntactic validity criterion:** A purely syntactic rule dividing sequences of WFFs into valid and invalid arguments.
-5. **Theoremhood criterion:** Flowing from (3) and (4), a purely syntactic boundary between **theorems** and **non-theorems**.
+Assigning meanings and truth values happens afterward via **formal semantics**, conducted in a **metalanguage** that describes the formal **object language** ([Module 10](/logic-modules/module10-propositional-calculus/)). A metalanguage can itself be formalized and governed by a **metasyntax**. Picture an **English textbook teaching Spanish**: Spanish is the **object language** being studied, English is the **metalanguage** explaining its rules, and English grammar itself is the **metasyntax**. The goal: every **syntactically valid** argument becomes **semantically valid** under its intended ("normal") interpretation.
 
 <InteractiveQuiz id="module11-logistic" questions={quizLogistic} />
